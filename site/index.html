@@ -64,6 +64,24 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cool);outline-offse
 .keys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2);margin-top:6px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
 </style>
+<section class="card" id="zonemap">
+  <div class="tbl-top">
+    <div>
+      <h2 id="zm-title">Where each rule stands against its line</h2>
+      <p class="sub" id="zm-sub">&nbsp;</p>
+    </div>
+    <div class="seg" role="group" aria-label="Side" id="zm-side">
+      <button type="button" data-s="lo" aria-pressed="true">Undervalued side</button><button type="button" data-s="hi" aria-pressed="false">Overheated side</button>
+    </div>
+  </div>
+  <div class="scroll">
+    <table id="zm" style="min-width:640px">
+      <thead><tr><th>Rule</th><th>Status</th><th class="num">Reading</th><th class="num">Line</th><th class="num">BTC price at the line</th><th class="num">BTC move to the line</th></tr></thead>
+      <tbody id="zm-rows"></tbody>
+    </table>
+  </div>
+</section>
+
 <section class="card" id="overview">
   <div class="chart-head">
     <div>
@@ -191,6 +209,7 @@ td.lv{white-space:nowrap}
     $('#live-note').hidden = !live;
     $('#t-price').textContent = usd(live ? live.p : M.price);
     $('#t-price-n').textContent = live ? 'Live · Binance BTC/USDT · ' + live.at.toISOString().slice(11, 19) + ' UTC' : 'Snapshot price (Bitview)';
+    zm();
     const fl = $('#f-live');
     if (!live) { if (fl) fl.hidden = true; return; }
     let lo = 0, loN = 0, hi = 0, hiN = 0;
@@ -208,6 +227,37 @@ td.lv{white-space:nowrap}
     } catch (e) { if (++miss >= 3) { if (!live) { off = true; clearInterval(timer); } live = null; } }
     paintLive();
   }
+
+
+  // zone map: for every rule on one side, is it past its line and how far away the line is
+  let zside = 'lo';
+  const evt = r => /cross/i.test(r || '');
+  const atLine = (x, L) => { const k = x.live; if (!k) return null; const P = k.k === 'ratio' ? L * k.den : k.k === 'inv' ? (L < 1 ? k.c / (1 - L) : null) : (k.a ? (L - k.b) / k.a : null); return P > 0 ? P : null; };
+  function zm() {
+    const lo = zside === 'lo', P = live ? live.p : M.price, tb = $('#zm-rows'); tb.textContent = '';
+    const ok = x => (lo ? x.has_lo : x.has_hi);
+    const list = I.filter(ok).map(x => {
+      const L = lo ? x.undervalued_line : x.overheated_line, v = lv(x) != null ? lv(x) : x.value, inz = zc(x.zone) === (lo ? 'lo' : 'hi');
+      const ev = evt(lo ? x.undervalued_rule : x.overheated_rule) || L === '' || L == null;
+      const Pl = ev ? null : atLine(x, L), mv = Pl ? Pl / P - 1 : null;
+      return { x, L, v, inz, ev, Pl, mv, gap: ev || !L ? null : Math.abs(v - L) / Math.abs(L) };
+    });
+    const key = r => (r.mv != null ? Math.abs(r.mv) : r.gap != null ? 10 + r.gap : 99);
+    list.sort((a, b) => (b.inz - a.inz) || (key(a) - key(b)));
+    const inN = list.filter(r => r.inz).length;
+    $('#zm-sub').textContent = inN + ' of ' + list.length + ' ' + (lo ? 'undervalued' : 'overheated') + '-side rules are in their zone at the daily close. BTC move: how far price must travel to reach the line (for rules driven by price; on-chain inputs held at the snapshot). Other rules show how far the reading itself is from its line.';
+    for (const r of list) {
+      const tr = tb.insertRow(), c = () => tr.insertCell(), x = r.x;
+      const n = c(), b = document.createElement('button'); b.type = 'button'; b.className = 'name'; b.textContent = x.indicator; b.onclick = () => pick(x.key, true); n.append(b);
+      const z = c(), ch = document.createElement('span'); ch.className = 'chip ' + (r.inz ? (lo ? 'lo' : 'hi') : ''); ch.textContent = r.inz ? 'In zone' + (x.days_in_zone ? ' · day ' + x.days_in_zone : '') : 'Not in zone'; z.append(ch);
+      let t = c(); t.className = 'num'; t.textContent = nf(r.v, x.fmt);
+      t = c(); t.className = 'num'; t.textContent = r.ev ? 'event rule' : nf(r.L, x.fmt);
+      t = c(); t.className = 'num'; t.textContent = r.Pl ? usd(r.Pl) : '—';
+      t = c(); t.className = 'num';
+      t.textContent = r.mv != null ? (r.mv >= 0 ? '+' : '−') + Math.abs(r.mv * 100).toFixed(1) + '%' : r.gap != null ? 'reading ' + (r.gap * 100).toFixed(0) + '% ' + (r.v < r.L ? 'below' : 'above') + ' line' : !r.ev ? 'reading ' + nf(Math.abs(r.v - r.L), x.fmt) + ' ' + (r.v < r.L ? 'below' : 'above') + ' line' : '—';
+    }
+  }
+  $('#zm-side').onclick = e => { const b = e.target.closest('button'); if (!b) return; zside = b.dataset.s; [...$('#zm-side').children].forEach(c => c.setAttribute('aria-pressed', c === b)); zm(); };
 
   // table
   function rows() {

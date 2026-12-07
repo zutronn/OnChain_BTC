@@ -37,12 +37,14 @@ def telegram(text):
     print("--- message ---\n" + text)
     if not token or not chat:
         print("(Telegram not configured; message only logged)")
-        return
+        return False
     data = urllib.parse.urlencode({"chat_id": chat, "text": text, "disable_web_page_preview": "true"}).encode()
     try:
         urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=data, timeout=20).read()
+        return True
     except Exception as e:  # a failed message must not block publishing
         print(f"Telegram send failed: {e}")
+        return False
 
 
 def output(key, value):
@@ -98,6 +100,9 @@ def main(new_dir, prev_dir):
 
     output("publish", "true")
     m = new["meta"]
+    if close and close.get("pending"):  # the daily message could not be sent earlier: try again now
+        if telegram(close["pending"]):
+            close.pop("pending"); close["telegram_ok"] = True; close["sent_at"] = now.strftime("%Y-%m-%dT%H:%MZ")
     if os.environ.get("SEND_TEST") == "true":  # commit message contains [tg-test]
         telegram("TEST (format preview, not a real daily close)\n" + message.daily_close(m["as_of_day"], m, ["Example indicator: Neutral → Undervalued"]))
     # A new UTC day has started: the last published snapshot of the old day is its close.
@@ -110,8 +115,9 @@ def main(new_dir, prev_dir):
                 if old and old != z:
                     lines.append(f"{name}: {old} → {z}")
         msg = message.daily_close(day, prev["meta"], lines)
-        telegram(msg)
-        close = {"day": day, "generated_at": prev["meta"]["generated_at"],
+        ok = telegram(msg)
+        close = {"day": day, "telegram_ok": ok, "sent_at": now.strftime("%Y-%m-%dT%H:%MZ") if ok else None,
+                 **({} if ok else {"pending": msg}), "generated_at": prev["meta"]["generated_at"],
                  "zones": {k: z for k, (_, z) in pz.items()},
                  "undervalued_on": prev["meta"]["undervalued_on"], "overheated_on": prev["meta"]["overheated_on"]}
     if close:
