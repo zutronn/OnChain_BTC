@@ -14,3 +14,4 @@ Data URL: `https://raw.githubusercontent.com/zutronn/onchain_btc/data/indicators
 Telegram (optional): add repository secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. You then get one message after each daily close (00:00 UTC, 08:00 Hong Kong) and an alert when updates stop.
 
 Run locally: `pip install -r pipeline/requirements.txt && python pipeline/scan.py --out work --site out`.
+
