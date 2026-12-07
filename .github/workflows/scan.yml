@@ -54,6 +54,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SEND_TEST: ${{ contains(github.event.head_commit.message, '[tg-test]') }}
         run: python pipeline/gate.py out/data prev
 
       - name: Publish to the data branch

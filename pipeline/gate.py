@@ -16,6 +16,9 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import message
+
 STALE_HOURS = 2
 MIN_INDICATORS = 25
 MAX_BLOCKS_BEHIND = 5
@@ -72,11 +75,6 @@ def zones(snap):
     return {x["key"]: (x["indicator"], x["zone"]) for x in snap.get("indicators", [])}
 
 
-def counts(m):
-    return (f"Undervalued-zone rules: {m['undervalued_on']} of {m['undervalued_rules']}\n"
-            f"Overheated-zone rules: {m['overheated_on']} of {m['overheated_rules']}")
-
-
 def main(new_dir, prev_dir):
     now = datetime.now(timezone.utc)
     new = load(os.path.join(new_dir, "indicators.json"))
@@ -94,13 +92,14 @@ def main(new_dir, prev_dir):
         if age is None or age > STALE_HOURS:
             # tell once per hour at most: only on runs in the first 10 minutes of an hour
             if now.minute < 10:
-                telegram("⚠️ BTC on-chain zones: data not updated for "
-                         + ("unknown time" if age is None else f"{age:.1f} h") + ".\nReason: " + "; ".join(bad))
+                telegram(message.data_stale("unknown time" if age is None else f"{age:.1f} h", "; ".join(bad)))
             sys.exit(1)
         return
 
     output("publish", "true")
     m = new["meta"]
+    if os.environ.get("SEND_TEST") == "true":  # commit message contains [tg-test]
+        telegram("TEST (format preview, not a real daily close)\n" + message.daily_close(m["as_of_day"], m, ["Example indicator: Neutral → Undervalued"]))
     # A new UTC day has started: the last published snapshot of the old day is its close.
     if prev and prev["meta"].get("as_of_day") and prev["meta"]["as_of_day"] != m["as_of_day"]:
         day, pz = prev["meta"]["as_of_day"], zones(prev)
@@ -109,13 +108,8 @@ def main(new_dir, prev_dir):
             for k, (name, z) in pz.items():
                 old = close["zones"].get(k)
                 if old and old != z:
-                    lines.append(f"• {name}: {old} → {z}")
-        msg = (f"BTC on-chain zones · daily close {day} (UTC)\n"
-               f"Price ${prev['meta']['price']:,.0f} · block {prev['meta']['block_height']:,}\n"
-               + counts(prev["meta"]) + "\n"
-               + ("Zone changes since the previous close:\n" + "\n".join(lines) if lines
-                  else "No rule changed zone since the previous close.")
-               + "\nStatistics only, not financial advice.")
+                    lines.append(f"{name}: {old} → {z}")
+        msg = message.daily_close(day, prev["meta"], lines)
         telegram(msg)
         close = {"day": day, "generated_at": prev["meta"]["generated_at"],
                  "zones": {k: z for k, (_, z) in pz.items()},
