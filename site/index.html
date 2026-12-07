@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>BTC On-chain Zones</title>
+<meta name="palette" content="">
+<script>try{var q=new URLSearchParams(location.search).get("palette")||document.querySelector('meta[name="palette"]').content;if(q)document.documentElement.setAttribute("data-palette",q)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
@@ -12,6 +14,19 @@
 :root{--bg:#f4f5f7;--surface:#ffffff;--ink:#191919;--ink2:#666666;--line:#e7e7e7;--axis:#c2c2c2;--cool:#257de0;--warm:#f47230;--cool-t:rgba(37,125,224,.13);--warm-t:rgba(244,114,48,.15);--display:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101112;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--axis:#474747;--cool:#338ced;--warm:#e76624;--cool-t:rgba(51,140,237,.2);--warm-t:rgba(231,102,36,.22);color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#101112;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--axis:#474747;--cool:#338ced;--warm:#e76624;--cool-t:rgba(51,140,237,.2);--warm-t:rgba(231,102,36,.22);color-scheme:dark}
+/* Colour palettes. Default = none (the original grey). Set <meta name="palette" content="..."> or ?palette=... */
+:root:root[data-palette="brand"]{--bg:#f6f7f9;--surface:#ffffff;--ink:#0b1220;--ink2:#4b5565;--line:#e3e6ec;--axis:#b8bfcc;--cool:#2563b8;--warm:#d9730b;--cool-t:rgba(37,99,184,.14);--warm-t:rgba(217,115,11,.16);color-scheme:light}
+:root:root[data-palette="navy"]{--bg:#0b1220;--surface:#111a2c;--ink:#f4f6fa;--ink2:#a9b3c4;--line:#1f2a40;--axis:#3a4763;--cool:#4fc3b8;--warm:#f7931a;--cool-t:rgba(79,195,184,.2);--warm-t:rgba(247,147,26,.22);--on-acc:#0b1220;color-scheme:dark}
+:root:root[data-palette="apple"]{--bg:#f5f5f7;--surface:#ffffff;--ink:#1d1d1f;--ink2:#6e6e73;--line:#e5e5ea;--axis:#c7c7cc;--cool:#0071e3;--warm:#c93400;--cool-t:rgba(0,113,227,.12);--warm-t:rgba(201,52,0,.13);color-scheme:light}
+:root:root[data-palette="signal"]{--bg:#f6f7f9;--surface:#ffffff;--ink:#0b1220;--ink2:#4b5565;--line:#e3e6ec;--axis:#b8bfcc;--cool:#1e8a4a;--warm:#d9730b;--cool-t:rgba(30,138,74,.15);--warm-t:rgba(217,115,11,.16);color-scheme:light}
+.nowbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px;border-radius:10px;background:var(--cool);color:var(--on-acc,#fff);font-weight:600}
+.nowbar.hi{background:var(--warm)}
+.nowbar .s{font-weight:400;opacity:.92;font-size:14px}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--on-acc,#fff);box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:pl 1.8s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 10px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.dnow{display:inline-flex;align-items:center;gap:8px;margin:0 0 8px;padding:5px 12px;border-radius:999px;background:var(--cool);color:var(--on-acc,#fff);font-weight:600;font-size:13.5px}
+.dnow.hi{background:var(--warm)}
+.logo{width:30px;height:30px;vertical-align:-5px;margin-right:8px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--body);font-variant-numeric:tabular-nums}
 .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
@@ -34,11 +49,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cool);outline-offse
 </style>
 <header class="head">
   <div>
-    <h1>BTC on-chain zones</h1>
+    <h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><rect x="21" y="19" width="22" height="7" rx="2" fill="#F7931A"/><rect x="21" y="29.5" width="22" height="7" rx="2" fill="currentColor"/><rect x="25" y="40" width="14" height="7" rx="2" fill="currentColor"/></svg>BTC on-chain zones</h1>
     <p class="sub">Published indicator rules, evaluated on free public data. Statistics only.</p>
   </div>
   <div class="asof" id="asof">Loading data…</div>
 </header>
+<div class="nowbar" id="nowbar" role="status" hidden><span class="pulse" aria-hidden="true"></span><span id="nb-t"></span><span class="s" id="nb-s"></span></div>
 
 <style>
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
@@ -92,6 +108,7 @@ select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid 
     </div>
     <label><span class="sub" style="display:block;margin-bottom:2px">Indicator</span><select id="pick"></select></label>
   </div>
+  <div class="dnow" id="d-now" hidden><span class="pulse" aria-hidden="true"></span><span></span></div>
   <p class="facts" id="d-facts"></p>
   <div class="plot" id="c-det" role="img" aria-label="BTC price and the selected indicator over time, with its zones shaded"></div>
   <div class="keys"><span><span class="sw" style="background:var(--cool-t);outline:1px solid var(--cool)"></span>Days inside the undervalued zone</span><span><span class="sw" style="background:var(--warm-t);outline:1px solid var(--warm)"></span>Days inside the overheated zone</span><span>Dashed lines mark the zone thresholds</span></div>
@@ -180,6 +197,16 @@ td.lv{white-space:nowrap}
   const maxLo = Math.max(...H.undervalued_count.filter(v => v != null)), maxHi = Math.max(...H.overheated_count.filter(v => v != null));
   $('#t-lo-n').textContent = 'Highest since 2011: ' + maxLo;
   $('#t-hi-n').textContent = 'Highest since 2011: ' + maxHi;
+  // "zone now" banner: shown when at least half of one side's rules are in their zone
+  (function () {
+    const lo = M.undervalued_on / M.undervalued_rules, hi = M.overheated_on / M.overheated_rules;
+    const side = lo >= .5 && lo >= hi ? 'lo' : hi >= .5 ? 'hi' : null; if (!side) return;
+    const arr = side === 'lo' ? H.undervalued_count : H.overheated_count, need = Math.ceil((side === 'lo' ? M.undervalued_rules : M.overheated_rules) / 2);
+    let i = arr.length - 1; while (i > 0 && arr[i - 1] != null && arr[i - 1] >= need) i--;
+    const nb = $('#nowbar'); nb.hidden = false; nb.classList.toggle('hi', side === 'hi');
+    $('#nb-t').textContent = side === 'lo' ? '▼ Undervalued zone now' : '▲ Overheated zone now';
+    $('#nb-s').textContent = (side === 'lo' ? M.undervalued_on + ' of ' + M.undervalued_rules + ' undervalued' : M.overheated_on + ' of ' + M.overheated_rules + ' overheated') + '-zone rules are on; at least half since ' + H.dates[i] + '. Statistics, not advice.';
+  })();
   $('#t-block').textContent = Number(M.block_height).toLocaleString('en-US');
   $('#t-block-n').textContent = 'Mined ' + blk.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 
@@ -305,6 +332,19 @@ td.lv{white-space:nowrap}
       ...shade(0), ...shade(1)];
     if (x.has_lo && dyn.lo) o.series.push(dl(dyn.lo, t.cool, '_dlo'));
     if (x.has_hi && dyn.hi) o.series.push(dl(dyn.hi, t.warm, '_dhi'));
+    const zn = zc(x.zone), dn = $('#d-now');
+    dn.hidden = zn === 'no'; dn.classList.toggle('hi', zn === 'hi');
+    if (zn !== 'no') {
+      const col = zn === 'lo' ? t.cool : t.warm, since = x.in_zone_since || last;
+      const lbl = (zn === 'lo' ? '▼ Undervalued' : '▲ Overheated') + ' zone now · day ' + (x.days_in_zone || 1);
+      dn.lastChild.textContent = lbl + ' (since ' + since + ')';
+      [0, 1].forEach(g => o.series.push({ name: '_now' + g, type: 'line', xAxisIndex: g, yAxisIndex: g, data: [],
+        markArea: { silent: true, itemStyle: { color: col, opacity: .45 }, data: [[{ xAxis: since }, { xAxis: last }]] },
+        markLine: { symbol: 'none', silent: true, lineStyle: { color: col, width: 2, type: 'solid' }, data: [{ xAxis: since }],
+          label: { show: g === 0, formatter: lbl, position: 'end', align: 'right', color: css('--on-acc') || '#fff', backgroundColor: col, padding: [4, 8], borderRadius: 4, fontWeight: 600, fontSize: 12 } } }));
+      const dot = (g, v) => ({ name: '_dot' + g, type: reduce ? 'scatter' : 'effectScatter', xAxisIndex: g, yAxisIndex: g, z: 5, symbolSize: 11, itemStyle: { color: col, borderColor: t.surf, borderWidth: 2 }, rippleEffect: { scale: 3.2, brushType: 'stroke' }, data: [[last, v]], tooltip: { show: false } });
+      o.series.push(dot(0, H.price[H.price.length - 1]), dot(1, vals[vals.length - 1]));
+    }
     cDet = cDet || echarts.init($('#c-det')); cDet.setOption(o, true); zoom(cDet);
     $('#d-title').textContent = x.indicator;
     $('#d-sub').textContent = 'Top: BTC price in USD, log scale. Bottom: the indicator. Created by ' + x.created_by + '.' + (x.note ? ' ' + x.note : '');
