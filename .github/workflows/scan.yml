@@ -7,6 +7,9 @@ on:
   schedule:
     - cron: "4,14,24,34,44,54 * * * *"   # every 10 minutes (GitHub may start a run a few minutes late)
   workflow_dispatch:
+  push:                                    # also run right after the pipeline itself changes
+    branches: [main]
+    paths: ["pipeline/**", ".github/workflows/scan.yml"]
 
 permissions:
   contents: write
