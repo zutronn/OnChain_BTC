@@ -1,0 +1,78 @@
+name: scan
+
+# Recompute every indicator from free public data and publish the snapshot to the "data" branch.
+# The website reads https://raw.githubusercontent.com/zutronn/onchain_btc/data/indicators.json,
+# so publishing data never needs a new website deploy.
+on:
+  schedule:
+    - cron: "4,14,24,34,44,54 * * * *"   # every 10 minutes (GitHub may start a run a few minutes late)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+
+      - run: pip install -r pipeline/requirements.txt
+
+      - name: Get the published snapshot
+        run: |
+          mkdir -p prev
+          if git fetch --depth 1 origin data 2>/dev/null; then
+            git show origin/data:indicators.json > prev/indicators.json 2>/dev/null || rm -f prev/indicators.json
+            git show origin/data:close.json > prev/close.json 2>/dev/null || rm -f prev/close.json
+          fi
+
+      - name: Compute
+        run: |
+          for i in 1 2 3; do
+            python pipeline/scan.py --out work --site out && exit 0
+            echo "attempt $i failed; retrying in 60 s"; sleep 60
+          done
+          exit 1
+
+      - name: Check and daily close
+        id: gate
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python pipeline/gate.py out/data prev
+
+      - name: Publish to the data branch
+        if: steps.gate.outputs.publish == 'true'
+        run: |
+          cd out/data
+          git init -q -b data
+          git config user.name "onchain-btc-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add indicators.json history.json $( [ -f close.json ] && echo close.json )
+          git commit -q -m "snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:data
+
+      - name: Tell Telegram the run failed
+        if: failure() && steps.gate.outcome != 'failure'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          # at most once an hour
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ "$(date -u +%M)" -lt 10 ]; then
+            curl -s -m 20 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=⚠️ BTC on-chain zones: scan run failed. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
+          fi

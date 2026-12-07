@@ -1,0 +1,9 @@
+#!/bin/sh
+# Builds the website folder (dist/). The page reads its data from the repo's "data" branch,
+# so this only runs when the page itself changes.
+set -e
+rm -rf dist && mkdir -p dist
+DATA_BASE="${DATA_BASE:-https://raw.githubusercontent.com/zutronn/onchain_btc/data/}"
+sed "s#<meta name=\"color-scheme\" content=\"light dark\">#<meta name=\"color-scheme\" content=\"light dark\">\n<meta name=\"data-base\" content=\"${DATA_BASE}\">#" site/index.html > dist/index.html
+grep -q 'name="data-base"' dist/index.html
+cp site/_headers dist/_headers

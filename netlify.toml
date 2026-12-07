@@ -1,0 +1,7 @@
+# Netlify: build the page from site/ into dist/. Data is NOT deployed here; the page reads it
+# from the "data" branch on GitHub, so data updates cost no Netlify deploys.
+[build]
+  command = "sh site/build.sh"
+  publish = "dist"
+  # Skip the deploy (no credits used) unless the page or its build changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- site/ netlify.toml"
