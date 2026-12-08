@@ -5,15 +5,23 @@ and returns the message string. Nothing here touches the network.
 """
 
 
-# Signal levels (counts of rules in zone). Backtest 2013-2026 on this data, see chat of 8 Dec 2026:
-#   undervalued >= 15: median 1-year return +91%, positive in every case; median further drop -4%, worst -25%.
-#   overheated  >= 6 : 1-year return negative 74% of the time, median -56%.
-BUY_AT = 15
-SELL_AT = 6
+# Signal levels: (minimum rules in zone, label). Highest level reached wins.
+# Backtest 2013-2026 on this data (8 Dec 2026), every day, BTC price 1 year later:
+#   all days            : median +68%, lower after 1 year 31% of the time
+#   undervalued >= 12   : median +91%, higher 99%,  median further drop -6%, worst -38%
+#   undervalued >= 15   : median +91%, higher 100%, median further drop -4%, worst -25%
+#   undervalued >= 18   : median +109%, higher 100%, median further drop -2%
+#   overheated  >= 4    : median -32%, lower 60%, but median further rise first +71%
+#   overheated  >= 6    : median -56%, lower 74%, median further rise first +18%
+#   overheated  >= 8    : median -60%, lower 85%, median further rise first +17%
+# Only about 5 market cycles back these numbers; the rules were designed with hindsight.
+BUY_LEVELS = [(12, "🟡 watch (≥12)"), (15, "🟢 BUY zone (≥15)"), (18, "🟢🟢 strong BUY zone (≥18)")]
+SELL_LEVELS = [(4, "🟠 watch (≥4)"), (6, "🔴 SELL zone (≥6)"), (8, "🔴🔴 strong SELL zone (≥8)")]
 
 
-def signal_tag(on, at, emoji, word):
-    return f"  {emoji} {word} zone (≥{at})" if on >= at else ""
+def signal_tag(on, levels):
+    hit = [label for at, label in levels if on >= at]
+    return f"  {hit[-1]}" if hit else ""
 
 
 def daily_close(day, meta, changes):
@@ -28,9 +36,9 @@ def daily_close(day, meta, changes):
         f"BTC on-chain zones · daily close {day} (UTC)",
         f"Price ${meta['price']:,.0f} · block {meta['block_height']:,}",
         f"Undervalued-zone rules: {meta['undervalued_on']} of {meta['undervalued_rules']}"
-        + signal_tag(meta['undervalued_on'], BUY_AT, "🟢", "BUY"),
+        + signal_tag(meta['undervalued_on'], BUY_LEVELS),
         f"Overheated-zone rules: {meta['overheated_on']} of {meta['overheated_rules']}"
-        + signal_tag(meta['overheated_on'], SELL_AT, "🔴", "SELL"),
+        + signal_tag(meta['overheated_on'], SELL_LEVELS),
     ]
     if changes:
         lines.append("Zone changes since the previous close:")
