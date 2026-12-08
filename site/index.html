@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>BTC On-chain Zones</title>
-<meta name="palette" content="">
+<meta name="palette" content="navy">
 <script>try{var q=new URLSearchParams(location.search).get("palette")||document.querySelector('meta[name="palette"]').content;if(q)document.documentElement.setAttribute("data-palette",q)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
@@ -39,7 +39,32 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cool);outline-offse
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body id="top">
+<style>
+.site-h{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+.site-in{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:56px}
+.brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font:700 18px/1 var(--display);letter-spacing:-.01em}
+.brand .logo{width:28px;height:28px;margin-right:9px;vertical-align:0}
+.site-nav{display:flex;gap:4px 18px;flex-wrap:wrap;margin-left:auto}
+.site-nav a{color:var(--ink2);text-decoration:none;font-size:14px;padding:6px 0}
+.site-nav a:hover{color:var(--ink)}
+section[id],footer[id]{scroll-margin-top:72px}
+.site-f{border-top:1px solid var(--line);background:var(--surface);margin-top:8px}
+.site-f .site-in{padding-top:28px;padding-bottom:28px;align-items:flex-start;justify-content:space-between;gap:16px 40px}
+.site-f p{margin:6px 0 0;color:var(--ink2);font-size:13px;max-width:420px;line-height:1.5}
+.site-f nav{display:flex;gap:8px 22px;flex-wrap:wrap}
+.site-f nav a{color:var(--ink2);text-decoration:none;font-size:14px}
+.site-f nav a:hover{color:var(--ink)}
+.site-f .legal{flex-basis:100%;border-top:1px solid var(--line);padding-top:14px;color:var(--ink2);font-size:12px}
+</style>
+<header class="site-h">
+  <div class="site-in">
+    <a class="brand" href="#top" aria-label="On-chain Zones, top of page"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><rect x="21" y="19" width="22" height="7" rx="2" fill="#F7931A"/><rect x="21" y="29.5" width="22" height="7" rx="2" fill="currentColor"/><rect x="25" y="40" width="14" height="7" rx="2" fill="currentColor"/></svg>On-chain Zones</a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="#overview">Overview</a><a href="#detail">Indicator</a><a href="#rules">Rules</a><a href="#method">Method</a>
+    </nav>
+  </div>
+</header>
 <div class="wrap">
 
 <style>
@@ -49,7 +74,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cool);outline-offse
 </style>
 <header class="head">
   <div>
-    <h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><rect x="21" y="19" width="22" height="7" rx="2" fill="#F7931A"/><rect x="21" y="29.5" width="22" height="7" rx="2" fill="currentColor"/><rect x="25" y="40" width="14" height="7" rx="2" fill="currentColor"/></svg>BTC on-chain zones</h1>
+    <h1>Bitcoin on-chain zones</h1>
     <p class="sub">Published indicator rules, evaluated on free public data. Statistics only.</p>
   </div>
   <div class="asof" id="asof">Loading data…</div>
@@ -154,11 +179,24 @@ td.lv{white-space:nowrap}
   </div>
 </section>
 
-<footer class="foot">
+<footer class="foot" id="method">
   <p>On-chain series: <a href="https://bitview.space" rel="noopener">Bitview / Bitcoin Research Kit</a>, CC BY 4.0. Live price, where shown: Binance public market data (BTC/USDT), read by your browser about every 10 seconds; live readings apply that price to the on-chain inputs in the latest snapshot. Fear &amp; Greed reading: <a href="https://alternative.me/crypto/fear-and-greed-index/" rel="noopener">alternative.me Crypto Fear &amp; Greed Index</a>. The latest day is still in progress until 00:00 UTC, so its readings can change. History is weekly before the last two years and daily after.</p>
   <p>“Gap vs backtest data” is the median absolute difference between each series here and the series the backtest was run on, from 2013 on. A dash means the reading is computed from price or has no counterpart in the backtest data. This page reports where published indicators stand relative to their own history. It is not financial, investment or trading advice, and not a recommendation to buy or sell any asset. Indicators have failed before and can fail again.</p>
 </footer>
 </div>
+<footer class="site-f">
+  <div class="site-in">
+    <div>
+      <a class="brand" href="#top"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><rect x="21" y="19" width="22" height="7" rx="2" fill="#F7931A"/><rect x="21" y="29.5" width="22" height="7" rx="2" fill="currentColor"/><rect x="25" y="40" width="14" height="7" rx="2" fill="currentColor"/></svg>On-chain Zones</a>
+      <p>Published Bitcoin on-chain indicator rules, checked against free public data every 10 minutes.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="#overview">Overview</a><a href="#rules">Rules</a><a href="#method">Method and sources</a>
+    </nav>
+    <div class="legal">© 2026 On-chain Zones · Statistics only, not financial advice.</div>
+  </div>
+</footer>
+
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
 <script>
