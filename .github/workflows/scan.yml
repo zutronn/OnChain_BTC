@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write      # lets a run start the next run (relay below)
 
 concurrency:
   group: scan
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -80,3 +81,19 @@ jobs:
               --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
               --data-urlencode "text=⚠️ BTC on-chain zones: scan run failed. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
           fi
+
+      # Relay: GitHub's own 10-minute schedule often skips runs, so each run waits until the next
+      # 10-minute slot (:04, :14, ...) and starts the next run itself. A run started with the
+      # built-in token may start workflow_dispatch runs. The cron above stays as a restart if the relay stops.
+      - name: Start the next run at the next 10-minute slot
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now=$(date -u +%s); slot=$(( (now - 240) / 600 * 600 + 600 + 240 )); wait=$(( slot - now ))
+          [ "$wait" -gt 590 ] && wait=590
+          echo "sleeping ${wait}s until $(date -u -d @$slot +%H:%M) UTC"; sleep "$wait"
+          others=$(gh run list -R "${{ github.repository }}" --workflow scan.yml --limit 20 --json databaseId,status \
+            --jq "[.[] | select(.databaseId != ${{ github.run_id }}) | select(.status == \"queued\" or .status == \"in_progress\" or .status == \"waiting\" or .status == \"pending\")] | length")
+          if [ "${others:-0}" -gt 0 ]; then echo "another run is already queued or running; not starting one"; exit 0; fi
+          gh workflow run scan.yml -R "${{ github.repository }}" --ref main && echo "next run started"
