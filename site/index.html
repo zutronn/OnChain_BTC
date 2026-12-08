@@ -136,7 +136,7 @@ select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid 
   <div class="dnow" id="d-now" hidden><span class="pulse" aria-hidden="true"></span><span></span></div>
   <p class="facts" id="d-facts"></p>
   <div class="plot" id="c-det" role="img" aria-label="BTC price and the selected indicator over time, with its zones shaded"></div>
-  <div class="keys"><span><span class="sw" style="background:var(--cool-t);outline:1px solid var(--cool)"></span>Days inside the undervalued zone</span><span><span class="sw" style="background:var(--warm-t);outline:1px solid var(--warm)"></span>Days inside the overheated zone</span><span>Dashed lines mark the zone thresholds</span></div>
+  <div class="keys"><span><span class="sw" style="background:color-mix(in srgb,var(--cool) 30%,transparent);outline:1px solid var(--cool)"></span>Days inside the undervalued zone</span><span><span class="sw" style="background:color-mix(in srgb,var(--warm) 30%,transparent);outline:1px solid var(--warm)"></span>Days inside the overheated zone</span><span>Dashed lines mark the zone thresholds</span></div>
 </section>
 
 <style>
@@ -358,8 +358,8 @@ td.lv{white-space:nowrap}
     const o = frame(t, ['BTC price, USD (log)', x.indicator + (wide ? ' (log)' : '')]);
     o.yAxis[1].type = wide ? 'log' : 'value'; o.yAxis[1].scale = true;
     o.tooltip.formatter = ps => { const m = Object.fromEntries(ps.map(p => [p.seriesName, p.value[1]])); return '<b>' + ps[0].value[0] + '</b><br>BTC price ' + (m.p == null ? '—' : usd(m.p)) + '<br>' + x.indicator + ' ' + nf(m.v, x.fmt); };
-    const area = (iv, col) => ({ silent: true, itemStyle: { color: col }, data: (iv || []).map(r => [{ xAxis: r[0] }, { xAxis: r[1] }]) });
-    const shade = g => [{ name: '_lo' + g, type: 'line', xAxisIndex: g, yAxisIndex: g, data: [], markArea: area(x.lo_iv, t.coolT) }, { name: '_hi' + g, type: 'line', xAxisIndex: g, yAxisIndex: g, data: [], markArea: area(x.hi_iv, t.warmT) }];
+    const area = (iv, col) => ({ silent: true, itemStyle: { color: col, opacity: .3 }, data: (iv || []).map(r => [{ xAxis: r[0] }, { xAxis: r[1] }]) });
+    const shade = g => [{ name: '_lo' + g, type: 'line', xAxisIndex: g, yAxisIndex: g, data: [], markArea: area(x.lo_iv, t.cool) }, { name: '_hi' + g, type: 'line', xAxisIndex: g, yAxisIndex: g, data: [], markArea: area(x.hi_iv, t.warm) }];
     const dyn = H.lines[x.key] || {}, ml = [];
     const lab = (txt, col) => ({ formatter: txt, color: col, fontSize: 11.5, lineHeight: 13, position: 'end' });
     if (x.has_lo && !dyn.lo && x.undervalued_line !== '') ml.push({ yAxis: x.undervalued_line, lineStyle: { color: t.cool, type: 'dashed', width: 1.25 }, label: lab('undervalued\n' + nf(x.undervalued_line, x.fmt), t.ink) });
@@ -377,7 +377,7 @@ td.lv{white-space:nowrap}
       const lbl = (zn === 'lo' ? '▼ Undervalued' : '▲ Overheated') + ' zone now · day ' + (x.days_in_zone || 1);
       dn.lastChild.textContent = lbl + ' (since ' + since + ')';
       [0, 1].forEach(g => o.series.push({ name: '_now' + g, type: 'line', xAxisIndex: g, yAxisIndex: g, data: [],
-        markArea: { silent: true, itemStyle: { color: col, opacity: .45 }, data: [[{ xAxis: since }, { xAxis: last }]] },
+        markArea: { silent: true, itemStyle: { color: col, opacity: .6 }, data: [[{ xAxis: since }, { xAxis: last }]] },
         markLine: { symbol: 'none', silent: true, lineStyle: { color: col, width: 2, type: 'solid' }, data: [{ xAxis: since }],
           label: { show: g === 0, formatter: lbl, position: 'end', align: 'right', color: css('--on-acc') || '#fff', backgroundColor: col, padding: [4, 8], borderRadius: 4, fontWeight: 600, fontSize: 12 } } }));
       const dot = (g, v) => ({ name: '_dot' + g, type: reduce ? 'scatter' : 'effectScatter', xAxisIndex: g, yAxisIndex: g, z: 5, symbolSize: 11, itemStyle: { color: col, borderColor: t.surf, borderWidth: 2 }, rippleEffect: { scale: 3.2, brushType: 'stroke' }, data: [[last, v]], tooltip: { show: false } });
