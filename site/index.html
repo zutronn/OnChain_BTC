@@ -19,8 +19,20 @@
 :root:root[data-palette="navy"]{--bg:#0b1220;--surface:#111a2c;--ink:#f4f6fa;--ink2:#a9b3c4;--line:#1f2a40;--axis:#3a4763;--cool:#4fc3b8;--warm:#f7931a;--cool-t:rgba(79,195,184,.2);--warm-t:rgba(247,147,26,.22);--on-acc:#0b1220;color-scheme:dark}
 :root:root[data-palette="apple"]{--bg:#f5f5f7;--surface:#ffffff;--ink:#1d1d1f;--ink2:#6e6e73;--line:#e5e5ea;--axis:#c7c7cc;--cool:#0071e3;--warm:#c93400;--cool-t:rgba(0,113,227,.12);--warm-t:rgba(201,52,0,.13);color-scheme:light}
 :root:root[data-palette="signal"]{--bg:#f6f7f9;--surface:#ffffff;--ink:#0b1220;--ink2:#4b5565;--line:#e3e6ec;--axis:#b8bfcc;--cool:#1e8a4a;--warm:#d9730b;--cool-t:rgba(30,138,74,.15);--warm-t:rgba(217,115,11,.16);color-scheme:light}
-.nowbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px;border-radius:10px;background:var(--cool);color:var(--on-acc,#fff);font-weight:600}
-.nowbar.hi{background:var(--warm)}
+.meter{display:flex;gap:4px;margin:8px 0 4px;max-width:150px}
+.meter i{flex:1;height:8px;border-radius:2px;background:var(--line)}
+.meter i.on{background:var(--sig)}
+.lvl{font-size:13px;font-weight:700;color:var(--sig);min-height:18px}
+.tile.sig{--sig:#9aa3b2}
+.tile.l1{--sig:#eab308}.tile.hi-side.l1{--sig:#f97316}
+.tile.l2,.tile.l3{--sig:#22c55e}.tile.hi-side.l2,.tile.hi-side.l3{--sig:#ef4444}
+.tile.l2,.tile.l3{border-color:var(--sig);background:color-mix(in srgb,var(--sig) 10%,var(--surface));box-shadow:0 0 0 1px var(--sig)}
+.tile.l0 .lvl{color:var(--ink2);font-weight:500}
+.tile.l3{animation:radar 2.4s infinite}
+@keyframes radar{0%{box-shadow:0 0 0 1px var(--sig),0 0 0 0 color-mix(in srgb,var(--sig) 55%,transparent)}70%{box-shadow:0 0 0 1px var(--sig),0 0 0 12px transparent}100%{box-shadow:0 0 0 1px var(--sig),0 0 0 0 transparent}}
+.nowbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px;border-radius:10px;background:#22c55e;color:#0b1220;font-weight:600}
+.nowbar.hi{background:#ef4444}
+.nowbar .pulse{background:#0b1220}
 .nowbar .s{font-weight:400;opacity:.92;font-size:14px}
 .pulse{width:10px;height:10px;border-radius:50%;background:var(--on-acc,#fff);box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:pl 1.8s infinite}
 @keyframes pl{70%{box-shadow:0 0 0 10px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
@@ -91,8 +103,8 @@ section[id],footer[id]{scroll-margin-top:72px}
 </style>
 <section class="tiles" aria-label="Summary">
   <div class="tile"><div class="k">BTC price</div><div class="v" id="t-price">—</div><div class="n" id="t-price-n">&nbsp;</div></div>
-  <div class="tile cool"><div class="k">Rules in undervalued zone</div><div class="v" id="t-lo">—</div><div class="n" id="t-lo-n">&nbsp;</div></div>
-  <div class="tile warm"><div class="k">Rules in overheated zone</div><div class="v" id="t-hi">—</div><div class="n" id="t-hi-n">&nbsp;</div></div>
+  <div class="tile cool"><div class="k">Rules in undervalued zone</div><div class="v" id="t-lo">—</div><div class="meter" id="m-lo" aria-hidden="true"><i></i><i></i><i></i></div><div class="lvl" id="l-lo"></div><div class="n" id="t-lo-n">&nbsp;</div></div>
+  <div class="tile warm"><div class="k">Rules in overheated zone</div><div class="v" id="t-hi">—</div><div class="meter" id="m-hi" aria-hidden="true"><i></i><i></i><i></i></div><div class="lvl" id="l-hi"></div><div class="n" id="t-hi-n">&nbsp;</div></div>
   <div class="tile"><div class="k">Chain data through block</div><div class="v" id="t-block">—</div><div class="n" id="t-block-n">&nbsp;</div></div>
 </section>
 
@@ -235,15 +247,25 @@ td.lv{white-space:nowrap}
   const maxLo = Math.max(...H.undervalued_count.filter(v => v != null)), maxHi = Math.max(...H.overheated_count.filter(v => v != null));
   $('#t-lo-n').textContent = 'Highest since 2011: ' + maxLo;
   $('#t-hi-n').textContent = 'Highest since 2011: ' + maxHi;
-  // "zone now" banner: shown when at least half of one side's rules are in their zone
+  // Signal levels from the 2013-2026 backtest (same numbers as the Telegram message, pipeline/message.py)
+  const LV = { lo: [[12, 'Watch'], [15, 'Buy zone'], [18, 'Strong buy zone']], hi: [[4, 'Watch'], [6, 'Sell zone'], [8, 'Strong sell zone']] };
+  const level = (n, side) => LV[side].filter(l => n >= l[0]).length;
+  const sig = {};
+  for (const side of ['lo', 'hi']) {
+    const n = side === 'lo' ? M.undervalued_on : M.overheated_on, L = level(n, side), tile = $('#t-' + side).closest('.tile');
+    sig[side] = L;
+    tile.classList.add('sig', 'l' + L); if (side === 'hi') tile.classList.add('hi-side');
+    [...$('#m-' + side).children].forEach((i, k) => i.classList.toggle('on', k < L));
+    $('#l-' + side).textContent = L ? LV[side][L - 1][1] + ' (≥' + LV[side][L - 1][0] + ')' : 'No signal (watch at ≥' + LV[side][0][0] + ')';
+  }
+  // banner: the side with a buy or sell level (not just watch)
   (function () {
-    const lo = M.undervalued_on / M.undervalued_rules, hi = M.overheated_on / M.overheated_rules;
-    const side = lo >= .5 && lo >= hi ? 'lo' : hi >= .5 ? 'hi' : null; if (!side) return;
-    const arr = side === 'lo' ? H.undervalued_count : H.overheated_count, need = Math.ceil((side === 'lo' ? M.undervalued_rules : M.overheated_rules) / 2);
-    let i = arr.length - 1; while (i > 0 && arr[i - 1] != null && arr[i - 1] >= need) i--;
+    const side = sig.lo >= 2 ? 'lo' : sig.hi >= 2 ? 'hi' : null; if (!side) return;
+    const L = sig[side], at = LV[side][1][0], arr = side === 'lo' ? H.undervalued_count : H.overheated_count;
+    let i = arr.length - 1; while (i > 0 && arr[i - 1] != null && arr[i - 1] >= at) i--;
     const nb = $('#nowbar'); nb.hidden = false; nb.classList.toggle('hi', side === 'hi');
-    $('#nb-t').textContent = side === 'lo' ? '▼ Undervalued zone now' : '▲ Overheated zone now';
-    $('#nb-s').textContent = (side === 'lo' ? M.undervalued_on + ' of ' + M.undervalued_rules + ' undervalued' : M.overheated_on + ' of ' + M.overheated_rules + ' overheated') + '-zone rules are on; at least half since ' + H.dates[i] + '. Statistics, not advice.';
+    $('#nb-t').textContent = (side === 'lo' ? '▼ ' : '▲ ') + LV[side][L - 1][1] + ' now';
+    $('#nb-s').textContent = (side === 'lo' ? M.undervalued_on + ' of ' + M.undervalued_rules + ' undervalued' : M.overheated_on + ' of ' + M.overheated_rules + ' overheated') + '-zone rules are on; at or above ' + at + ' since ' + H.dates[i] + '. Statistics, not advice.';
   })();
   $('#t-block').textContent = Number(M.block_height).toLocaleString('en-US');
   $('#t-block-n').textContent = 'Mined ' + blk.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';

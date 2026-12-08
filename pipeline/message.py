@@ -15,8 +15,8 @@ and returns the message string. Nothing here touches the network.
 #   overheated  >= 6    : median -56%, lower 74%, median further rise first +18%
 #   overheated  >= 8    : median -60%, lower 85%, median further rise first +17%
 # Only about 5 market cycles back these numbers; the rules were designed with hindsight.
-BUY_LEVELS = [(12, "🟡 watch (≥12)"), (15, "🟢 BUY zone (≥15)"), (18, "🟢🟢 strong BUY zone (≥18)")]
-SELL_LEVELS = [(4, "🟠 watch (≥4)"), (6, "🔴 SELL zone (≥6)"), (8, "🔴🔴 strong SELL zone (≥8)")]
+BUY_LEVELS = [(12, "🟨⬜⬜ Watch (≥12)"), (15, "🟩🟩⬜ BUY zone (≥15)"), (18, "🟩🟩🟩 STRONG BUY zone (≥18)")]
+SELL_LEVELS = [(4, "🟧⬜⬜ Watch (≥4)"), (6, "🟥🟥⬜ SELL zone (≥6)"), (8, "🟥🟥🟥 STRONG SELL zone (≥8)")]
 
 
 def signal_tag(on, levels):
