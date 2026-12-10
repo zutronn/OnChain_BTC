@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>BTC On-chain Zones</title>
 <meta name="palette" content="navy">
-<script>try{var q=new URLSearchParams(location.search).get("palette")||document.querySelector('meta[name="palette"]').content;if(q)document.documentElement.setAttribute("data-palette",q)}catch(e){}</script>
+<script>try{var q=new URLSearchParams(location.search).get("palette")||document.querySelector('meta[name="palette"]').content;if(q)document.documentElement.setAttribute("data-palette",q)}catch(e){}if(/^#(cycles$|cy-)/.test(location.hash))document.documentElement.setAttribute("data-view","cycles")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
@@ -19,20 +19,22 @@
 :root:root[data-palette="navy"]{--bg:#0b1220;--surface:#111a2c;--ink:#f4f6fa;--ink2:#a9b3c4;--line:#1f2a40;--axis:#3a4763;--cool:#4fc3b8;--warm:#f7931a;--cool-t:rgba(79,195,184,.2);--warm-t:rgba(247,147,26,.22);--on-acc:#0b1220;color-scheme:dark}
 :root:root[data-palette="apple"]{--bg:#f5f5f7;--surface:#ffffff;--ink:#1d1d1f;--ink2:#6e6e73;--line:#e5e5ea;--axis:#c7c7cc;--cool:#0071e3;--warm:#c93400;--cool-t:rgba(0,113,227,.12);--warm-t:rgba(201,52,0,.13);color-scheme:light}
 :root:root[data-palette="signal"]{--bg:#f6f7f9;--surface:#ffffff;--ink:#0b1220;--ink2:#4b5565;--line:#e3e6ec;--axis:#b8bfcc;--cool:#1e8a4a;--warm:#d9730b;--cool-t:rgba(30,138,74,.15);--warm-t:rgba(217,115,11,.16);color-scheme:light}
+:root{--sig-lo:#1fb856;--sig-hi:#dc2626;--sig-w-lo:#eab308;--sig-w-hi:#f97316;--sq-off:color-mix(in srgb,var(--ink2) 62%,var(--surface))}
 .meter{display:flex;gap:4px;margin:8px 0 4px;max-width:150px}
 .meter i{flex:1;height:8px;border-radius:2px;background:var(--line)}
 .meter i.on{background:var(--sig)}
-.lvl{font-size:13px;font-weight:700;color:var(--sig);min-height:18px}
+.lvl{font-size:13px;font-weight:700;color:color-mix(in srgb,var(--sig) 60%,var(--ink));min-height:18px}
 .tile.sig{--sig:#9aa3b2}
-.tile.l1{--sig:#eab308}.tile.hi-side.l1{--sig:#f97316}
-.tile.l2,.tile.l3{--sig:#22c55e}.tile.hi-side.l2,.tile.hi-side.l3{--sig:#ef4444}
+.tile.l1{--sig:var(--sig-w-lo)}.tile.hi-side.l1{--sig:var(--sig-w-hi)}
+.tile.l2,.tile.l3{--sig:var(--sig-lo)}.tile.hi-side.l2,.tile.hi-side.l3{--sig:var(--sig-hi)}
 .tile.l2,.tile.l3{border-color:var(--sig);background:color-mix(in srgb,var(--sig) 10%,var(--surface));box-shadow:0 0 0 1px var(--sig)}
 .tile.l0 .lvl{color:var(--ink2);font-weight:500}
 .tile.l3{animation:radar 2.4s infinite}
 @keyframes radar{0%{box-shadow:0 0 0 1px var(--sig),0 0 0 0 color-mix(in srgb,var(--sig) 55%,transparent)}70%{box-shadow:0 0 0 1px var(--sig),0 0 0 12px transparent}100%{box-shadow:0 0 0 1px var(--sig),0 0 0 0 transparent}}
-.nowbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px;border-radius:10px;background:#22c55e;color:#0b1220;font-weight:600}
-.nowbar.hi{background:#ef4444}
+.nowbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px;border-radius:10px;background:var(--sig-lo);color:#0b1220;font-weight:600}
+.nowbar.hi{background:var(--sig-hi);color:#fff}
 .nowbar .pulse{background:#0b1220}
+.nowbar.hi .pulse{background:#fff}
 .nowbar .s{font-weight:400;opacity:.92;font-size:14px}
 .pulse{width:10px;height:10px;border-radius:50%;background:var(--on-acc,#fff);box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:pl 1.8s infinite}
 @keyframes pl{70%{box-shadow:0 0 0 10px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
@@ -41,7 +43,7 @@
 .logo{width:30px;height:30px;vertical-align:-5px;margin-right:8px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--body);font-variant-numeric:tabular-nums}
-.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
+.wrap{max-width:none;margin:0 auto;padding:20px clamp(12px,2vw,28px) 40px;display:flex;flex-direction:column;gap:16px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
 h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
 h2{font-size:17px;font-weight:600}
@@ -54,12 +56,26 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cool);outline-offse
 <body id="top">
 <style>
 .site-h{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
-.site-in{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:56px}
+.site-in{max-width:none;margin:0 auto;padding:0 clamp(12px,2vw,28px);display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:56px}
 .brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font:700 18px/1 var(--display);letter-spacing:-.01em}
 .brand .logo{width:28px;height:28px;margin-right:9px;vertical-align:0}
-.site-nav{display:flex;gap:4px 18px;flex-wrap:wrap;margin-left:auto}
-.site-nav a{color:var(--ink2);text-decoration:none;font-size:14px;padding:6px 0}
-.site-nav a:hover{color:var(--ink)}
+.login-btn{margin-left:auto;font:600 14px/1 var(--body);color:var(--surface);background:var(--ink);border:0;border-radius:999px;padding:9px 18px;cursor:pointer}
+.login-btn:hover{opacity:.88}
+dialog.login{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:26px 26px 20px;width:min(380px,calc(100vw - 32px))}
+dialog.login::backdrop{background:rgba(5,9,18,.62);backdrop-filter:blur(3px)}
+.login h2{margin:0 0 4px;font:700 20px/1.25 var(--display)}
+.login .sub{margin:0 0 18px;font-size:13.5px;color:var(--ink2)}
+.lg-opt{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:0 0 10px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:600 14.5px/1 var(--body);cursor:pointer}
+.lg-opt:hover{border-color:var(--ink2)}
+.lg-opt svg{width:18px;height:18px;flex:none}
+.lg-or{display:flex;align-items:center;gap:10px;margin:6px 0 12px;color:var(--ink2);font-size:12px}
+.lg-or::before,.lg-or::after{content:'';flex:1;border-top:1px solid var(--line)}
+.lg-mail{display:flex;gap:8px;margin:0 0 10px}
+.lg-mail input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:14px var(--body)}
+.lg-mail button{padding:10px 14px;border:0;border-radius:10px;background:var(--ink);color:var(--surface);font:600 14px var(--body);cursor:pointer}
+.lg-msg{min-height:18px;margin:4px 0 0;font-size:12.5px;color:var(--ink2)}
+.lg-fine{margin:12px 0 0;font-size:11.5px;color:var(--ink2);line-height:1.5}
+.lg-x{position:absolute;top:12px;right:14px;border:0;background:none;color:var(--ink2);font-size:22px;line-height:1;cursor:pointer}
 section[id],footer[id]{scroll-margin-top:72px}
 .site-f{border-top:1px solid var(--line);background:var(--surface);margin-top:8px}
 .site-f .site-in{padding-top:28px;padding-bottom:28px;align-items:flex-start;justify-content:space-between;gap:16px 40px}
@@ -72,24 +88,36 @@ section[id],footer[id]{scroll-margin-top:72px}
 <header class="site-h">
   <div class="site-in">
     <a class="brand" href="#top" aria-label="On-chain Zones, top of page"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><rect x="21" y="19" width="22" height="7" rx="2" fill="#F7931A"/><rect x="21" y="29.5" width="22" height="7" rx="2" fill="currentColor"/><rect x="25" y="40" width="14" height="7" rx="2" fill="currentColor"/></svg>On-chain Zones</a>
-    <nav class="site-nav" aria-label="Sections">
-      <a href="#overview">Overview</a><a href="#detail">Indicator</a><a href="#rules">Rules</a><a href="#method">Method</a>
-    </nav>
+    <nav class="tabs" aria-label="Pages"><a href="#top" data-v="dash" aria-current="page">Dashboard</a><a href="#cycles" data-v="cycles">Cycles</a></nav>
+    <button class="login-btn" id="login-open" type="button">Log in</button>
   </div>
 </header>
-<div class="wrap">
+<dialog class="login" id="login" aria-labelledby="lg-h">
+  <button class="lg-x" type="button" aria-label="Close" data-close>×</button>
+  <h2 id="lg-h">Log in or sign up</h2>
+  <p class="sub">One account for the dashboard and alerts.</p>
+  <button class="lg-opt" type="button" data-m="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+  <button class="lg-opt" type="button" data-m="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.4" fill="currentColor"/></svg>Connect crypto wallet</button>
+  <div class="lg-or">or with email</div>
+  <form class="lg-mail" id="lg-mail"><input type="email" required placeholder="you@example.com" aria-label="Email address" autocomplete="email"><button type="submit">Send link</button></form>
+  <p class="lg-msg" id="lg-msg" role="status"></p>
+  <p class="lg-fine">Email sign-in sends a one-time link, no password. Wallet sign-in asks you to sign a message; it never asks for a transaction or your seed phrase.</p>
+</dialog>
+<div class="wrap" id="view-dash">
 
 <style>
-.head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
-.head h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+.head-meta{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between;margin-top:6px}
+.head-meta .sub{margin:0}
+.head h1{font-size:clamp(24px,3.1vw,32px);font-weight:700;letter-spacing:-.015em}
+.proof b{color:var(--ink);font-weight:600}
 .asof{color:var(--ink2);font-size:13px}
 </style>
 <header class="head">
-  <div>
-    <h1>Bitcoin on-chain zones</h1>
-    <p class="sub">Published indicator rules, evaluated on free public data. Statistics only.</p>
+  <h1><span id="h-n">31</span> top Bitcoin on-chain indicators, one reading.</h1>
+  <div class="head-meta">
+    <p class="sub proof">No need to check them one by one: we track indicators from <b id="p-c">20+</b> creators across <b id="p-f">5</b> families every <b>10</b> minutes and show where they agree. Statistics only.</p>
+    <div class="asof" id="asof">Loading data…</div>
   </div>
-  <div class="asof" id="asof">Loading data…</div>
 </header>
 <div class="nowbar" id="nowbar" role="status" hidden><span class="pulse" aria-hidden="true"></span><span id="nb-t"></span><span class="s" id="nb-s"></span></div>
 
@@ -101,15 +129,33 @@ section[id],footer[id]{scroll-margin-top:72px}
 .tile .v{font:600 28px/1.15 var(--display);margin-top:2px}
 .tile .n{font-size:12.5px;color:var(--ink2);margin-top:2px}
 </style>
+<style>
+@media (min-width:901px){
+.top2{display:grid;grid-template-columns:minmax(190px,215px) minmax(0,1fr);gap:14px;align-items:stretch}
+.top2 .tiles{gap:10px}
+.top2 .tile{padding:10px 12px}
+.top2 .tile .k,.top2 .tile .n{font-size:11.5px}
+.top2 .tile .v{font-size:22px}
+.top2 .lvl{font-size:12px;min-height:0}
+.top2 .meter{margin:6px 0 3px}
+.top2 .tiles{display:flex;flex-direction:column}
+.top2 .tile{flex:1 1 auto}
+.top2 #overview{display:flex;flex-direction:column}
+.top2 #overview .plot{flex:1 1 auto;height:auto;min-height:500px}
+}
+@media (max-width:900px){.top2{display:flex;flex-direction:column;gap:16px}}
+</style>
+<div class="top2">
 <section class="tiles" aria-label="Summary">
   <div class="tile"><div class="k">BTC price</div><div class="v" id="t-price">—</div><div class="n" id="t-price-n">&nbsp;</div></div>
-  <div class="tile cool"><div class="k">Rules in undervalued zone</div><div class="v" id="t-lo">—</div><div class="meter" id="m-lo" aria-hidden="true"><i></i><i></i><i></i></div><div class="lvl" id="l-lo"></div><div class="n" id="t-lo-n">&nbsp;</div></div>
-  <div class="tile warm"><div class="k">Rules in overheated zone</div><div class="v" id="t-hi">—</div><div class="meter" id="m-hi" aria-hidden="true"><i></i><i></i><i></i></div><div class="lvl" id="l-hi"></div><div class="n" id="t-hi-n">&nbsp;</div></div>
+  <div class="tile cool"><div class="k">Undervalued consensus</div><div class="v" id="t-lo">—</div><div class="meter" id="m-lo" aria-hidden="true"><i></i><i></i><i></i></div><div class="lvl" id="l-lo"></div><div class="n" id="t-lo-n">&nbsp;</div></div>
+  <div class="tile warm"><div class="k">Overheated consensus</div><div class="v" id="t-hi">—</div><div class="meter" id="m-hi" aria-hidden="true"><i></i><i></i><i></i></div><div class="lvl" id="l-hi"></div><div class="n" id="t-hi-n">&nbsp;</div></div>
   <div class="tile"><div class="k">Chain data through block</div><div class="v" id="t-block">—</div><div class="n" id="t-block-n">&nbsp;</div></div>
 </section>
 
 <style>
 .chart-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{background:none;border:0;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--ink2)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
@@ -120,15 +166,72 @@ section[id],footer[id]{scroll-margin-top:72px}
 <section class="card" id="overview">
   <div class="chart-head">
     <div>
-      <h2>How many rules sit in a zone, against price</h2>
-      <p class="sub">Top: BTC price in USD, log scale. Bottom: number of rules inside their undervalued or overheated zone each day.</p>
+      <h2>Consensus over time, against price</h2>
+      <p class="sub">Top: BTC price in USD (<span class="sc-n">log</span> scale). Bottom: overheated-zone rules above zero, undervalued-zone rules below. Lines: buy ≥15 and strong buy ≥18 (green), sell ≥3 and strong sell ≥6 (orange); faint shading marks past buy and sell periods.</p>
     </div>
+    <div class="ctl"><div class="seg scale-seg" role="group" aria-label="BTC price scale" id="scale"><button type="button" data-s="log" aria-pressed="true">Log</button><button type="button" data-s="value" aria-pressed="false">Linear</button></div>
     <div class="seg" role="group" aria-label="Time range" id="range">
       <button type="button" data-y="0" aria-pressed="true">All</button><button type="button" data-y="8" aria-pressed="false">8Y</button><button type="button" data-y="4" aria-pressed="false">4Y</button><button type="button" data-y="2" aria-pressed="false">2Y</button><button type="button" data-y="1" aria-pressed="false">1Y</button>
-    </div>
+    </div></div>
   </div>
   <div class="plot" id="c-over" role="img" aria-label="BTC price and count of rules in each zone over time"></div>
 </section>
+</div>
+
+<style>
+#cmap{position:relative}
+#cmap summary{list-style:none;cursor:pointer;display:flex;gap:8px 24px;align-items:center;justify-content:space-between}
+#cmap summary::-webkit-details-marker{display:none}
+#cmap[open] summary{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.cm-tog{flex:none;border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:13px;color:var(--ink2);white-space:nowrap}
+.cm-tog::after{content:"Show ▾"}
+#cmap[open] .cm-tog::after{content:"Hide ▴"}
+.cm-top .sub{margin:0}
+.cm-top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cm-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2);align-items:center}
+.cm-leg span{display:inline-flex;align-items:center;gap:6px}
+.cm-body{display:flex;flex-wrap:wrap;gap:22px 44px}
+.cm-fams{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.fam{display:grid;grid-template-columns:minmax(200px,270px) minmax(0,1fr);gap:6px 18px;align-items:center}
+.fam .fn{font-weight:600;font-size:14px}
+.fam .fc{font-size:12.5px;color:var(--ink2)}
+.sqs{display:flex;flex-wrap:wrap;gap:6px}
+.sq{width:32px;height:32px;border-radius:6px;border:2px solid var(--sq-off);background:none;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;font-style:normal;color:#0b1220}
+.sq.lo{background:var(--sig-lo);border-color:var(--sig-lo)}
+.sq.hi{background:var(--sig-hi);border-color:var(--sig-hi);color:#fff}
+button.sq:hover,button.sq:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sq.sel{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.cm-leg .sq{width:16px;height:16px;border-radius:4px;font-size:7px;cursor:default}
+.cm-src{flex:1 1 260px;max-width:400px;font-size:13px;line-height:1.6;color:var(--ink2)}
+.cm-src h3{font:600 11.5px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}
+.cm-src p{margin:0 0 8px}
+.cm-src .names{color:var(--ink)}
+.tip{position:absolute;z-index:30;max-width:270px;padding:8px 11px;border-radius:8px;background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.45;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.tip b,.tip span{display:block}
+@media (max-width:640px){.fam{grid-template-columns:minmax(0,1fr)}}
+</style>
+<details class="card" id="cmap">
+  <summary>
+    <div>
+      <h2>Consensus map</h2>
+      <p class="sub" id="cm-sum">One square per indicator, grouped by family.</p>
+    </div>
+    <span class="cm-tog" aria-hidden="true"></span>
+  </summary>
+  <div class="cm-top">
+    <p class="sub">One square per indicator. Filled squares add up to the consensus count. Select a square to chart it.</p>
+    <div class="cm-leg"><span><i class="sq lo">▼</i>Undervalued zone</span><span><i class="sq"></i>Neutral</span><span><i class="sq hi">▲</i>Overheated zone</span></div>
+  </div>
+  <div class="cm-body">
+    <div class="cm-fams" id="cm-fams"></div>
+    <aside class="cm-src">
+      <h3>Indicators credited to</h3>
+      <p class="names" id="cm-names"></p>
+      <p>Names credit each indicator's original author or publisher. On-chain Zones is not affiliated with or endorsed by them.</p>
+    </aside>
+  </div>
+  <div class="tip" id="cm-tip" role="tooltip" hidden></div>
+</details>
 
 <style>
 .detail-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
@@ -196,16 +299,153 @@ td.lv{white-space:nowrap}
   <p>“Gap vs backtest data” is the median absolute difference between each series here and the series the backtest was run on, from 2013 on. A dash means the reading is computed from price or has no counterpart in the backtest data. This page reports where published indicators stand relative to their own history. It is not financial, investment or trading advice, and not a recommendation to buy or sell any asset. Indicators have failed before and can fail again.</p>
 </footer>
 </div>
+<style>
+.wrap[hidden]{display:none}
+.tabs{display:flex;gap:4px;margin-left:8px}
+.tabs a{color:var(--ink2);text-decoration:none;font-size:14px;font-weight:600;padding:6px 13px;border-radius:999px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current="page"]{background:var(--ink);color:var(--surface)}
+:root[data-view="cycles"] .dash-only,:root:not([data-view="cycles"]) .cyc-only{display:none}
+.clock-top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+.track{position:relative;height:14px;border-radius:7px;background:var(--line);margin:36px 0 32px}
+.track .zone{position:absolute;top:0;bottom:0}
+.track .zone.tops{background:color-mix(in srgb,var(--warm) 62%,transparent)}
+.track .zone.lows{background:color-mix(in srgb,var(--cool) 62%,transparent)}
+.track .zl,.track .nl{position:absolute;font-size:12px;white-space:nowrap;transform:translateX(-50%)}
+.track .zl{top:-22px;color:var(--ink2)}
+.track .now{position:absolute;top:-6px;width:4px;height:26px;border-radius:2px;background:var(--ink);transform:translateX(-50%);box-shadow:0 0 0 2px var(--surface)}
+.track .nl{top:25px;font-weight:700;color:var(--ink)}
+.track .ev{position:absolute;top:-4px;height:22px;border-left:2px dotted var(--ink2);transform:translateX(-50%)}
+.track .el{position:absolute;top:-22px;font-size:12px;white-space:nowrap;color:var(--ink2);transform:translateX(-50%)}
+.track .el.r{transform:translateX(-100%)}
+.yrs{position:relative;height:36px;margin-top:2px}
+.yrs div{position:absolute;top:0;bottom:0;border-left:1px solid var(--axis);padding-left:6px;font-size:11.5px;line-height:1.35;color:var(--ink2);overflow:hidden;white-space:nowrap}
+.yrs b{display:block;font-weight:600}
+.yrs .cur{color:var(--ink)}
+@media (max-width:640px){.track .el{display:none}.yrs span{display:none}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px}
+.two>.card{min-width:0}
+table.t2{min-width:0}
+.t2 td.num,.t2 th.num{white-space:nowrap}
+.t2 th:first-child,.t2 td:first-child{min-width:0}
+.t2 td,.t2 th{padding:8px 7px}
+.t2 tr.cur td{font-weight:600;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.find{margin:10px 0 16px;padding-left:18px;font-size:14px;line-height:1.6;max-width:1100px}
+.find li{margin-bottom:5px}
+.kl{display:inline-block;height:14px;border-left:2px solid var(--ink);vertical-align:-2px;margin-right:6px}
+.kl.dash{border-left:2px dashed var(--ink2)}
+.kl.dot{border-left:2px dotted var(--ink)}
+.kb{display:inline-block;width:14px;height:12px;background:color-mix(in srgb,var(--ink) 12%,transparent);vertical-align:-1px;margin-right:6px;border-radius:2px}
+.kt{margin-right:5px;font-size:12px}
+#c-time{height:520px}
+#c-cmp{height:440px}
+.h3{font:600 14px/1.3 var(--body);margin:0 0 8px}
+:root[data-view="cycles"] #view-dash{display:none}
+.sec-h{margin-bottom:10px}
+@media (min-width:901px){.top2 #cy-timeline{display:flex;flex-direction:column}.top2 #cy-timeline .plot{flex:1 1 auto;height:auto;min-height:520px}}
+</style>
+<div class="wrap" id="view-cycles" hidden>
+
+<header class="head">
+  <h1>The 4-year cycle: halvings, elections and rates.</h1>
+  <div class="head-meta">
+    <p class="sub proof">BTC against the halving cycle, the US election calendar and Fed policy · statistics only</p>
+    <div class="asof" id="cy-asof">Loading cycle data…</div>
+  </div>
+</header>
+
+<section class="card" id="cy-clock">
+  <div class="clock-top">
+    <h2 id="ck-title">Cycle clock</h2>
+    <p class="sub" id="ck-next">&nbsp;</p>
+  </div>
+  <p class="sub" id="ck-sub">&nbsp;</p>
+  <div class="track" id="ck-track" role="img" aria-label="Position in the current halving cycle, with the day ranges of past cycle tops and lows and the events still ahead"></div>
+  <div class="yrs" id="ck-years" aria-hidden="true"></div>
+  <p class="sub" id="ck-note" style="margin-top:10px">&nbsp;</p>
+</section>
+
+<div class="top2">
+<section class="tiles" aria-label="Cycle summary">
+  <div class="tile"><div class="k">Since the halving</div><div class="v" id="cy1">—</div><div class="n" id="cy1n">&nbsp;</div></div>
+  <div class="tile"><div class="k">Since the cycle top</div><div class="v" id="cy2">—</div><div class="n" id="cy2n">&nbsp;</div></div>
+  <div class="tile"><div class="k">Below the cycle top</div><div class="v" id="cy3">—</div><div class="n" id="cy3n">&nbsp;</div></div>
+  <div class="tile"><div class="k">US cycle year</div><div class="v" id="cy4">—</div><div class="n" id="cy4n">&nbsp;</div></div>
+</section>
+<section class="card" id="cy-timeline">
+  <div class="chart-head">
+    <div>
+      <h2>Halvings, elections and cycle turns</h2>
+      <p class="sub">Top: BTC price in USD (<span class="sc-n">log</span> scale) with each cycle's top and low. Bottom: the Fed funds target rate (upper bound). The chart runs on past today to the next halving and US election; that part has no price yet.</p>
+    </div>
+    <div class="ctl"><div class="seg scale-seg" role="group" aria-label="BTC price scale"><button type="button" data-s="log" aria-pressed="true">Log</button><button type="button" data-s="value" aria-pressed="false">Linear</button></div>
+    <div class="seg" role="group" aria-label="Time range" id="cy-range"><button type="button" data-y="0" aria-pressed="true">All</button><button type="button" data-y="8" aria-pressed="false">8Y</button><button type="button" data-y="4" aria-pressed="false">4Y</button></div></div>
+  </div>
+  <div class="plot" id="c-time" role="img" aria-label="BTC price with halvings, US elections, cycle tops and lows, and the Fed funds target rate below"></div>
+  <div class="keys"><span><span class="kl"></span>Halving</span><span><span class="kl dot"></span>Next halving (estimate)</span><span><span class="kl dash"></span>US election day (presidential or midterm)</span><span><span class="kb"></span>Midterm year</span><span><span class="kt" style="color:var(--warm)">▲</span>Cycle top</span><span><span class="kt" style="color:var(--cool)">▼</span>Cycle low</span></div>
+</section>
+</div>
+
+<section class="card" id="cy-compare">
+  <div class="chart-head">
+    <div>
+      <h2>This cycle against the last three</h2>
+      <p class="sub" id="cmp-sub">&nbsp;</p>
+    </div>
+    <div class="seg" role="group" aria-label="Line the cycles up on" id="cy-align"><button type="button" data-a="top" aria-pressed="true">From the cycle top</button><button type="button" data-a="halving" aria-pressed="false">From the halving</button><button type="button" data-a="midterm" aria-pressed="false">From the midterm election</button></div>
+  </div>
+  <div class="plot" id="c-cmp" role="img" aria-label="Price paths of the last four cycles lined up on the same starting event"></div>
+</section>
+
+<section class="card" id="cy-cycles">
+  <div class="sec-h"><h2>Each halving cycle</h2>
+  <p class="sub">A cycle top is the highest daily close in the two years after a halving. The low is the lowest close between that top and the next halving.</p></div>
+  <div class="scroll" id="cy-tbl-cycles"></div>
+</section>
+
+<div class="two">
+<section class="card" id="cy-years">
+  <div class="sec-h"><h2>BTC by US election-cycle year</h2>
+  <p class="sub">Calendar-year return, 31 Dec close to 31 Dec close. Halvings have fallen in election years, so the two rhythms cannot be told apart.</p></div>
+  <div class="scroll" id="cy-tbl-years"></div>
+</section>
+<section class="card" id="cy-mid">
+  <div class="sec-h"><h2>After each midterm election day</h2>
+  <p class="sub">BTC change from the close on election day. The last column is the lowest close in the 12 months that followed.</p></div>
+  <div class="scroll" id="cy-tbl-mid"></div>
+  <p class="sub" id="cy-pres" style="margin-top:10px">&nbsp;</p>
+</section>
+</div>
+
+<section class="card" id="cy-rates">
+  <div class="sec-h"><h2>Rates and the dollar</h2>
+  <p class="sub">What the Fed did, what the market priced, and what BTC did next. Weekly data from 2015.</p></div>
+  <ul class="find" id="cy-find"></ul>
+  <div class="two">
+    <div><h3 class="h3">BTC across each Fed phase</h3><div class="scroll" id="cy-tbl-fed"></div></div>
+    <div><h3 class="h3">Which series moved before BTC</h3><div class="scroll" id="cy-tbl-lead"></div>
+    <p class="sub" style="margin-top:8px">Correlation between each series' 13-week change and BTC's 13-week return: over the same weeks, and over the following 13 weeks. −1 is a perfect inverse link, 0 is none. A value near −0.3 explains about a tenth of the variation. “No overlap” repeats the test on separate quarters (about 46 of them), a stricter check. Fed net liquidity is the Fed balance sheet minus the Treasury’s account and reverse repo.</p></div>
+  </div>
+  <h3 class="h3" style="margin-top:18px">Market rates and the dollar around past cycle lows</h3>
+  <div class="scroll" id="cy-tbl-turn"></div>
+  <p class="sub" style="margin-top:8px">For each past BTC cycle low: how many days earlier each series made its 12-month high. “Then rose further” means it went higher again within 90 days after the low.</p>
+</section>
+
+<footer class="foot" id="cy-method">
+  <p>BTC price and MVRV: <a href="https://bitview.space" rel="noopener">Bitview / Bitcoin Research Kit</a> daily closes (UTC), CC BY 4.0. Fed funds target, Treasury yields, dollar index, Fed balance sheet, M2 and Nasdaq: <a href="https://fred.stlouisfed.org" rel="noopener">FRED, Federal Reserve Bank of St. Louis</a>. Stablecoin supply: <a href="https://defillama.com/stablecoins" rel="noopener">DefiLlama</a>. Fed phases group rate moves in the same direction that are less than a year apart; a hold runs from the last move to the next one in the other direction. Next-halving date assumes 10 minutes a block.</p>
+  <p>Read these numbers with care. There are only four halvings, four presidential and four midterm elections in BTC's history, and three completed cycles. Halvings and US elections share a four-year rhythm by coincidence, so their effects cannot be separated. Each cycle's rise and fall has also been smaller than the one before. By daily close the 2022 low is 9 Nov ($15,729); 21 Nov closed $2 higher. This page reports what happened; it is not a forecast, and not financial, investment or trading advice.</p>
+</footer>
+</div>
 <footer class="site-f">
   <div class="site-in">
     <div>
       <a class="brand" href="#top"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><rect x="21" y="19" width="22" height="7" rx="2" fill="#F7931A"/><rect x="21" y="29.5" width="22" height="7" rx="2" fill="currentColor"/><rect x="25" y="40" width="14" height="7" rx="2" fill="currentColor"/></svg>On-chain Zones</a>
-      <p>Published Bitcoin on-chain indicator rules, checked against free public data every 10 minutes.</p>
+      <p>Bitcoin on-chain indicators from <span id="f-c">20+</span> creators, combined into one reading. Checked against free public data every 10 minutes.</p>
     </div>
     <nav aria-label="Footer">
-      <a href="#overview">Overview</a><a href="#rules">Rules</a><a href="#method">Method and sources</a>
+      <a href="#top">Dashboard</a><a href="#cycles">Cycles</a><a href="#rules">Rules</a><a href="#method">Method and sources</a>
     </nav>
-    <div class="legal">© 2026 On-chain Zones · Statistics only, not financial advice.</div>
+    <div class="legal">© 2026 On-chain Zones · v1.0.2 · Statistics only, not financial advice.</div>
   </div>
 </footer>
 
@@ -216,7 +456,7 @@ td.lv{white-space:nowrap}
   const $ = s => document.querySelector(s);
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let I, H, M, sel, years = 0, filt = 'all', cOver, cDet;
+  let I, H, M, sel, years = 0, filt = 'all', cOver, cDet, dashDrawn = false, CY = null, cyTried = false, cTime, cCmp, cyAlign = 'top', cyYears = 0;
   // where the data files live: a <meta name="data-base"> set at build time, else next to this page
   const BASE = (document.querySelector('meta[name="data-base"]') || {}).content || 'data/';
   try {
@@ -245,10 +485,55 @@ td.lv{white-space:nowrap}
   $('#t-lo').textContent = M.undervalued_on + ' of ' + M.undervalued_rules;
   $('#t-hi').textContent = M.overheated_on + ' of ' + M.overheated_rules;
   const maxLo = Math.max(...H.undervalued_count.filter(v => v != null)), maxHi = Math.max(...H.overheated_count.filter(v => v != null));
-  $('#t-lo-n').textContent = 'Highest since 2011: ' + maxLo;
-  $('#t-hi-n').textContent = 'Highest since 2011: ' + maxHi;
+  $('#t-lo-n').textContent = 'Rules in zone · highest since 2011: ' + maxLo;
+  $('#t-hi-n').textContent = 'Rules in zone · highest since 2011: ' + maxHi;
+  // aggregator facts: how many indicators, creators and families feed the reading
+  const credit = {}, famOf = {};
+  for (const x of I) {
+    (famOf[x.family] = famOf[x.family] || []).push(x);
+    for (const part of x.created_by.replace(/\s*\(.*?\)/g, '').split(/\s*\/\s*|\s+and\s+/)) { const n = part.replace(/\s+(chart|data)$/i, '').trim(); if (n && n.toLowerCase() !== 'community') credit[n] = (credit[n] || 0) + 1; }
+  }
+  const creators = Object.keys(credit).sort((a, b) => credit[b] - credit[a] || a.localeCompare(b, 'en', { sensitivity: 'base' }));
+  const nCre = creators.length >= 10 ? Math.floor(creators.length / 10) * 10 + '+' : String(creators.length);
+  $('#h-n').textContent = I.length; $('#p-c').textContent = nCre; $('#f-c').textContent = nCre; $('#p-f').textContent = Object.keys(famOf).length;
+  $('#cm-names').textContent = creators.join(' · ');
+  // consensus map: one square per indicator, grouped by family; a filled square is an indicator inside a zone
+  const zrank = { lo: 0, no: 1, hi: 2 }, tip = $('#cm-tip');
+  function tipOn(b, x) {
+    const z = zc(x.zone), t = document.createElement('b'), by = document.createElement('span'), st = document.createElement('span');
+    t.textContent = x.indicator; by.textContent = x.created_by;
+    st.textContent = (z === 'lo' ? '▼ ' : z === 'hi' ? '▲ ' : '') + x.zone + (x.days_in_zone ? ' · day ' + x.days_in_zone : '');
+    tip.textContent = ''; tip.append(t, by, st); tip.hidden = false;
+    tip.style.left = Math.max(8, Math.min(b.offsetLeft + b.offsetWidth / 2 - tip.offsetWidth / 2, $('#cmap').clientWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = (b.offsetTop - tip.offsetHeight - 8) + 'px';
+  }
+  function cmap() {
+    const box = $('#cm-fams'); box.textContent = '';
+    const sum = [];
+    for (const [name, xs] of Object.entries(famOf).sort((a, b) => b[1].length - a[1].length)) {
+      const list = [...xs].sort((a, b) => zrank[zc(a.zone)] - zrank[zc(b.zone)] || (b.backtest_score || -1) - (a.backtest_score || -1));
+      const lo = xs.filter(x => zc(x.zone) === 'lo').length, loN = xs.filter(x => x.has_lo).length, hi = xs.filter(x => zc(x.zone) === 'hi').length, hiN = xs.filter(x => x.has_hi).length;
+      const row = document.createElement('div'), lab = document.createElement('div'), fn = document.createElement('div'), fc = document.createElement('div'), sq = document.createElement('div');
+      row.className = 'fam'; fn.className = 'fn'; fc.className = 'fc'; sq.className = 'sqs';
+      fn.textContent = name;
+      fc.textContent = [loN ? lo + ' of ' + loN + ' undervalued' : '', hiN ? hi + ' of ' + hiN + ' overheated' : ''].filter(Boolean).join(' · ');
+      for (const x of list) {
+        const z = zc(x.zone), b = document.createElement('button');
+        b.type = 'button'; b.className = 'sq' + (z === 'no' ? '' : ' ' + z) + (x.key === sel ? ' sel' : ''); b.dataset.k = x.key;
+        b.textContent = z === 'lo' ? '▼' : z === 'hi' ? '▲' : '';
+        b.setAttribute('aria-label', x.indicator + ': ' + x.zone + '. By ' + x.created_by + '. Show its chart.');
+        b.onmouseenter = b.onfocus = () => tipOn(b, x);
+        b.onmouseleave = b.onblur = () => { tip.hidden = true; };
+        b.onclick = () => { tip.hidden = true; pick(x.key, true); };
+        sq.append(b);
+      }
+      if (loN) sum.push(name + ' ' + lo + '/' + loN);
+      lab.append(fn, fc); row.append(lab, sq); box.append(row);
+    }
+    $('#cm-sum').textContent = 'Undervalued by family: ' + sum.join(' · ');
+  }
   // Signal levels from the 2013-2026 backtest (same numbers as the Telegram message, pipeline/message.py)
-  const LV = { lo: [[12, 'Watch'], [15, 'Buy zone'], [18, 'Strong buy zone']], hi: [[4, 'Watch'], [6, 'Sell zone'], [8, 'Strong sell zone']] };
+  const LV = { lo: [[12, 'Watch'], [15, 'Buy zone'], [18, 'Strong buy zone']], hi: [[2, 'Watch'], [3, 'Sell zone'], [6, 'Strong sell zone']] };
   const level = (n, side) => LV[side].filter(l => n >= l[0]).length;
   const sig = {};
   for (const side of ['lo', 'hi']) {
@@ -281,6 +566,7 @@ td.lv{white-space:nowrap}
     $('#t-price').textContent = usd(live ? live.p : M.price);
     $('#t-price-n').textContent = live ? 'Live · Binance BTC/USDT · ' + live.at.toISOString().slice(11, 19) + ' UTC' : 'Snapshot price (Bitview)';
     document.querySelectorAll('td[data-side]').forEach(td => lineCell(td, byKey[td.dataset.k], td.dataset.side));
+    if (CY && !$('#view-cycles').hidden) cyPaint();
     const fl = $('#f-live');
     if (!live) { if (fl) fl.hidden = true; return; }
     let lo = 0, loN = 0, hi = 0, hiN = 0;
@@ -346,6 +632,8 @@ td.lv{white-space:nowrap}
     const ax = { axisLine: { lineStyle: { color: axis } }, axisTick: { lineStyle: { color: axis } }, axisLabel: { color: ink2, fontSize: 11.5 }, splitLine: { lineStyle: { color: line } }, nameTextStyle: { color: ink2, fontSize: 11.5, align: 'left' } };
     return { ink, ink2, line, axis, surf, ax, cool: css('--cool'), warm: css('--warm'), coolT: css('--cool-t'), warmT: css('--warm-t'), font: css('--body') };
   }
+  let pscale = 'log'; try { if (localStorage.getItem('zones.scale') === 'value') pscale = 'value'; } catch (e) {}
+  const pname = () => 'BTC price, USD' + (pscale === 'log' ? ' (log)' : '');
   function frame(t, names) {
     return {
       animation: !reduce, textStyle: { fontFamily: t.font, color: t.ink2 },
@@ -353,7 +641,7 @@ td.lv{white-space:nowrap}
       tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surf, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12.5 }, axisPointer: { type: 'line' } },
       grid: [{ left: 62, right: 104, top: 30, height: '50%' }, { left: 62, right: 104, top: '66%', bottom: 28 }],
       xAxis: [0, 1].map(i => Object.assign({ type: 'time', gridIndex: i }, t.ax, { splitLine: { show: false }, axisLabel: i ? t.ax.axisLabel : { show: false } })),
-      yAxis: [Object.assign({ type: 'log', gridIndex: 0, name: names[0] }, t.ax, { axisLabel: { color: t.ink2, fontSize: 11.5, formatter: v => '$' + (v >= 1e6 ? (v / 1e6) + 'M' : v >= 1000 ? (v / 1000) + 'k' : v) } }),
+      yAxis: [Object.assign({ type: pscale, gridIndex: 0, name: names[0], scale: pscale === 'value' }, t.ax, { axisLabel: { color: t.ink2, fontSize: 11.5, formatter: v => '$' + (v >= 1e6 ? (v / 1e6) + 'M' : v >= 1000 ? (v / 1000) + 'k' : v) } }),
               Object.assign({ gridIndex: 1, name: names[1] }, t.ax)],
       dataZoom: [{ type: 'inside', xAxisIndex: [0, 1] }]
     };
@@ -362,22 +650,62 @@ td.lv{white-space:nowrap}
     if (!ch) return;
     let start = H.dates[0];
     if (years) { const d = new Date(last); d.setUTCFullYear(d.getUTCFullYear() - years); start = d.toISOString().slice(0, 10); }
-    ch.dispatchAction({ type: 'dataZoom', startValue: start, endValue: last });
+    let end = last;
+    if (ch === cOver) { const a = Date.parse(start), b = Date.parse(last); end = new Date(b + (b - a) * 0.06).toISOString().slice(0, 10); }
+    ch.dispatchAction({ type: 'dataZoom', startValue: start, endValue: end });
   }
   function overview() {
-    const t = base(), o = frame(t, ['BTC price, USD (log)', 'Rules in zone']);
-    o.yAxis[1].type = 'value'; o.yAxis[1].minInterval = 1;
-    o.legend = { data: ['Undervalued-zone rules', 'Overheated-zone rules'], top: 0, right: 0, textStyle: { color: t.ink2, fontSize: 12 }, icon: 'roundRect', itemWidth: 14, itemHeight: 4 };
-    o.tooltip.formatter = ps => { const m = Object.fromEntries(ps.map(p => [p.seriesName, p.value[1]])); return '<b>' + ps[0].value[0] + '</b><br>BTC price ' + (m['BTC price'] == null ? '—' : usd(m['BTC price'])) + '<br>Undervalued-zone rules ' + (m['Undervalued-zone rules'] ?? '—') + '<br>Overheated-zone rules ' + (m['Overheated-zone rules'] ?? '—'); };
-    const cnt = (name, arr, col, lab) => ({ name, type: 'line', step: 'end', xAxisIndex: 1, yAxisIndex: 1, showSymbol: false, lineStyle: { width: 2, color: col }, itemStyle: { color: col }, areaStyle: { color: col, opacity: .12 }, endLabel: { show: true, formatter: p => lab + ' ' + p.value[1], color: t.ink, fontSize: 11.5 }, data: pairs(arr) });
+    const t = base(), o = frame(t, [pname(), 'Rules in zone']);
+    const G1 = '#86e0a6', G2 = css('--sig-lo') || '#1fb856', O1 = '#fdba74', O2 = '#f97316';
+    const buyAt = LV.lo[1][0], sBuyAt = LV.lo[2][0], sellAt = LV.hi[1][0], sSellAt = LV.hi[2][0];
+    // date ranges where a count is at or above a level (each day runs to the next date in the history)
+    const runs = (arr, at) => { const out = []; let st = null;
+      for (let i = 0; i < H.dates.length; i++) { const on = arr[i] != null && arr[i] >= at;
+        if (on && st == null) st = i; if (!on && st != null) { out.push([H.dates[st], H.dates[i]]); st = null; } }
+      if (st != null) out.push([H.dates[st], last]); return out; };
+    const band = (iv, col, op) => ({ silent: true, itemStyle: { color: col, opacity: op }, data: iv.map(r => [{ xAxis: r[0] }, { xAxis: r[1] }]) });
+    const shade = g => [[runs(H.undervalued_count, buyAt), G1, .06], [runs(H.undervalued_count, sBuyAt), G2, .1], [runs(H.overheated_count, sellAt), O1, .06], [runs(H.overheated_count, sSellAt), O2, .1]]
+      .map(([iv, col, op], k) => ({ name: '_z' + g + k, type: 'line', xAxisIndex: g, yAxisIndex: g, data: [], markArea: band(iv, col, op) }));
+    // mirrored count: overheated above zero, undervalued below zero
+    const loMax = Math.ceil((Math.max(maxLo, sBuyAt) + 1) / 5) * 5, hiMax = Math.ceil((Math.max(maxHi, sSellAt) + 1) / 5) * 5;
+    o.grid[0].height = '42%'; o.grid[1].top = '57%';
+    const padEnd = new Date(Date.parse(last) + (Date.parse(last) - Date.parse(H.dates[0])) * 0.06).toISOString().slice(0, 10);
+    o.xAxis.forEach(ax => { ax.max = padEnd; });
+    Object.assign(o.yAxis[1], { type: 'value', interval: 5, min: -loMax, max: hiMax, axisLabel: Object.assign({}, t.ax.axisLabel, { formatter: v => Math.abs(v) }) });
+    o.legend = { data: ['Undervalued-zone rules', 'Overheated-zone rules'], top: 0, left: 200, textStyle: { color: t.ink2, fontSize: 12 }, icon: 'roundRect', itemWidth: 14, itemHeight: 4 };
+    o.tooltip.formatter = ps => { const m = Object.fromEntries(ps.map(p => [p.seriesName, p.value[1]])); const ab = v => v == null ? '—' : Math.abs(v); return '<b>' + ps[0].value[0] + '</b><br>BTC price ' + (m['BTC price'] == null ? '—' : usd(m['BTC price'])) + '<br>Undervalued-zone rules ' + ab(m['Undervalued-zone rules']) + '<br>Overheated-zone rules ' + ab(m['Overheated-zone rules']); };
+    const lvl = (y, col, txt, pos) => ({ yAxis: y, lineStyle: { color: col, type: 'solid', width: 1, opacity: .55 }, label: { formatter: txt, position: pos, color: col, fontSize: 11, fontWeight: 600 } });
+    const side = (y, txt) => ({ yAxis: y, lineStyle: { color: 'rgba(0,0,0,0)', width: 0 }, label: { formatter: txt, position: 'end', distance: 8, color: t.ink, fontSize: 12, fontWeight: 600, lineHeight: 16 } });
+    const cnt = (name, arr, col, lab, sign, lines, band2) => ({ name, type: 'line', step: 'end', xAxisIndex: 1, yAxisIndex: 1, showSymbol: false, lineStyle: { width: 2, color: col }, itemStyle: { color: col }, areaStyle: { color: col, opacity: .14 },
+      endLabel: { show: false }, data: pairs(arr.map(v => v == null ? null : sign * v)),
+      markLine: { symbol: 'none', silent: true, data: lines }, markArea: { silent: true, data: [[{ yAxis: band2[0], itemStyle: { color: band2[2], opacity: .1 } }, { yAxis: band2[1] }]] } });
     o.series = [{ name: 'BTC price', type: 'line', showSymbol: false, lineStyle: { width: 1.5, color: t.ink }, itemStyle: { color: t.ink }, data: pairs(H.price) },
-      cnt('Undervalued-zone rules', H.undervalued_count, t.cool, 'Undervalued'), cnt('Overheated-zone rules', H.overheated_count, t.warm, 'Overheated')];
+      cnt('Overheated-zone rules', H.overheated_count, t.warm, 'Overheated', 1, [lvl(sellAt, O1, 'Sell ≥' + sellAt, 'insideStartTop'), lvl(sSellAt, O2, 'Strong sell ≥' + sSellAt, 'insideStartTop'), side(hiMax * .7, '▲ Overheated\n' + M.overheated_on + ' of ' + M.overheated_rules)], [sellAt, sSellAt, O2]),
+      cnt('Undervalued-zone rules', H.undervalued_count, t.cool, 'Undervalued', -1, [lvl(-buyAt, G1, 'Buy ≥' + buyAt, 'insideStartTop'), lvl(-sBuyAt, G2, 'Strong buy ≥' + sBuyAt, 'insideStartBottom'), side(-loMax * .82, '▼ Undervalued\n' + M.undervalued_on + ' of ' + M.undervalued_rules)], [-sBuyAt, -buyAt, G2]),
+      { name: '_zero', type: 'line', xAxisIndex: 1, yAxisIndex: 1, data: [], markLine: { symbol: 'none', silent: true, data: [{ yAxis: 0, lineStyle: { color: t.axis, type: 'solid', width: 1 }, label: { show: false } }] } },
+      ...shade(0), ...shade(1)];
+    const nowSide = M.undervalued_on >= buyAt ? 'lo' : M.overheated_on >= sellAt ? 'hi' : null;
+    if (nowSide) {
+      const lo = nowSide === 'lo', arr = lo ? H.undervalued_count : H.overheated_count, at = lo ? buyAt : sellAt, n = lo ? M.undervalued_on : M.overheated_on;
+      let i = arr.length - 1; while (i > 0 && arr[i - 1] != null && arr[i - 1] >= at) i--;
+      const since = H.dates[i], col = lo ? G2 : O2, L = level(n, nowSide), narrow = $('#c-over').clientWidth < 640, lbl = (lo ? '▼ ' : '▲ ') + LV[nowSide][L - 1][1] + ' now' + (narrow ? '' : ' · since ' + since);
+      if (narrow) o.legend.show = false;
+      [0, 1].forEach(g => o.series.push({ name: '_now' + g, type: 'line', xAxisIndex: g, yAxisIndex: g, data: [],
+        markArea: { silent: true, itemStyle: { color: col, opacity: .55 }, data: [[{ xAxis: since }, { xAxis: last }]] },
+        markLine: { symbol: 'none', silent: true, lineStyle: { color: col, width: 2, type: 'solid' }, data: [{ xAxis: since }],
+          label: { show: g === 0, formatter: lbl, position: 'end', align: 'right', color: '#0b1220', backgroundColor: col, padding: [4, 8], borderRadius: 4, fontWeight: 600, fontSize: 12 } } }));
+      const cv = lo ? -M.undervalued_on : M.overheated_on;
+      o.series.push({ name: '_dot1', type: reduce ? 'scatter' : 'effectScatter', xAxisIndex: 1, yAxisIndex: 1, z: 6, symbolSize: 11, itemStyle: { color: col, borderColor: t.surf, borderWidth: 2 }, rippleEffect: { scale: 3.2, brushType: 'stroke' }, data: [[last, cv]], tooltip: { show: false },
+        label: { show: true, position: lo ? 'bottom' : 'top', distance: 8, formatter: 'Now ' + n, color: '#0b1220', backgroundColor: col, padding: [3, 7], borderRadius: 4, fontWeight: 700, fontSize: 12 } });
+      o.series.push({ name: '_dot', type: reduce ? 'scatter' : 'effectScatter', xAxisIndex: 0, yAxisIndex: 0, z: 5, symbolSize: 11, itemStyle: { color: col, borderColor: t.surf, borderWidth: 2 }, rippleEffect: { scale: 3.2, brushType: 'stroke' }, data: [[last, H.price[H.price.length - 1]]], tooltip: { show: false } });
+    }
     cOver = cOver || echarts.init($('#c-over')); cOver.setOption(o, true); zoom(cOver);
   }
+
   function detail() {
     const x = byKey[sel], t = base(), vals = H.series[x.key], fin = vals.filter(v => v != null && isFinite(v));
     const pos = fin.length && Math.min(...fin) > 0, wide = pos && Math.max(...fin) / Math.min(...fin) > 200;
-    const o = frame(t, ['BTC price, USD (log)', x.indicator + (wide ? ' (log)' : '')]);
+    const o = frame(t, [pname(), x.indicator + (wide ? ' (log)' : '')]);
     o.yAxis[1].type = wide ? 'log' : 'value'; o.yAxis[1].scale = true;
     o.tooltip.formatter = ps => { const m = Object.fromEntries(ps.map(p => [p.seriesName, p.value[1]])); return '<b>' + ps[0].value[0] + '</b><br>BTC price ' + (m.p == null ? '—' : usd(m.p)) + '<br>' + x.indicator + ' ' + nf(m.v, x.fmt); };
     const area = (iv, col) => ({ silent: true, itemStyle: { color: col, opacity: .3 }, data: (iv || []).map(r => [{ xAxis: r[0] }, { xAxis: r[1] }]) });
@@ -407,7 +735,7 @@ td.lv{white-space:nowrap}
     }
     cDet = cDet || echarts.init($('#c-det')); cDet.setOption(o, true); zoom(cDet);
     $('#d-title').textContent = x.indicator;
-    $('#d-sub').textContent = 'Top: BTC price in USD, log scale. Bottom: the indicator. Created by ' + x.created_by + '.' + (x.note ? ' ' + x.note : '');
+    $('#d-sub').textContent = 'Top: BTC price in USD (' + (pscale === 'log' ? 'log' : 'linear') + ' scale). Bottom: the indicator. Created by ' + x.created_by + '.' + (x.note ? ' ' + x.note : '');
     const f = $('#d-facts'); f.textContent = '';
     const add = (k, v) => { const s = document.createElement('span'); s.append(k + ' '); const b = document.createElement('b'); b.textContent = v; s.append(b); f.append(s); };
     add('Reading', nf(x.value, x.fmt));
@@ -419,19 +747,241 @@ td.lv{white-space:nowrap}
   function pick(k, scroll) {
     sel = k; try { localStorage.setItem('zones.sel', k); } catch (e) {}
     $('#pick').value = k; rows(); detail();
+    document.querySelectorAll('button.sq').forEach(b => b.classList.toggle('sel', b.dataset.k === k));
     if (scroll) $('#detail').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }
 
   const ps = $('#pick');
   [...I].sort((a, b) => (b.backtest_score || -1) - (a.backtest_score || -1)).forEach(x => { const o = document.createElement('option'); o.value = x.key; o.textContent = x.indicator; ps.append(o); });
   ps.onchange = () => pick(ps.value, false);
+  function setScale(v) {
+    pscale = v; try { localStorage.setItem('zones.scale', v); } catch (e) {}
+    document.querySelectorAll('.scale-seg button').forEach(c => c.setAttribute('aria-pressed', c.dataset.s === v));
+    document.querySelectorAll('.sc-n').forEach(n => n.textContent = v === 'log' ? 'log' : 'linear');
+    if (dashDrawn) { overview(); detail(); }
+    if (CY && cTime) cyTimeline();
+  }
+  document.querySelectorAll('.scale-seg').forEach(g => { g.onclick = e => { const b = e.target.closest('button'); if (b) setScale(b.dataset.s); }; });
+  document.querySelectorAll('.scale-seg button').forEach(c => c.setAttribute('aria-pressed', c.dataset.s === pscale));
+  document.querySelectorAll('.sc-n').forEach(n => n.textContent = pscale === 'log' ? 'log' : 'linear');
   $('#range').onclick = e => { const b = e.target.closest('button'); if (!b) return; years = +b.dataset.y; [...$('#range').children].forEach(c => c.setAttribute('aria-pressed', c === b)); zoom(cOver); zoom(cDet); };
   $('#filter').onclick = e => { const b = e.target.closest('button'); if (!b) return; filt = b.dataset.f; [...$('#filter').children].forEach(c => c.setAttribute('aria-pressed', c === b)); rows(); };
   let saved = null; try { saved = localStorage.getItem('zones.sel'); } catch (e) {}
   sel = byKey[saved] ? saved : 'mvrv';
-  ps.value = sel; rows(); overview(); detail();
-  const redraw = () => { overview(); detail(); };
-  addEventListener('resize', () => { cOver && cOver.resize(); cDet && cDet.resize(); });
+  ps.value = sel; cmap(); rows();
+  document.querySelectorAll('a[href="#cmap"]').forEach(a => a.addEventListener('click', () => { $('#cmap').open = true; }));
+
+  // ---------- Cycles page: halvings, US elections and Fed policy (data/cycles.json, written by pipeline/cycles.py) ----------
+  const DAY = 864e5, D = s => Date.parse(s + 'T00:00:00Z');
+  const dfmt = s => new Date(D(s)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const pct = (v, dp = 0) => v == null ? '—' : (v >= 0 ? '+' : '−') + (Math.abs(v) * 100).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }) + '%';
+  const sgn = v => v == null ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2);
+  const daysSince = s => Math.floor((Date.now() - D(s)) / DAY);
+  const nowP = () => live ? live.p : M.price;
+  const KIND = { E: 'Election year', P1: 'Post-election year', M: 'Midterm year', P3: 'Pre-election year' };
+  const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const num = v => Number(v).toLocaleString('en-US');
+  const iso = ms => new Date(ms).toISOString().slice(0, 10);
+  const monYr = ms => new Date(ms).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const kindOf = y => ['E', 'P1', 'M', 'P3'][((y - 2012) % 4 + 4) % 4];
+  // next halving: blocks still to mine at 10 minutes each, from the latest block in the snapshot
+  const nextHalvingMs = () => Date.parse(M.last_block_at) + Math.max(0, CY.next_halving_block - M.block_height) * 600000;
+  // the forward view runs to the end of the year that holds the next halving or the next listed US election, whichever is later
+  const cyEndMs = () => { const fut = CY.elections.map(e => D(e.d)).filter(v => v > Date.now()); return Date.UTC(new Date(Math.max(nextHalvingMs(), Date.now(), ...fut)).getUTCFullYear(), 11, 31); };
+  function tbl(id, head, rows, nums) {
+    const tb = document.createElement('table'); tb.className = 't2';
+    const hr = tb.createTHead().insertRow();
+    head.forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; if (nums.includes(i)) th.className = 'num'; hr.append(th); });
+    const body = tb.createTBody();
+    for (const r of rows) { const tr = body.insertRow(); if (r.cls) tr.className = r.cls; r.c.forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (nums.includes(i)) td.className = 'num'; }); }
+    const el = $('#' + id); el.textContent = ''; el.append(tb);
+  }
+
+  // tiles and the cycle clock; repainted when the live price moves
+  function cyPaint() {
+    if (!CY) return;
+    const cs = CY.cycles, cur = cs[cs.length - 1], done = cs.filter(c => !c.open), P = nowP();
+    const dH = daysSince(cur.halving), dT = daysSince(cur.top);
+    const left = Math.max(0, CY.next_halving_block - M.block_height), nextMs = nextHalvingMs(), endMs = cyEndMs(), h0 = D(cur.halving);
+    const total = Math.max(dH + 1, Math.round((endMs - h0) / DAY)), dayOf = ms => Math.round((ms - h0) / DAY);
+    const nextTxt = monYr(nextMs);
+    const yr = CY.years[CY.years.length - 1], ytd = P / (CY.price / (1 + yr.r)) - 1;
+    const lowsH = done.map(c => c.d_hl), lowsT = done.map(c => c.d_tl), topsH = cs.map(c => c.d_ht);
+    const ups = k => { const a = CY.years.filter(y => y.k === k && !y.ytd); return a.filter(y => y.r > 0).length + ' of ' + a.length; };
+    const nk = { E: 'P1', P1: 'M', M: 'P3', P3: 'E' }[yr.k];
+    $('#cy1').textContent = num(dH) + ' days';
+    $('#cy1n').textContent = (dH / 30.44).toFixed(1) + ' months · past lows on day ' + list(lowsH);
+    $('#cy2').textContent = num(dT) + ' days';
+    $('#cy2n').textContent = 'Top ' + usd(cur.tp) + ' on ' + dfmt(cur.top) + ' · past top-to-low: ' + list(lowsT) + ' days';
+    $('#cy3').textContent = pct(P / cur.tp - 1);
+    $('#cy3n').textContent = 'Lowest close so far ' + pct(cur.dd) + ' (' + dfmt(cur.low) + ') · past lows: ' + list(done.map(c => pct(c.dd)));
+    $('#cy4').textContent = KIND[yr.k].replace(' year', '') + ' · ' + pct(ytd);
+    $('#cy4n').textContent = yr.y + ' to date · earlier ' + KIND[yr.k].toLowerCase() + 's up: ' + ups(yr.k) + ' · ' + KIND[nk].toLowerCase() + 's (next) up: ' + ups(nk);
+    // clock
+    const tr = $('#ck-track'); tr.textContent = '';
+    const pos = d => Math.max(0, Math.min(100, d / total * 100)) + '%';
+    const add = (cls, leftPos, width, txt) => { const e = document.createElement('div'); e.className = cls; e.style.left = leftPos; if (width) e.style.width = width; if (txt) e.textContent = txt; tr.append(e); };
+    const zone = (cls, a, b, txt) => { add('zone ' + cls, pos(a), (b - a) / total * 100 + '%'); add('zl', pos((a + b) / 2), null, txt); };
+    zone('tops', Math.min(...topsH), Math.max(...topsH), 'Past tops');
+    zone('lows', Math.min(...lowsH), Math.max(...lowsH), 'Past lows');
+    // what lies ahead: the next halving (estimate) and the US elections still to come
+    const ahead = [{ d: dayOf(nextMs), t: 'Next halving' }, ...CY.elections.filter(e => D(e.d) > Date.now() && D(e.d) <= endMs).map(e => ({ d: dayOf(D(e.d)), t: (e.k === 'P' ? 'Election ' : 'Midterm ') + e.d.slice(0, 4) }))];
+    for (const a of ahead) { add('ev', pos(a.d)); add('el' + (a.d / total > .9 ? ' r' : ''), pos(a.d), null, a.t); }
+    add('now', pos(dH)); add('nl', pos(dH), null, 'Now · day ' + num(dH));
+    const yr0 = new Date(h0).getUTCFullYear(), yr1 = new Date(endMs).getUTCFullYear(), yb = $('#ck-years'); yb.textContent = '';
+    for (let y = yr0; y <= yr1; y++) {
+      const a = Math.max(h0, Date.UTC(y, 0, 1)), b = Math.min(endMs, Date.UTC(y, 11, 31)), c = document.createElement('div'), bb = document.createElement('b'), sp = document.createElement('span');
+      c.style.left = pos(dayOf(a)); c.style.width = (b - a) / DAY / total * 100 + '%'; if (y === yr.y) c.className = 'cur';
+      bb.textContent = y; sp.textContent = KIND[kindOf(y)].replace(' year', '').toLowerCase(); c.append(bb, sp); yb.append(c);
+    }
+    $('#ck-title').textContent = 'Day ' + num(dH) + ' of the current halving cycle';
+    $('#ck-next').textContent = 'Next halving ≈ ' + nextTxt + ' · ' + num(left) + ' blocks to go';
+    $('#ck-sub').textContent = num(dT) + ' days after the cycle top (' + dfmt(cur.top) + ', ' + usd(cur.tp) + ') · a ' + KIND[yr.k].toLowerCase() + ' in the US';
+    const nextP = CY.elections.find(e => e.k === 'P' && D(e.d) > Date.now());
+    $('#ck-note').textContent = 'The bar runs from the halving on ' + dfmt(cur.halving) + ' to the end of ' + yr1 + '. Tops came ' + Math.min(...topsH) + ' to ' + Math.max(...topsH) + ' days after a halving (' + cs.length + ' cycles). Lows came on day ' + list(lowsH) + ', which was ' + list(lowsT) + ' days after the top (' + done.length + ' cycles). Ahead: ' + (yr.y + 1) + ' is a ' + KIND[kindOf(yr.y + 1)].toLowerCase() + ', the next halving is due about ' + nextTxt + (nextP ? ' and the next presidential election is on ' + dfmt(nextP.d) : '') + '. A pattern from a few cycles, not a forecast.';
+  }
+
+  // tables and findings; built once per data load
+  function cyStatic() {
+    const cs = CY.cycles, cur = cs[cs.length - 1], done = cs.filter(c => !c.open), mac = CY.macro;
+    $('#cy-asof').textContent = 'Daily closes to ' + CY.price_day + ' UTC' + (mac ? ' · rates and dollar to ' + mac.turn[0].asof + ' (FRED)' : '');
+    tbl('cy-tbl-cycles', ['Halving', 'Cycle top', 'Days to top', 'Cycle low', 'Top to low, days', 'Halving to low, days', 'Fall from top', 'MVRV at top → at low'],
+      cs.map(c => ({ cls: c.open ? 'cur' : '', c: [dfmt(c.halving), dfmt(c.top) + ' · ' + usd(c.tp), num(c.d_ht), dfmt(c.low) + ' · ' + usd(c.lp) + (c.open ? ' (so far)' : ''), num(c.d_tl), num(c.d_hl), pct(c.dd), c.mvrv_top.toFixed(2) + ' → ' + c.mvrv_low.toFixed(2)] })), [2, 4, 5, 6, 7]);
+    const kinds = ['E', 'P1', 'M', 'P3'], y0 = CY.years[0].y, nCol = Math.ceil((CY.years[CY.years.length - 1].y - y0 + 1) / 4);
+    const cols = [...Array(nCol).keys()];
+    tbl('cy-tbl-years', ['US cycle year', ...cols.map(i => (y0 + 4 * i) + '–' + String(y0 + 4 * i + 3).slice(2)), 'Years up'],
+      kinds.map((k, j) => { const ys = CY.years.filter(y => y.k === k), full = ys.filter(y => !y.ytd);
+        return { cls: ys.some(y => y.ytd) ? 'cur' : '', c: [KIND[k], ...cols.map(i => { const y = ys.find(v => v.y === y0 + 4 * i + j); return (y0 + 4 * i + j) + ': ' + (y ? pct(y.r) + (y.ytd ? ' to date' : '') : '—'); }), full.filter(y => y.r > 0).length + ' of ' + full.length] }; }), cols.map(i => i + 1).concat(nCol + 1));
+    tbl('cy-tbl-mid', ['Midterm election', 'BTC that day', '+3 mo', '+6 mo', '+12 mo', '+24 mo', 'Lowest close after'],
+      CY.after_midterm.map(a => ({ cls: a.open ? 'cur' : '', c: [dfmt(a.d), usd(a.p), ...a.r.map(v => pct(v)), pct(a.low_r) + ', day ' + a.low_d + (a.open ? ' so far' : '')] })), [1, 2, 3, 4, 5, 6]);
+    const pe = CY.after_election.filter(a => a.r[2] != null);
+    $('#cy-pres').textContent = 'After presidential election days (' + list(pe.map(a => a.d.slice(0, 4))) + '), BTC was higher 12 months later in ' + pe.filter(a => a.r[2] > 0).length + ' of ' + pe.length + ' cases: ' + list(pe.map(a => pct(a.r[2]))) + '.';
+    if (!mac) { $('#cy-rates').hidden = true; return; }
+    const f2 = v => v.toFixed(2) + '%', val = (t, v) => v.toFixed(2) + t.unit;
+    tbl('cy-tbl-fed', ['Fed phase', 'From', 'To', 'Target rate', 'BTC return', 'Largest fall inside'],
+      mac.fed.phases.map(p => ({ cls: p.open ? 'cur' : '', c: [p.k, dfmt(p.a), p.open ? 'now' : dfmt(p.b), p.k === 'Hold' ? f2(p.to) : f2(p.from) + ' → ' + f2(p.to), pct(p.r), pct(p.dd)] })), [3, 4, 5]);
+    const verdict = l => { const a = (Math.abs(l.next) + Math.abs(l.next_q)) / 2, s = l.next < 0 ? 'inverse' : 'positive'; return a < .12 ? 'No lead' : a < .22 ? 'Very weak ' + s + ' lead' : 'Weak ' + s + ' lead'; };
+    tbl('cy-tbl-lead', ['Series', 'Same 13 wk', 'Next 13 wk', 'Next, no overlap', 'Reading'],
+      mac.lead.map(l => ({ c: [l.name, sgn(l.same), sgn(l.next), sgn(l.next_q), verdict(l)] })), [1, 2, 3]);
+    tbl('cy-tbl-turn', ['BTC cycle low', ...mac.turn.map(t => t.name)],
+      [...done.map((c, i) => ({ c: [dfmt(c.low), ...mac.turn.map(t => { const p = t.past[i]; return 'High ' + p.lead + ' days before' + (p.higher_90d ? ', then rose further' : ''); })] })),
+        { cls: 'cur', c: ['Now, since the ' + cur.top.slice(0, 4) + ' top', ...mac.turn.map(t => 'High ' + val(t, t.peak) + ' on ' + dfmt(t.peak_d) + ' · now ' + val(t, t.now))] }], []);
+    // findings, written from the numbers
+    const an = mac.fed.ann, L = Object.fromEntries(mac.lead.map(l => [l.k, l])), items = [];
+    if (an.Hiking && an.Hold && an.Cutting) items.push('Rate direction did not sort good and bad periods. Since 2015 BTC returned ' + pct(an.Hiking.r) + ' a year across Fed hiking phases, ' + pct(an.Hold.r) + ' across holds and ' + pct(an.Cutting.r) + ' across cutting phases.');
+    if (L.fed && L.dgs2 && L.real10 && L.usd) {
+      items.push('The Fed’s own moves did not lead BTC: the link between a quarter’s change in the target rate and BTC’s next quarter is ' + sgn(L.fed.next) + '.');
+      items.push('Market-priced rates and the dollar did, weakly. After a quarter in which the 2-year yield, the real yield or the dollar rose, BTC’s next quarter tended to be lower (' + list([sgn(L.dgs2.next), sgn(L.real10.next), sgn(L.usd.next)]) + ').');
+    }
+    const clean = done.filter((c, i) => mac.turn.every(t => t.past[i].lead <= 90 && !t.past[i].higher_90d)).length;
+    items.push('At ' + clean + ' of the ' + done.length + ' past cycle lows, the 2-year yield, the real yield and the dollar had all made their high within the 90 days before the low and did not go higher in the 90 days after.');
+    items.push('Now: ' + mac.turn.map(t => { const ago = Math.round((D(t.asof) - D(t.peak_d)) / DAY); return 'the ' + t.name.replace('Broad US ', '').replace('Treasury ', '').toLowerCase() + ' made its high ' + (ago <= 0 ? 'on the latest data day' : ago + (ago === 1 ? ' day' : ' days') + ' before the latest data') + ' (' + val(t, t.peak) + ', now ' + val(t, t.now) + ')'; }).join('; ') + '.');
+    const ul = $('#cy-find'); ul.textContent = ''; items.forEach(s => { const li = document.createElement('li'); li.textContent = s; ul.append(li); });
+  }
+
+  function cyZoom() {
+    if (!cTime) return;
+    let start = H.dates[0];
+    if (cyYears) { const d = new Date(last); d.setUTCFullYear(d.getUTCFullYear() - cyYears); start = d.toISOString().slice(0, 10); }
+    const a = Date.parse(start), b = Date.parse(last);
+    cTime.dispatchAction({ type: 'dataZoom', startValue: start, endValue: iso(cyEndMs()) });
+  }
+  function cyTimeline() {
+    const t = base(), o = frame(t, [pname(), 'Fed funds target, %']), cs = CY.cycles, mac = CY.macro;
+    o.grid[0].height = '61%'; o.grid[1].top = '74%';
+    const nextMs = nextHalvingMs(), endD = iso(cyEndMs()), nextD = iso(nextMs), yNow = +last.slice(0, 4);
+    o.xAxis.forEach(ax => { ax.max = endD; });
+    Object.assign(o.yAxis[1], { type: 'value', min: 0, minInterval: 1 });
+    const narrow = $('#c-time').clientWidth < 640;
+    const vl = (d, col, type, w, txt, where) => ({ xAxis: d, lineStyle: { color: col, type, width: w }, label: { show: !narrow, formatter: txt, position: where, color: t.ink2, fontSize: 10.5 } });
+    const lines = [...CY.halvings.map(d => vl(d, t.ink, 'solid', 1.5, 'Halving ' + d.slice(0, 4), 'insideEndTop')),
+      ...(nextD <= endD ? [vl(nextD, t.ink, 'dotted', 2, 'Halving ≈ ' + monYr(nextMs), 'insideEndTop')] : []),
+      ...CY.elections.filter(e => e.d <= endD).map(e => vl(e.d, t.ink2, 'dashed', 1, (e.k === 'P' ? 'Election ' : 'Midterm ') + e.d.slice(0, 4), 'insideStartTop'))];
+    const bands = CY.elections.filter(e => e.k === 'M' && e.d.slice(0, 4) + '-01-01' <= endD).map(e => [{ xAxis: e.d.slice(0, 4) + '-01-01' }, { xAxis: e.d.slice(0, 4) + '-12-31' }]);
+    // the years ahead, named in the empty part of the chart
+    const ahead = []; for (let y = yNow + 1; y <= +endD.slice(0, 4); y++) ahead.push([{ xAxis: y + '-01-01', name: y + '\n' + KIND[kindOf(y)].replace(' year', ''), label: { offset: [0, (y - yNow) % 2 ? 0 : 44] } }, { xAxis: y + '-12-31' }]);
+    const mk = (name, pts, col, rot, where) => ({ name, type: 'scatter', symbol: 'triangle', symbolRotate: rot, symbolSize: 12, z: 6, itemStyle: { color: col, borderColor: t.surf, borderWidth: 1.5 }, data: pts,
+      label: { show: !narrow, position: where, formatter: p => p.data[2], color: t.ink, fontSize: 11, fontWeight: 600 } });
+    let rate = .25, k = 0; const mv = mac ? mac.fed.moves : [];
+    const fed = mac ? H.dates.map(d => { while (k < mv.length && mv[k][0] <= d) rate = mv[k++][1]; return [d, rate]; }) : [];
+    o.tooltip.formatter = ps => { const m = Object.fromEntries(ps.map(p => [p.seriesName, p.value[1]])), px = m.p ?? m.t ?? m.l; return '<b>' + ps[0].value[0] + '</b><br>BTC price ' + (px == null ? '—' : usd(px)) + (m.f == null ? '' : '<br>Fed funds target ' + m.f.toFixed(2) + '%'); };
+    o.series = [
+      { name: 'p', type: 'line', showSymbol: false, lineStyle: { width: 1.5, color: t.ink }, itemStyle: { color: t.ink }, data: pairs(H.price),
+        markLine: { symbol: 'none', silent: true, data: lines }, markArea: { silent: true, itemStyle: { color: t.ink, opacity: .07 }, data: bands } },
+      mk('t', cs.map(c => [c.top, c.tp, 'Top ' + usd(c.tp)]), t.warm, 0, 'top'),
+      mk('l', cs.map(c => [c.low, c.lp, (c.open ? 'Low so far ' : 'Low ') + usd(c.lp)]), t.cool, 180, 'bottom'),
+      { name: 'n', type: reduce ? 'scatter' : 'effectScatter', z: 7, symbolSize: 10, itemStyle: { color: t.ink, borderColor: t.surf, borderWidth: 2 }, rippleEffect: { scale: 3.2, brushType: 'stroke' }, data: [[last, H.price[H.price.length - 1]]],
+        label: { show: true, position: 'right', distance: 10, formatter: 'Now', color: t.surf, backgroundColor: t.ink, padding: [3, 7], borderRadius: 4, fontWeight: 700, fontSize: 12 } }];
+    o.series.push({ name: '_ahead', type: 'line', data: [], markArea: { silent: true, itemStyle: { color: 'transparent' }, label: { show: !narrow, position: 'inside', formatter: q => q.name, color: t.ink2, fontSize: 12, lineHeight: 17 }, data: ahead } });
+    if (mac) o.series.push({ name: 'f', type: 'line', step: 'end', xAxisIndex: 1, yAxisIndex: 1, showSymbol: false, lineStyle: { width: 2, color: t.ink2 }, itemStyle: { color: t.ink2 }, areaStyle: { color: t.ink2, opacity: .14 }, data: fed,
+      endLabel: { show: true, formatter: p => p.value[1].toFixed(2) + '%', color: t.ink, fontSize: 11.5 } });
+    cTime = cTime || echarts.init($('#c-time')); cTime.setOption(o, true); cyZoom();
+  }
+  function cyCompare() {
+    const t = base(), A = cyAlign, P = CY.paths[A], cs = CY.cycles, cur = cs[cs.length - 1], price = nowP();
+    const cfg = {
+      top: { xn: 'Days after the cycle top', yn: 'Price as % of the top', log: false, max: 720, nowPos: 'top', f: v => v + '%', sub: 'Each line starts at its cycle top (100%). ▼ marks each cycle’s low.' },
+      halving: { xn: 'Days after the halving', yn: 'Price ÷ price on halving day (log)', log: true, max: 1460, nowPos: 'right', f: v => v + '×', sub: 'Each line starts on its halving day (1×). ▲ marks the cycle top and ▼ the cycle low.' },
+      midterm: { xn: 'Days from the midterm election (day 0)', yn: 'Price, election day = 100', log: false, max: 730, nowPos: 'top', f: v => v, sub: 'Each line is set to 100 on the midterm election day. ▼ marks the lowest close in the 12 months after.' } }[A];
+    $('#cmp-sub').textContent = cfg.sub + ' The heavy line is the current cycle; the top scale shows its dates.';
+    const origin = A === 'top' ? D(cur.top) : A === 'halving' ? D(cur.halving) : D(CY.after_midterm[CY.after_midterm.length - 1].d);
+    const fade = [.3, .48, .7], lo = [], hi = [];
+    let now = null;
+    if (A === 'top') { cs.forEach(c => lo.push([c.d_tl, c.lp / c.tp * 100, c.open ? '' : c.top.slice(0, 4) + ': ' + pct(c.dd)])); now = [daysSince(cur.top), price / cur.tp * 100, 'Now: day ' + daysSince(cur.top) + ', ' + pct(price / cur.tp - 1)]; }
+    if (A === 'halving') { cs.forEach(c => { hi.push([c.d_ht, c.tp / c.hp, c.halving.slice(0, 4) + ': day ' + c.d_ht]); lo.push([c.d_hl, c.lp / c.hp, c.open ? '' : c.halving.slice(0, 4) + ': day ' + c.d_hl]); }); now = [daysSince(cur.halving), price / cur.hp, 'Now: day ' + daysSince(cur.halving)]; }
+    if (A === 'midterm') { CY.after_midterm.forEach(a => lo.push([a.low_d, 100 * (1 + a.low_r), a.open ? '' : a.d.slice(0, 4) + ': ' + pct(a.low_r)])); const a = CY.after_midterm[CY.after_midterm.length - 1]; if (a.open) now = [daysSince(a.d), price / a.p * 100, 'Now: day ' + daysSince(a.d) + ', ' + pct(price / a.p - 1)]; }
+    // label placement for the low markers: the lowest one below, the rest left or right of their marker by position
+    const lab = lo.filter(q => q[2]), floor = lab.reduce((m, q) => q[1] < m[1] ? q : m, lab[0] || [0, Infinity]), rest = lab.filter(q => q !== floor).sort((x, y) => x[0] - y[0]);
+    const loData = lo.map(q => ({ value: q, label: { position: A === 'halving' ? 'right' : q === floor ? 'bottom' : rest.indexOf(q) < rest.length / 2 ? 'left' : 'right' } }));
+    const mk = (name, pts, col, rot, where) => ({ name, type: 'scatter', symbol: 'triangle', symbolRotate: rot, symbolSize: 12, z: 6, itemStyle: { color: col, borderColor: t.surf, borderWidth: 1.5 }, data: pts,
+      label: { show: true, position: where, formatter: p => (p.data.value || p.data)[2], color: t.ink, fontSize: 11, fontWeight: 600 } });
+    const series = P.map((p, i) => ({ name: p.label, type: 'line', showSymbol: false, z: p.open ? 5 : 2, data: p.y.map((v, j) => [p.x0 + j * p.step, v]),
+      lineStyle: { color: t.ink, width: p.open ? 2.75 : 1.5, opacity: p.open ? 1 : (fade[i] ?? .7) }, itemStyle: { color: t.ink }, emphasis: { disabled: true },
+      endLabel: { show: !p.open, formatter: p.label, color: t.ink2, fontSize: 11.5 },
+      markLine: i === 0 && A === 'midterm' ? { symbol: 'none', silent: true, data: [{ xAxis: 0, lineStyle: { color: t.ink2, type: 'dashed', width: 1 }, label: { formatter: 'Election day', position: 'insideEndTop', color: t.ink2, fontSize: 10.5 } }] } : undefined }));
+    const peak = hi.reduce((m, q) => q[1] > m[1] ? q : m, hi[0] || [0, -Infinity]);
+    if (hi.length) series.push(mk('_hi', hi.map(q => ({ value: q, label: { position: q === peak ? 'right' : 'top' } })), t.warm, 0, 'top'));
+    series.push(mk('_lo', loData, t.cool, 180, 'right'));
+    if (now) series.push({ name: '_now', type: reduce ? 'scatter' : 'effectScatter', z: 7, symbolSize: 10, itemStyle: { color: t.ink, borderColor: t.surf, borderWidth: 2 }, rippleEffect: { scale: 3.2, brushType: 'stroke' }, data: [now],
+      label: { show: true, position: cfg.nowPos, distance: 10, formatter: p => p.data[2], color: t.surf, backgroundColor: t.ink, padding: [3, 7], borderRadius: 4, fontWeight: 700, fontSize: 12 } });
+    const short = v => Number(Number(v).toPrecision(3)), slim = $('#c-cmp').clientWidth < 640;
+    const o = { animation: !reduce, textStyle: { fontFamily: t.font, color: t.ink2 }, grid: { left: 74, right: 104, top: 58, bottom: 46 },
+      tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surf, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12.5 }, axisPointer: { type: 'line', lineStyle: { color: t.axis } },
+        formatter: ps => { const q = ps.filter(p => !p.seriesName.startsWith('_')); return q.length ? '<b>Day ' + q[0].value[0] + '</b> · ' + dfmt(iso(origin + q[0].value[0] * DAY)) + ' in this cycle' + q.map(p => '<br>' + p.seriesName + ' cycle: ' + cfg.f(short(p.value[1]))).join('') : ''; } },
+      xAxis: [Object.assign({ type: 'value', min: P[0].x0, max: cfg.max, name: cfg.xn, nameLocation: 'middle', nameGap: 28, splitNumber: slim ? 3 : 6 }, t.ax, { splitLine: { show: false }, nameTextStyle: { color: t.ink2, fontSize: 11.5 }, axisLabel: { color: t.ink2, fontSize: 11.5, hideOverlap: true } }),
+        Object.assign({ type: 'value', position: 'top', min: P[0].x0, max: cfg.max, name: 'Date in the current cycle', nameLocation: 'middle', nameGap: 26, splitNumber: slim ? 3 : 6 }, t.ax, { splitLine: { show: false }, nameTextStyle: { color: t.ink2, fontSize: 11.5 }, axisLabel: { color: t.ink2, fontSize: 11.5, hideOverlap: true, formatter: v => monYr(origin + v * DAY) } })],
+      yAxis: Object.assign({ type: cfg.log ? 'log' : 'value', name: cfg.yn, nameLocation: 'middle', nameGap: 50, scale: true }, t.ax, { nameTextStyle: { color: t.ink2, fontSize: 11.5 }, axisLabel: { color: t.ink2, fontSize: 11.5, formatter: v => cfg.f(v) } }),
+      series: [...series, { name: '_dates', type: 'line', xAxisIndex: 1, data: [] }] };
+    cCmp = cCmp || echarts.init($('#c-cmp')); cCmp.setOption(o, true);
+  }
+  function cyDraw() { if (!CY || $('#view-cycles').hidden) return; cyPaint(); cyTimeline(); cyCompare(); }
+  async function cyInit() {
+    if (cyTried) { cyDraw(); return; }
+    cyTried = true;
+    try { const r = await fetch(BASE + 'cycles.json', { cache: 'no-cache' }); if (!r.ok) throw 0; CY = await r.json(); }
+    catch (e) { $('#cy-asof').textContent = 'Cycle data is not available yet. Reload the page in a few minutes.'; return; }
+    cyStatic(); cyDraw();
+  }
+  $('#cy-range').onclick = e => { const b = e.target.closest('button'); if (!b) return; cyYears = +b.dataset.y; [...$('#cy-range').children].forEach(c => c.setAttribute('aria-pressed', c === b)); cyZoom(); };
+  $('#cy-align').onclick = e => { const b = e.target.closest('button'); if (!b) return; cyAlign = b.dataset.a; [...$('#cy-align').children].forEach(c => c.setAttribute('aria-pressed', c === b)); if (CY) cyCompare(); };
+
+  // two views in one page: the dashboard, and the cycles page at #cycles (or any #cy-… section)
+  function route(first) {
+    const hsh = location.hash, cyc = hsh === '#cycles' || hsh.startsWith('#cy-');
+    $('#view-dash').hidden = cyc; $('#view-cycles').hidden = !cyc;
+    document.documentElement.dataset.view = cyc ? 'cycles' : 'dash';
+    document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.v === (cyc ? 'cycles' : 'dash')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (cyc) { cyInit(); cTime && cTime.resize(); cCmp && cCmp.resize(); }
+    else if (!dashDrawn) { dashDrawn = true; overview(); detail(); }
+    else { cOver && cOver.resize(); cDet && cDet.resize(); }
+    const target = hsh.length > 1 && hsh !== '#cycles' && hsh !== '#top' ? document.getElementById(hsh.slice(1)) : null;
+    if (target) target.scrollIntoView({ block: 'start' }); else if (!first) scrollTo(0, 0);
+  }
+  addEventListener('hashchange', () => route(false));
+  route(true);
+
+  const redraw = () => { if (dashDrawn) { overview(); detail(); } cyDraw(); };
+  addEventListener('resize', () => { cOver && cOver.resize(); cDet && cDet.resize(); cTime && cTime.resize(); cCmp && cCmp.resize(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
   new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   timer = setInterval(tick, 10000); tick();
@@ -441,6 +991,22 @@ td.lv{white-space:nowrap}
     if (document.hidden) return;
     try { const r = await fetch(BASE + 'indicators.json', { cache: 'no-cache' }); if (r.ok && (await r.json()).meta.generated_at !== M.generated_at) location.reload(); } catch (e) {}
   }, 600000);
+})();
+</script>
+<script>
+(function () {
+  const dlg = document.getElementById('login'), msg = document.getElementById('lg-msg');
+  const AUTH = window.SITE_AUTH || null;   // set when the sign-in service is connected
+  const say = s => { msg.textContent = s; };
+  document.getElementById('login-open').addEventListener('click', () => { say(''); dlg.showModal(); });
+  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.hasAttribute('data-close')) dlg.close(); });
+  const notYet = 'Sign-in opens with the public launch. This is a preview.';
+  dlg.querySelector('[data-m=google]').addEventListener('click', () => AUTH ? AUTH.google() : say(notYet));
+  dlg.querySelector('[data-m=wallet]').addEventListener('click', () => {
+    if (AUTH) return AUTH.wallet();
+    say(window.ethereum || window.solana ? 'Wallet found. ' + notYet : 'No browser wallet found (MetaMask, Coinbase Wallet, Phantom). ' + notYet);
+  });
+  document.getElementById('lg-mail').addEventListener('submit', e => { e.preventDefault(); AUTH ? AUTH.email(e.target.elements[0].value) : say(notYet); });
 })();
 </script>
 </body>

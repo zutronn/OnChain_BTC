@@ -40,6 +40,7 @@ jobs:
           if git fetch --depth 1 origin data 2>/dev/null; then
             git show origin/data:indicators.json > prev/indicators.json 2>/dev/null || rm -f prev/indicators.json
             git show origin/data:close.json > prev/close.json 2>/dev/null || rm -f prev/close.json
+            git show origin/data:cycles.json > prev/cycles.json 2>/dev/null || rm -f prev/cycles.json
           fi
 
       - name: Compute
@@ -49,6 +50,11 @@ jobs:
             echo "attempt $i failed; retrying in 60 s"; sleep 60
           done
           exit 1
+
+      # Data for the Cycles page (halvings, elections, Fed rate). Optional: if it fails, the last published file is kept.
+      - name: Cycle and macro context
+        continue-on-error: true
+        run: python pipeline/cycles.py work out/data prev || cp prev/cycles.json out/data/cycles.json
 
       - name: Check and daily close
         id: gate
@@ -65,7 +71,7 @@ jobs:
           git init -q -b data
           git config user.name "onchain-btc-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add indicators.json history.json $( [ -f close.json ] && echo close.json )
+          git add indicators.json history.json $( [ -f close.json ] && echo close.json ) $( [ -f cycles.json ] && echo cycles.json )
           git commit -q -m "snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:data
 

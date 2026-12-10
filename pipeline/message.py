@@ -11,12 +11,15 @@ and returns the message string. Nothing here touches the network.
 #   undervalued >= 12   : median +91%, higher 99%,  median further drop -6%, worst -38%
 #   undervalued >= 15   : median +91%, higher 100%, median further drop -4%, worst -25%
 #   undervalued >= 18   : median +109%, higher 100%, median further drop -2%
-#   overheated  >= 4    : median -32%, lower 60%, but median further rise first +71%
-#   overheated  >= 6    : median -56%, lower 74%, median further rise first +18%
-#   overheated  >= 8    : median -60%, lower 85%, median further rise first +17%
+#   overheated  >= 2    : 17.6% of days, median +15%, lower 45%, median further rise first +94%
+#   overheated  >= 3    :  8.7% of days, median  +3%, lower 49%, median further rise first +79%
+#   overheated  >= 4    :  5.3% of days, median -31%, lower 61%, median further rise first +75%
+#   overheated  >= 6    :  2.9% of days, median -58%, lower 77%, median further rise first +26%
+# Sell levels lowered from 4/6/8 to 2/3/6 on 8 Dec 2026: the count peaked at 3 in the 2024-25 cycle (15, 17 and 8
+# in the three before), so the old sell line was never reached. At >= 3 the signal is early and much weaker than at >= 6.
 # Only about 5 market cycles back these numbers; the rules were designed with hindsight.
 BUY_LEVELS = [(12, "🟨⬜⬜ Watch (≥12)"), (15, "🟩🟩⬜ BUY zone (≥15)"), (18, "🟩🟩🟩 STRONG BUY zone (≥18)")]
-SELL_LEVELS = [(4, "🟧⬜⬜ Watch (≥4)"), (6, "🟥🟥⬜ SELL zone (≥6)"), (8, "🟥🟥🟥 STRONG SELL zone (≥8)")]
+SELL_LEVELS = [(2, "🟧⬜⬜ Watch (≥2)"), (3, "🟥🟥⬜ SELL zone (≥3)"), (6, "🟥🟥🟥 STRONG SELL zone (≥6)")]
 
 
 def signal_tag(on, levels):
