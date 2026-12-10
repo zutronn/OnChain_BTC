@@ -131,12 +131,13 @@ section[id],footer[id]{scroll-margin-top:72px}
 </style>
 <style>
 @media (min-width:901px){
-.top2{display:grid;grid-template-columns:minmax(190px,215px) minmax(0,1fr);gap:14px;align-items:stretch}
-.top2 .tiles{gap:10px}
-.top2 .tile{padding:10px 12px}
-.top2 .tile .k,.top2 .tile .n{font-size:11.5px}
-.top2 .tile .v{font-size:22px}
-.top2 .lvl{font-size:12px;min-height:0}
+.top2{display:grid;grid-template-columns:clamp(270px,23vw,400px) minmax(0,1fr);gap:16px;align-items:stretch}
+.top2 .tiles{gap:12px}
+.top2 .tile{padding:14px 18px}
+.top2 .tile .k,.top2 .tile .n{font-size:13px}
+.top2 .tile .v{font-size:30px}
+.top2 .lvl{font-size:13.5px;min-height:0}
+.top2 .meter{max-width:none}
 .top2 .meter{margin:6px 0 3px}
 .top2 .tiles{display:flex;flex-direction:column}
 .top2 .tile{flex:1 1 auto}
@@ -239,8 +240,22 @@ select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid 
 .detail-top label{flex:0 1 420px;min-width:0}
 .facts{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--ink2);margin:0 0 6px}
 .facts b{color:var(--ink);font-weight:600}
+@media (min-width:901px){
+#detail{padding:0;background:none;border:0;box-shadow:none}
+.det2{display:grid;grid-template-columns:clamp(270px,23vw,400px) minmax(0,1fr);gap:16px;align-items:stretch}
+.det-side{display:flex;flex-direction:column;gap:12px}
+.det-side .detail-top{flex-direction:column;align-items:stretch;margin:0}
+.det-side .detail-top label{flex:none}
+.det-side .facts{flex-direction:column;gap:7px;margin:0}
+.det-side .dnow{font-size:13px;line-height:1.35}
+.det-side .facts>*{display:block}
+.det-side .keys{flex-direction:column;gap:8px;margin-top:auto}
+.det-main{display:flex;flex-direction:column;min-width:0}
+.det-main .plot{flex:1 1 auto;height:auto;min-height:520px}
+}
+@media (max-width:900px){.det2>.card{padding:0;border:0;background:none;box-shadow:none}.det-side .keys{margin-top:0}.det-main{margin-top:8px}}
 </style>
-<section class="card" id="detail">
+<section class="card" id="detail"><div class="det2"><div class="card det-side">
   <div class="detail-top">
     <div>
       <h2 id="d-title">Indicator</h2>
@@ -250,9 +265,10 @@ select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid 
   </div>
   <div class="dnow" id="d-now" hidden><span class="pulse" aria-hidden="true"></span><span></span></div>
   <p class="facts" id="d-facts"></p>
-  <div class="plot" id="c-det" role="img" aria-label="BTC price and the selected indicator over time, with its zones shaded"></div>
   <div class="keys"><span><span class="sw" style="background:color-mix(in srgb,var(--cool) 30%,transparent);outline:1px solid var(--cool)"></span>Days inside the undervalued zone</span><span><span class="sw" style="background:color-mix(in srgb,var(--warm) 30%,transparent);outline:1px solid var(--warm)"></span>Days inside the overheated zone</span><span>Dashed lines mark the zone thresholds</span></div>
-</section>
+</div>
+  <div class="card det-main"><div class="plot" id="c-det" role="img" aria-label="BTC price and the selected indicator over time, with its zones shaded"></div></div>
+</div></section>
 
 <style>
 .tbl-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
