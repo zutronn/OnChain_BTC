@@ -48,7 +48,6 @@ def daily_close(day, meta, changes):
         lines += [f"• {c}" for c in changes]
     else:
         lines.append("No rule changed zone since the previous close.")
-    lines.append("Statistics only, not financial advice.")
     return "\n".join(lines)
 
 
