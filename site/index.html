@@ -130,8 +130,10 @@ section[id],footer[id]{scroll-margin-top:72px}
 .tile .n{font-size:12.5px;color:var(--ink2);margin-top:2px}
 </style>
 <style>
-@media (min-width:901px){
-.top2{display:grid;grid-template-columns:clamp(270px,23vw,400px) minmax(0,1fr);gap:16px;align-items:stretch}
+/* Side-by-side layout (panel left, chart right) from 600px up, so phones in landscape get it too.
+   Below 600px (phones in portrait) a compact side-by-side version is further down. */
+@media (min-width:600px){
+.top2{display:grid;grid-template-columns:clamp(210px,25vw,400px) minmax(0,1fr);gap:16px;align-items:stretch}
 .top2 .tiles{gap:12px}
 .top2 .tile{padding:14px 18px}
 .top2 .tile .k,.top2 .tile .n{font-size:13px}
@@ -144,7 +146,29 @@ section[id],footer[id]{scroll-margin-top:72px}
 .top2 #overview{display:flex;flex-direction:column}
 .top2 #overview .plot{flex:1 1 auto;height:auto;min-height:500px}
 }
-@media (max-width:900px){.top2{display:flex;flex-direction:column;gap:16px}}
+@media (min-width:600px) and (max-width:900px){
+.top2 .tile{padding:11px 14px}
+.top2 .tile .v{font-size:24px}
+.top2 .tile .k,.top2 .tile .n{font-size:12px}
+.top2 .lvl{font-size:12.5px}
+}
+/* Phone portrait: summary column on the left, chart on the right; the chart's title and controls span both. */
+@media (min-width:901px){.top2,.det2{grid-template-columns:clamp(270px,23vw,400px) minmax(0,1fr)}}
+@media (min-width:600px) and (max-height:500px){.top2 #overview .plot,.top2 #cy-timeline .plot{min-height:380px}.det-main .plot{min-height:380px}}
+@media (max-width:599px){
+.top2{display:grid;grid-template-columns:minmax(0,36fr) minmax(0,64fr);grid-template-areas:"head head" "tiles chart";gap:10px 8px;align-items:stretch}
+.top2>.tiles{grid-area:tiles;display:flex;flex-direction:column;gap:8px}
+.top2 .tile{flex:1 1 auto;padding:9px 8px 9px 10px;border-left-width:3px}
+.top2 .tile .k{font-size:11px;line-height:1.3}
+.top2 .tile .v{font-size:18px;line-height:1.2;margin-top:3px}
+.top2 .tile .n{font-size:10.5px;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}
+.top2 .lvl{font-size:11px;line-height:1.3;min-height:0}
+.top2 .meter{margin:6px 0 3px;gap:3px}
+.top2 .meter i{height:6px}
+.top2>.card{display:contents}
+.top2>.card>.chart-head{grid-area:head;margin:0}
+.top2>.card>.plot{grid-area:chart;height:auto;min-height:440px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+}
 </style>
 <div class="top2">
 <section class="tiles" aria-label="Summary">
@@ -240,9 +264,11 @@ select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid 
 .detail-top label{flex:0 1 420px;min-width:0}
 .facts{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--ink2);margin:0 0 6px}
 .facts b{color:var(--ink);font-weight:600}
-@media (min-width:901px){
+.dnow[hidden]{display:none}
+.dnow .pulse{flex:none}
+@media (min-width:600px){
 #detail{padding:0;background:none;border:0;box-shadow:none}
-.det2{display:grid;grid-template-columns:clamp(270px,23vw,400px) minmax(0,1fr);gap:16px;align-items:stretch}
+.det2{display:grid;grid-template-columns:clamp(210px,25vw,400px) minmax(0,1fr);gap:16px;align-items:stretch}
 .det-side{display:flex;flex-direction:column;gap:12px}
 .det-side .detail-top{flex-direction:column;align-items:stretch;margin:0}
 .det-side .detail-top label{flex:none}
@@ -253,7 +279,21 @@ select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid 
 .det-main{display:flex;flex-direction:column;min-width:0}
 .det-main .plot{flex:1 1 auto;height:auto;min-height:520px}
 }
-@media (max-width:900px){.det2>.card{padding:0;border:0;background:none;box-shadow:none}.det-side .keys{margin-top:0}.det-main{margin-top:8px}}
+@media (min-width:600px) and (max-width:900px){.det-side .facts{font-size:12px}.det-side .keys{font-size:12px}}
+/* Phone portrait: title and picker on top, facts left, chart right, key below. */
+@media (max-width:599px){
+#detail{padding:12px}
+.det2{display:grid;grid-template-columns:minmax(0,36fr) minmax(0,64fr);grid-template-areas:"top top" "now now" "facts chart" "keys keys";gap:10px 8px}
+.det-side{display:contents}
+.det-side .detail-top{grid-area:top;margin:0}
+.det-side .dnow{grid-area:now;margin:0;justify-self:start;font-size:12.5px;line-height:1.35}
+.det-side .facts{grid-area:facts;flex-direction:column;gap:9px;margin:0;font-size:11.5px;line-height:1.35}
+.det-side .facts>*{display:block;overflow-wrap:anywhere}
+.det-side .facts b{display:block}
+.det-side .keys{grid-area:keys;margin:0;font-size:11.5px}
+.det-main{grid-area:chart;min-width:0;padding:0;overflow:hidden}
+.det-main .plot{height:440px}
+}
 </style>
 <section class="card" id="detail"><div class="det2"><div class="card det-side">
   <div class="detail-top">
@@ -358,7 +398,7 @@ table.t2{min-width:0}
 .h3{font:600 14px/1.3 var(--body);margin:0 0 8px}
 :root[data-view="cycles"] #view-dash{display:none}
 .sec-h{margin-bottom:10px}
-@media (min-width:901px){.top2 #cy-timeline{display:flex;flex-direction:column}.top2 #cy-timeline .plot{flex:1 1 auto;height:auto;min-height:520px}}
+@media (min-width:600px){.top2 #cy-timeline{display:flex;flex-direction:column}.top2 #cy-timeline .plot{flex:1 1 auto;height:auto;min-height:520px}}
 </style>
 <div class="wrap" id="view-cycles" hidden>
 
@@ -650,15 +690,20 @@ table.t2{min-width:0}
   }
   let pscale = 'log'; try { if (localStorage.getItem('zones.scale') === 'value') pscale = 'value'; } catch (e) {}
   const pname = () => 'BTC price, USD' + (pscale === 'log' ? ' (log)' : '');
+  // phone portrait: the chart sits in the right-hand column, so margins and type shrink
+  const slim = () => innerWidth < 600;
   function frame(t, names) {
+    const s = slim(), fs = s ? 10 : 11.5, L = s ? 40 : 62, R = s ? 10 : 104;
+    const al = Object.assign({}, t.ax.axisLabel, { fontSize: fs, hideOverlap: true });
+    const ax = Object.assign({}, t.ax, { axisLabel: al, nameTextStyle: Object.assign({}, t.ax.nameTextStyle, { fontSize: fs }) });
     return {
       animation: !reduce, textStyle: { fontFamily: t.font, color: t.ink2 },
       axisPointer: { link: [{ xAxisIndex: 'all' }], lineStyle: { color: t.axis } },
-      tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surf, borderColor: t.line, textStyle: { color: t.ink, fontSize: 12.5 }, axisPointer: { type: 'line' } },
-      grid: [{ left: 62, right: 104, top: 30, height: '50%' }, { left: 62, right: 104, top: '66%', bottom: 28 }],
-      xAxis: [0, 1].map(i => Object.assign({ type: 'time', gridIndex: i }, t.ax, { splitLine: { show: false }, axisLabel: i ? t.ax.axisLabel : { show: false } })),
-      yAxis: [Object.assign({ type: pscale, gridIndex: 0, name: names[0], scale: pscale === 'value' }, t.ax, { axisLabel: { color: t.ink2, fontSize: 11.5, formatter: v => '$' + (v >= 1e6 ? (v / 1e6) + 'M' : v >= 1000 ? (v / 1000) + 'k' : v) } }),
-              Object.assign({ gridIndex: 1, name: names[1] }, t.ax)],
+      tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surf, borderColor: t.line, textStyle: { color: t.ink, fontSize: s ? 11.5 : 12.5 }, axisPointer: { type: 'line' } },
+      grid: [{ left: L, right: R, top: 30, height: '50%' }, { left: L, right: R, top: '66%', bottom: 28 }],
+      xAxis: [0, 1].map(i => Object.assign({ type: 'time', gridIndex: i }, ax, { splitLine: { show: false }, axisLabel: i ? al : { show: false } })),
+      yAxis: [Object.assign({ type: pscale, gridIndex: 0, name: names[0], scale: pscale === 'value' }, ax, { axisLabel: { color: t.ink2, fontSize: fs, formatter: v => '$' + (v >= 1e6 ? (v / 1e6) + 'M' : v >= 1000 ? (v / 1000) + 'k' : v) } }),
+              Object.assign({ gridIndex: 1, name: names[1] }, ax)],
       dataZoom: [{ type: 'inside', xAxisIndex: [0, 1] }]
     };
   }
@@ -688,16 +733,16 @@ table.t2{min-width:0}
     const padEnd = new Date(Date.parse(last) + (Date.parse(last) - Date.parse(H.dates[0])) * 0.06).toISOString().slice(0, 10);
     o.xAxis.forEach(ax => { ax.max = padEnd; });
     Object.assign(o.yAxis[1], { type: 'value', interval: 5, min: -loMax, max: hiMax, axisLabel: Object.assign({}, t.ax.axisLabel, { formatter: v => Math.abs(v) }) });
-    o.legend = { data: ['Undervalued-zone rules', 'Overheated-zone rules'], top: 0, left: 200, textStyle: { color: t.ink2, fontSize: 12 }, icon: 'roundRect', itemWidth: 14, itemHeight: 4 };
+    o.legend = { show: !slim(), data: ['Undervalued-zone rules', 'Overheated-zone rules'], top: 0, left: 200, textStyle: { color: t.ink2, fontSize: 12 }, icon: 'roundRect', itemWidth: 14, itemHeight: 4 };
     o.tooltip.formatter = ps => { const m = Object.fromEntries(ps.map(p => [p.seriesName, p.value[1]])); const ab = v => v == null ? '—' : Math.abs(v); return '<b>' + ps[0].value[0] + '</b><br>BTC price ' + (m['BTC price'] == null ? '—' : usd(m['BTC price'])) + '<br>Undervalued-zone rules ' + ab(m['Undervalued-zone rules']) + '<br>Overheated-zone rules ' + ab(m['Overheated-zone rules']); };
-    const lvl = (y, col, txt, pos) => ({ yAxis: y, lineStyle: { color: col, type: 'solid', width: 1, opacity: .55 }, label: { formatter: txt, position: pos, color: col, fontSize: 11, fontWeight: 600 } });
-    const side = (y, txt) => ({ yAxis: y, lineStyle: { color: 'rgba(0,0,0,0)', width: 0 }, label: { formatter: txt, position: 'end', distance: 8, color: t.ink, fontSize: 12, fontWeight: 600, lineHeight: 16 } });
+    const lvl = (y, col, txt, pos) => ({ yAxis: y, lineStyle: { color: col, type: 'solid', width: 1, opacity: .55 }, label: { formatter: txt, position: pos, color: col, fontSize: slim() ? 10 : 11, fontWeight: 600 } });
+    const side = (y, txt) => ({ yAxis: y, lineStyle: { color: 'rgba(0,0,0,0)', width: 0 }, label: { formatter: txt, position: slim() ? 'insideEndTop' : 'end', distance: 8, color: t.ink, fontSize: slim() ? 10.5 : 12, fontWeight: 600, lineHeight: slim() ? 13 : 16 } });
     const cnt = (name, arr, col, lab, sign, lines, band2) => ({ name, type: 'line', step: 'end', xAxisIndex: 1, yAxisIndex: 1, showSymbol: false, lineStyle: { width: 2, color: col }, itemStyle: { color: col }, areaStyle: { color: col, opacity: .14 },
       endLabel: { show: false }, data: pairs(arr.map(v => v == null ? null : sign * v)),
       markLine: { symbol: 'none', silent: true, data: lines }, markArea: { silent: true, data: [[{ yAxis: band2[0], itemStyle: { color: band2[2], opacity: .1 } }, { yAxis: band2[1] }]] } });
     o.series = [{ name: 'BTC price', type: 'line', showSymbol: false, lineStyle: { width: 1.5, color: t.ink }, itemStyle: { color: t.ink }, data: pairs(H.price) },
-      cnt('Overheated-zone rules', H.overheated_count, t.warm, 'Overheated', 1, [lvl(sellAt, O1, 'Sell ≥' + sellAt, 'insideStartTop'), lvl(sSellAt, O2, 'Strong sell ≥' + sSellAt, 'insideStartTop'), side(hiMax * .7, '▲ Overheated\n' + M.overheated_on + ' of ' + M.overheated_rules)], [sellAt, sSellAt, O2]),
-      cnt('Undervalued-zone rules', H.undervalued_count, t.cool, 'Undervalued', -1, [lvl(-buyAt, G1, 'Buy ≥' + buyAt, 'insideStartTop'), lvl(-sBuyAt, G2, 'Strong buy ≥' + sBuyAt, 'insideStartBottom'), side(-loMax * .82, '▼ Undervalued\n' + M.undervalued_on + ' of ' + M.undervalued_rules)], [-sBuyAt, -buyAt, G2]),
+      cnt('Overheated-zone rules', H.overheated_count, t.warm, 'Overheated', 1, [lvl(sellAt, O1, 'Sell ≥' + sellAt, 'insideStartTop'), lvl(sSellAt, O2, 'Strong sell ≥' + sSellAt, 'insideStartTop'), ...(slim() ? [] : [side(hiMax * .7, '▲ Overheated\n' + M.overheated_on + ' of ' + M.overheated_rules)])], [sellAt, sSellAt, O2]),
+      cnt('Undervalued-zone rules', H.undervalued_count, t.cool, 'Undervalued', -1, [lvl(-buyAt, G1, 'Buy ≥' + buyAt, 'insideStartTop'), lvl(-sBuyAt, G2, 'Strong buy ≥' + sBuyAt, 'insideStartBottom'), ...(slim() ? [] : [side(-loMax * .82, '▼ Undervalued\n' + M.undervalued_on + ' of ' + M.undervalued_rules)])], [-sBuyAt, -buyAt, G2]),
       { name: '_zero', type: 'line', xAxisIndex: 1, yAxisIndex: 1, data: [], markLine: { symbol: 'none', silent: true, data: [{ yAxis: 0, lineStyle: { color: t.axis, type: 'solid', width: 1 }, label: { show: false } }] } },
       ...shade(0), ...shade(1)];
     const nowSide = M.undervalued_on >= buyAt ? 'lo' : M.overheated_on >= sellAt ? 'hi' : null;
@@ -712,7 +757,7 @@ table.t2{min-width:0}
           label: { show: g === 0, formatter: lbl, position: 'end', align: 'right', color: '#0b1220', backgroundColor: col, padding: [4, 8], borderRadius: 4, fontWeight: 600, fontSize: 12 } } }));
       const cv = lo ? -M.undervalued_on : M.overheated_on;
       o.series.push({ name: '_dot1', type: reduce ? 'scatter' : 'effectScatter', xAxisIndex: 1, yAxisIndex: 1, z: 6, symbolSize: 11, itemStyle: { color: col, borderColor: t.surf, borderWidth: 2 }, rippleEffect: { scale: 3.2, brushType: 'stroke' }, data: [[last, cv]], tooltip: { show: false },
-        label: { show: true, position: lo ? 'bottom' : 'top', distance: 8, formatter: 'Now ' + n, color: '#0b1220', backgroundColor: col, padding: [3, 7], borderRadius: 4, fontWeight: 700, fontSize: 12 } });
+        label: { show: true, position: slim() ? 'left' : lo ? 'bottom' : 'top', distance: 8, formatter: 'Now ' + n, color: '#0b1220', backgroundColor: col, padding: [3, 7], borderRadius: 4, fontWeight: 700, fontSize: 12 } });
       o.series.push({ name: '_dot', type: reduce ? 'scatter' : 'effectScatter', xAxisIndex: 0, yAxisIndex: 0, z: 5, symbolSize: 11, itemStyle: { color: col, borderColor: t.surf, borderWidth: 2 }, rippleEffect: { scale: 3.2, brushType: 'stroke' }, data: [[last, H.price[H.price.length - 1]]], tooltip: { show: false } });
     }
     cOver = cOver || echarts.init($('#c-over')); cOver.setOption(o, true); zoom(cOver);
@@ -727,7 +772,7 @@ table.t2{min-width:0}
     const area = (iv, col) => ({ silent: true, itemStyle: { color: col, opacity: .3 }, data: (iv || []).map(r => [{ xAxis: r[0] }, { xAxis: r[1] }]) });
     const shade = g => [{ name: '_lo' + g, type: 'line', xAxisIndex: g, yAxisIndex: g, data: [], markArea: area(x.lo_iv, t.cool) }, { name: '_hi' + g, type: 'line', xAxisIndex: g, yAxisIndex: g, data: [], markArea: area(x.hi_iv, t.warm) }];
     const dyn = H.lines[x.key] || {}, ml = [];
-    const lab = (txt, col) => ({ formatter: txt, color: col, fontSize: 11.5, lineHeight: 13, position: 'end' });
+    const lab = (txt, col) => ({ formatter: txt, color: col, fontSize: slim() ? 10 : 11.5, lineHeight: slim() ? 12 : 13, position: slim() ? 'insideEndTop' : 'end', backgroundColor: slim() ? t.surf : 'transparent', padding: slim() ? [1, 3] : 0, borderRadius: 3 });
     if (x.has_lo && !dyn.lo && x.undervalued_line !== '') ml.push({ yAxis: x.undervalued_line, lineStyle: { color: t.cool, type: 'dashed', width: 1.25 }, label: lab('undervalued\n' + nf(x.undervalued_line, x.fmt), t.ink) });
     if (x.has_hi && !dyn.hi && x.overheated_line !== '' && x.overheated_line !== x.undervalued_line) ml.push({ yAxis: x.overheated_line, lineStyle: { color: t.warm, type: 'dashed', width: 1.25 }, label: lab('overheated\n' + nf(x.overheated_line, x.fmt), t.ink) });
     const dl = (arr, col, nm) => ({ name: nm, type: 'line', xAxisIndex: 1, yAxisIndex: 1, showSymbol: false, silent: true, lineStyle: { color: col, type: 'dashed', width: 1.25 }, itemStyle: { color: col }, data: pairs(arr) });
@@ -927,10 +972,10 @@ table.t2{min-width:0}
       mk('t', cs.map(c => [c.top, c.tp, 'Top ' + usd(c.tp)]), t.warm, 0, 'top'),
       mk('l', cs.map(c => [c.low, c.lp, (c.open ? 'Low so far ' : 'Low ') + usd(c.lp)]), t.cool, 180, 'bottom'),
       { name: 'n', type: reduce ? 'scatter' : 'effectScatter', z: 7, symbolSize: 10, itemStyle: { color: t.ink, borderColor: t.surf, borderWidth: 2 }, rippleEffect: { scale: 3.2, brushType: 'stroke' }, data: [[last, H.price[H.price.length - 1]]],
-        label: { show: true, position: 'right', distance: 10, formatter: 'Now', color: t.surf, backgroundColor: t.ink, padding: [3, 7], borderRadius: 4, fontWeight: 700, fontSize: 12 } }];
+        label: { show: true, position: slim() ? 'top' : 'right', distance: 10, formatter: 'Now', color: t.surf, backgroundColor: t.ink, padding: [3, 7], borderRadius: 4, fontWeight: 700, fontSize: 12 } }];
     o.series.push({ name: '_ahead', type: 'line', data: [], markArea: { silent: true, itemStyle: { color: 'transparent' }, label: { show: !narrow, position: 'inside', formatter: q => q.name, color: t.ink2, fontSize: 12, lineHeight: 17 }, data: ahead } });
     if (mac) o.series.push({ name: 'f', type: 'line', step: 'end', xAxisIndex: 1, yAxisIndex: 1, showSymbol: false, lineStyle: { width: 2, color: t.ink2 }, itemStyle: { color: t.ink2 }, areaStyle: { color: t.ink2, opacity: .14 }, data: fed,
-      endLabel: { show: true, formatter: p => p.value[1].toFixed(2) + '%', color: t.ink, fontSize: 11.5 } });
+      endLabel: { show: !slim(), formatter: p => p.value[1].toFixed(2) + '%', color: t.ink, fontSize: 11.5 } });
     cTime = cTime || echarts.init($('#c-time')); cTime.setOption(o, true); cyZoom();
   }
   function cyCompare() {
@@ -997,7 +1042,9 @@ table.t2{min-width:0}
   route(true);
 
   const redraw = () => { if (dashDrawn) { overview(); detail(); } cyDraw(); };
-  addEventListener('resize', () => { cOver && cOver.resize(); cDet && cDet.resize(); cTime && cTime.resize(); cCmp && cCmp.resize(); });
+  // rotating a phone crosses the 600px line: redraw so chart margins and labels match the new layout
+  let wasSlim = slim();
+  addEventListener('resize', () => { if (slim() !== wasSlim) { wasSlim = slim(); redraw(); } cOver && cOver.resize(); cDet && cDet.resize(); cTime && cTime.resize(); cCmp && cCmp.resize(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
   new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   timer = setInterval(tick, 10000); tick();
