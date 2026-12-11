@@ -167,7 +167,7 @@ section[id],footer[id]{scroll-margin-top:72px}
 .top2 .meter i{height:6px}
 .top2>.card{display:contents}
 .top2>.card>.chart-head{grid-area:head;margin:0}
-.top2>.card>.plot{grid-area:chart;height:auto;min-height:440px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.top2>.card>.plot{grid-area:chart;height:auto;min-height:640px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 }
 </style>
 <div class="top2">
@@ -192,9 +192,9 @@ section[id],footer[id]{scroll-margin-top:72px}
   <div class="chart-head">
     <div>
       <h2>Consensus over time, against price</h2>
-      <p class="sub">Top: BTC price in USD (<span class="sc-n">log</span> scale). Bottom: overheated-zone rules above zero, undervalued-zone rules below. Lines: buy ≥15 and strong buy ≥18 (green), sell ≥3 and strong sell ≥6 (orange); faint shading marks past buy and sell periods.</p>
+      <p class="sub">Top: BTC price in USD (<span class="sc-n">linear</span> scale). Bottom: overheated-zone rules above zero, undervalued-zone rules below. Lines: buy ≥15 and strong buy ≥18 (green), sell ≥3 and strong sell ≥6 (orange); faint shading marks past buy and sell periods.</p>
     </div>
-    <div class="ctl"><div class="seg scale-seg" role="group" aria-label="BTC price scale" id="scale"><button type="button" data-s="log" aria-pressed="true">Log</button><button type="button" data-s="value" aria-pressed="false">Linear</button></div>
+    <div class="ctl"><div class="seg scale-seg" role="group" aria-label="BTC price scale" id="scale"><button type="button" data-s="log" aria-pressed="false">Log</button><button type="button" data-s="value" aria-pressed="true">Linear</button></div>
     <div class="seg" role="group" aria-label="Time range" id="range">
       <button type="button" data-y="0" aria-pressed="true">All</button><button type="button" data-y="8" aria-pressed="false">8Y</button><button type="button" data-y="4" aria-pressed="false">4Y</button><button type="button" data-y="2" aria-pressed="false">2Y</button><button type="button" data-y="1" aria-pressed="false">1Y</button>
     </div></div>
@@ -292,7 +292,7 @@ select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid 
 .det-side .facts b{display:block}
 .det-side .keys{grid-area:keys;margin:0;font-size:11.5px}
 .det-main{grid-area:chart;min-width:0;padding:0;overflow:hidden}
-.det-main .plot{height:440px}
+.det-main .plot{height:620px}
 }
 </style>
 <section class="card" id="detail"><div class="det2"><div class="card det-side">
@@ -432,9 +432,9 @@ table.t2{min-width:0}
   <div class="chart-head">
     <div>
       <h2>Halvings, elections and cycle turns</h2>
-      <p class="sub">Top: BTC price in USD (<span class="sc-n">log</span> scale) with each cycle's top and low. Bottom: the Fed funds target rate (upper bound). The chart runs on past today to the next halving and US election; that part has no price yet.</p>
+      <p class="sub">Top: BTC price in USD (<span class="sc-n">linear</span> scale) with each cycle's top and low. Bottom: the Fed funds target rate (upper bound). The chart runs on past today to the next halving and US election; that part has no price yet.</p>
     </div>
-    <div class="ctl"><div class="seg scale-seg" role="group" aria-label="BTC price scale"><button type="button" data-s="log" aria-pressed="true">Log</button><button type="button" data-s="value" aria-pressed="false">Linear</button></div>
+    <div class="ctl"><div class="seg scale-seg" role="group" aria-label="BTC price scale"><button type="button" data-s="log" aria-pressed="false">Log</button><button type="button" data-s="value" aria-pressed="true">Linear</button></div>
     <div class="seg" role="group" aria-label="Time range" id="cy-range"><button type="button" data-y="0" aria-pressed="true">All</button><button type="button" data-y="8" aria-pressed="false">8Y</button><button type="button" data-y="4" aria-pressed="false">4Y</button></div></div>
   </div>
   <div class="plot" id="c-time" role="img" aria-label="BTC price with halvings, US elections, cycle tops and lows, and the Fed funds target rate below"></div>
@@ -688,7 +688,8 @@ table.t2{min-width:0}
     const ax = { axisLine: { lineStyle: { color: axis } }, axisTick: { lineStyle: { color: axis } }, axisLabel: { color: ink2, fontSize: 11.5 }, splitLine: { lineStyle: { color: line } }, nameTextStyle: { color: ink2, fontSize: 11.5, align: 'left' } };
     return { ink, ink2, line, axis, surf, ax, cool: css('--cool'), warm: css('--warm'), coolT: css('--cool-t'), warmT: css('--warm-t'), font: css('--body') };
   }
-  let pscale = 'log'; try { if (localStorage.getItem('zones.scale') === 'value') pscale = 'value'; } catch (e) {}
+  // default is a linear price axis; 'zones.scale2' (new key) so earlier saved log choices reset to linear once
+  let pscale = 'value'; try { if (localStorage.getItem('zones.scale2') === 'log') pscale = 'log'; } catch (e) {}
   const pname = () => 'BTC price, USD' + (pscale === 'log' ? ' (log)' : '');
   // phone portrait: the chart sits in the right-hand column, so margins and type shrink
   const slim = () => innerWidth < 600;
@@ -700,7 +701,7 @@ table.t2{min-width:0}
       animation: !reduce, textStyle: { fontFamily: t.font, color: t.ink2 },
       axisPointer: { link: [{ xAxisIndex: 'all' }], lineStyle: { color: t.axis } },
       tooltip: { trigger: 'axis', confine: true, backgroundColor: t.surf, borderColor: t.line, textStyle: { color: t.ink, fontSize: s ? 11.5 : 12.5 }, axisPointer: { type: 'line' } },
-      grid: [{ left: L, right: R, top: 30, height: '50%' }, { left: L, right: R, top: '66%', bottom: 28 }],
+      grid: [{ left: L, right: R, top: 30, height: s ? '38%' : '50%' }, { left: L, right: R, top: s ? '50%' : '66%', bottom: 28 }],
       xAxis: [0, 1].map(i => Object.assign({ type: 'time', gridIndex: i }, ax, { splitLine: { show: false }, axisLabel: i ? al : { show: false } })),
       yAxis: [Object.assign({ type: pscale, gridIndex: 0, name: names[0], scale: pscale === 'value' }, ax, { axisLabel: { color: t.ink2, fontSize: fs, formatter: v => '$' + (v >= 1e6 ? (v / 1e6) + 'M' : v >= 1000 ? (v / 1000) + 'k' : v) } }),
               Object.assign({ gridIndex: 1, name: names[1] }, ax)],
@@ -729,7 +730,7 @@ table.t2{min-width:0}
       .map(([iv, col, op], k) => ({ name: '_z' + g + k, type: 'line', xAxisIndex: g, yAxisIndex: g, data: [], markArea: band(iv, col, op) }));
     // mirrored count: overheated above zero, undervalued below zero
     const loMax = Math.ceil((Math.max(maxLo, sBuyAt) + 1) / 5) * 5, hiMax = Math.ceil((Math.max(maxHi, sSellAt) + 1) / 5) * 5;
-    o.grid[0].height = '42%'; o.grid[1].top = '57%';
+    o.grid[0].height = slim() ? '34%' : '42%'; o.grid[1].top = slim() ? '45%' : '57%';
     const padEnd = new Date(Date.parse(last) + (Date.parse(last) - Date.parse(H.dates[0])) * 0.06).toISOString().slice(0, 10);
     o.xAxis.forEach(ax => { ax.max = padEnd; });
     Object.assign(o.yAxis[1], { type: 'value', interval: 5, min: -loMax, max: hiMax, axisLabel: Object.assign({}, t.ax.axisLabel, { formatter: v => Math.abs(v) }) });
@@ -816,7 +817,7 @@ table.t2{min-width:0}
   [...I].sort((a, b) => (b.backtest_score || -1) - (a.backtest_score || -1)).forEach(x => { const o = document.createElement('option'); o.value = x.key; o.textContent = x.indicator; ps.append(o); });
   ps.onchange = () => pick(ps.value, false);
   function setScale(v) {
-    pscale = v; try { localStorage.setItem('zones.scale', v); } catch (e) {}
+    pscale = v; try { localStorage.setItem('zones.scale2', v); } catch (e) {}
     document.querySelectorAll('.scale-seg button').forEach(c => c.setAttribute('aria-pressed', c.dataset.s === v));
     document.querySelectorAll('.sc-n').forEach(n => n.textContent = v === 'log' ? 'log' : 'linear');
     if (dashDrawn) { overview(); detail(); }
