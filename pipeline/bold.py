@@ -6,6 +6,7 @@ DATA_DIR   folder with indicators.json, history.json and cycles.json (the "data"
 OUT_DIR    receives <id>-1080x1350.png, <id>-1080x1920.png and statements.json (text + captions + the numbers used)
 --state    JSON file that remembers which statement ran on which day, so the daily pick rotates
 --font     font set: swiss (default, Inter Tight) or grotesk (the old Space Grotesk)
+--video    also write <id>-short.mp4 (8 s vertical, slow zoom on the 1080x1920 card) for YouTube Shorts and TikTok
 --all      render every statement whose conditions hold today (for review), not only today's pick
 
 Rules: a statement is published only if its conditions hold on today's data. Claims are about what happened,
@@ -416,6 +417,18 @@ def captions(st):
             "youtube_title": st["headline"][:95], "youtube_description": long}
 
 
+def short_video(png, mp4, seconds=8, fps=30):
+    """Vertical short from the 1080x1920 card: slow 6% push-in, silent AAC track (some uploaders reject no-audio files)."""
+    import subprocess
+    n = seconds * fps
+    vf = (f"scale=2160:3840,zoompan=z='1+0.06*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s=1080x1920:fps={fps},"
+          "format=yuv420p")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", png,
+                    "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+                    "-vf", vf, "-t", str(seconds), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                    "-c:a", "aac", "-b:a", "64k", "-shortest", "-movflags", "+faststart", mp4], check=True)
+
+
 # ---------------------------------------------------------------- main
 def main():
     a = sys.argv[1:]
@@ -438,6 +451,8 @@ def main():
     for st in render:
         for W, H in ((1080, 1350), (1080, 1920)):
             draw_card(st, D.today, W, H).save(os.path.join(out, f"{st['id']}-{W}x{H}.png"), optimize=True)
+        if "--video" in a:
+            short_video(os.path.join(out, f"{st['id']}-1080x1920.png"), os.path.join(out, f"{st['id']}-short.mp4"))
         result["statements"].append({"id": st["id"], "headline": st["headline"], "lines": [t for t, _ in st["lines"] if t],
                                      "note": st["note"], "captions": captions(st), "numbers": st["numbers"]})
     json.dump(result, open(os.path.join(out, "statements.json"), "w"), indent=1, default=str)
