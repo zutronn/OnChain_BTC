@@ -55,3 +55,24 @@ def data_stale(hours, reasons):
     """Sent at most once per hour while the published data is older than 2 hours."""
     return (f"⚠️ BTC on-chain zones: data not updated for {hours}.\n"
             f"Reason: {reasons}")
+
+
+def intraday(meta, changes):
+    """Sent during the day when a rule changes zone and the change holds for two snapshots in a row (~20 min).
+
+    meta     the new snapshot meta
+    changes  list of "Indicator: old zone → new zone" strings
+    """
+    lines = [
+        f"🔔 BTC on-chain zones · zone change {meta['generated_at'][11:16]} UTC",
+        f"Price ${meta['price']:,.0f}",
+    ]
+    lines += [f"• {c}" for c in changes]
+    lines += [
+        f"Undervalued-zone rules: {meta['undervalued_on']} of {meta['undervalued_rules']}"
+        + signal_tag(meta['undervalued_on'], BUY_LEVELS),
+        f"Overheated-zone rules: {meta['overheated_on']} of {meta['overheated_rules']}"
+        + signal_tag(meta['overheated_on'], SELL_LEVELS),
+        "Day not closed yet: the daily close at 00:00 UTC is the official reading.",
+    ]
+    return "\n".join(lines)

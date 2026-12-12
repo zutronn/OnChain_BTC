@@ -22,6 +22,7 @@ import message
 STALE_HOURS = 2
 MIN_INDICATORS = 25
 MAX_BLOCKS_BEHIND = 5
+INTRADAY_MAX = 8  # zone-change messages per UTC day at most
 
 
 def load(path):
@@ -77,6 +78,38 @@ def zones(snap):
     return {x["key"]: (x["indicator"], x["zone"]) for x in snap.get("indicators", [])}
 
 
+def intraday(close, prev, new):
+    """Telegram when a rule changes zone during the day.
+
+    Baseline is the zone at the last daily close (close.json "zones"); after an alert the new zone becomes
+    the baseline. A change is sent only when the previous snapshot (10 min earlier) already showed it, so a
+    rule sitting on its line does not ping every run. State is kept in close.json "intraday".
+    """
+    if not close or not close.get("zones") or not prev:
+        return
+    day = new["meta"]["as_of_day"]
+    st = close.get("intraday") or {}
+    if st.get("day") != day:
+        st = {"day": day, "alerted": {}, "sent": 0}
+    pz, found = zones(prev), {}
+    for k, (name, z) in zones(new).items():
+        last = st["alerted"].get(k, close["zones"].get(k))
+        if last is None or z == last or pz.get(k, (None, None))[1] != z:
+            continue
+        found[k] = (f"{name}: {last} → {z}", z)
+    if found:
+        if st["sent"] < INTRADAY_MAX:
+            if not telegram(message.intraday(new["meta"], [t for t, _ in found.values()])):
+                close["intraday"] = st
+                return  # not sent: try again next run
+            st["sent"] += 1
+        else:
+            print(f"intraday cap {INTRADAY_MAX} reached; not sent: {[t for t, _ in found.values()]}")
+        for k, (_, z) in found.items():
+            st["alerted"][k] = z
+    close["intraday"] = st
+
+
 def main(new_dir, prev_dir):
     now = datetime.now(timezone.utc)
     new = load(os.path.join(new_dir, "indicators.json"))
@@ -120,6 +153,7 @@ def main(new_dir, prev_dir):
                  **({} if ok else {"pending": msg}), "generated_at": prev["meta"]["generated_at"],
                  "zones": {k: z for k, (_, z) in pz.items()},
                  "undervalued_on": prev["meta"]["undervalued_on"], "overheated_on": prev["meta"]["overheated_on"]}
+    intraday(close, prev, new)
     if close:
         with open(os.path.join(new_dir, "close.json"), "w") as f:
             json.dump(close, f, separators=(",", ":"))
