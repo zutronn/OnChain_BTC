@@ -223,7 +223,8 @@ function handle(u) {
     let decision = null;
     if (/👍|❤|🔥|👌|💯|🥰|😍|🤝|⚡|🎉|🏆/.test(emojis)) decision = 'approve';
     if (/👎|💩|🤮|🙈|😢|🤬|😡/.test(emojis)) decision = 'reject';
-    if (decision) decide(map.id, decision, chat, r.message_id, null);
+    if (decision && map.bundle) bundleAll(map.id, decision, chat, r.message_id, null);
+    else if (decision) decide(map.id, decision, chat, r.message_id, null);
     return;
   }
 
@@ -231,6 +232,16 @@ function handle(u) {
     const q = u.callback_query, msg = q.message || {}, chat = String((msg.chat || {}).id || '');
     if (chat !== approver) { tg('answerCallbackQuery', { callback_query_id: q.id, text: '唔係你嘅草稿' }); return; }
     const parts = String(q.data || '').split('|');
+    if (/^b[ar]$/.test(parts[0]) && parts[1]) {
+      const subId = parts[1], bid = (getJson('S_' + subId) || {}).bundle;
+      decide(subId, parts[0] === 'ba' ? 'approve' : 'reject', chat, msg.message_id, q.id, true);
+      if (bid) renderBundle(bid, chat, msg.message_id);
+      return;
+    }
+    if (/^b(aa|rr)$/.test(parts[0]) && parts[1]) {
+      bundleAll(parts[1], parts[0] === 'baa' ? 'approve' : 'reject', chat, msg.message_id, q.id);
+      return;
+    }
     if (parts[0] === 'm' && parts[1]) {
       const f = getJson('F_' + parts[1]);
       P.deleteProperty('F_' + parts[1]);
@@ -253,9 +264,9 @@ function handle(u) {
 }
 
 /** Apply a decision from a reaction or a button; edits the draft message to show the result. */
-function decide(id, decision, chat, messageId, callbackId) {
+function decide(id, decision, chat, messageId, callbackId, quiet) {
   const prev = getJson('D_' + id);
-  if (prev && prev.decision !== 'edit') { if (callbackId) tg('answerCallbackQuery', { callback_query_id: callbackId, text: '已經處理咗' }); return; }
+  if (prev && prev.decision !== 'edit') { if (callbackId) tg('answerCallbackQuery', { callback_query_id: callbackId, text: '已經處理咗' }); return null; }
   const sent = getJson('S_' + id) || {};
   const item = sent.item || {};
   let label;
@@ -273,6 +284,7 @@ function decide(id, decision, chat, messageId, callbackId) {
   }
   setDecision(id, { decision: decision });
   if (callbackId) tg('answerCallbackQuery', { callback_query_id: callbackId, text: label });
+  if (quiet) return label;
   tg('editMessageText', {
     chat_id: chat, message_id: messageId,
     text: draftText(item, false) + '\n\n' + esc(label) + ' · ' + hk(),
@@ -294,7 +306,77 @@ function sendDrafts() {
   });
 }
 
+function subLabel(sub) {
+  const d = getJson('D_' + sub.id), r = getJson('R_' + sub.id);
+  if (r && r.status === 'posted') return '✅ 已發';
+  if (r && r.status === 'posted_manual') return '✅ 已發（你手動）';
+  if (!d) return isAuto(sub) || isPc(sub) ? '待批' : '待你發';
+  if (d.decision === 'reject') return '❌ 唔要';
+  if (isAuto(sub)) return '✅ 已批，排隊自動發' + (sub.notBefore ? '（' + hk(sub.notBefore) + ' 後）' : '');
+  if (isPc(sub)) return '✅ 已批，電腦會自動發';
+  return '✅';
+}
+
+function bundleText(b) {
+  const nums = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣'];
+  const lines = ['📦 <b>一次過批 ' + b.items.length + ' 個平台</b>' + (b.note ? '\n' + esc(b.note) : ''), ''];
+  b.items.forEach(function (sub, i) {
+    lines.push(nums[i] + ' <b>' + esc(PLATFORM[sub.platform] || sub.platform) + '</b> · ' + esc(sub.target || '') + ' · <i>' + esc(subLabel(sub)) + '</i>');
+    if (sub.summary) lines.push(esc(sub.summary));
+    lines.push('<code>' + esc(sub.text) + '</code>');
+    lines.push(esc(sub.postUrl || ''), '');
+  });
+  lines.push('👍 = 全部批 · 👎 = 全部唔要 · 或者逐個撳');
+  lines.push('YouTube/IG/FB 批咗會自動發；X/Threads 撳「📲」字已填好，發完撳 ✅');
+  lines.push('id: ' + esc(b.id));
+  return lines.join('\n');
+}
+
+function bundleKb(b) {
+  const nums = ['1', '2', '3', '4', '5', '6'];
+  const rows = [];
+  b.items.forEach(function (sub, i) {
+    if (getJson('D_' + sub.id) || getJson('R_' + sub.id)) return;
+    const name = nums[i] + ' ' + (PLATFORM[sub.platform] || sub.platform);
+    const row = [];
+    if (!isAuto(sub) && !isPc(sub) && openUrl(sub)) row.push({ text: '📲 ' + name, url: openUrl(sub) });
+    row.push({ text: (isAuto(sub) || isPc(sub) ? '✅ ' : '✅ 已發 ') + name, callback_data: 'ba|' + sub.id });
+    row.push({ text: '❌', callback_data: 'br|' + sub.id });
+    rows.push(row);
+  });
+  if (rows.length > 1) rows.push([{ text: '✅ 全部批', callback_data: 'baa|' + b.id }, { text: '❌ 全部唔要', callback_data: 'brr|' + b.id }]);
+  return { inline_keyboard: rows };
+}
+
+function renderBundle(bid, chat, messageId) {
+  const b = (getJson('S_' + bid) || {}).item;
+  if (!b) return;
+  tg('editMessageText', { chat_id: chat, message_id: messageId, text: bundleText(b), parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: bundleKb(b) });
+}
+
+/** Approve or reject every undecided item of a bundle. Tap platforms (X, Threads) are only approved by their own ✅ (Matt posts them). */
+function bundleAll(bid, decision, chat, messageId, callbackId) {
+  const b = (getJson('S_' + bid) || {}).item;
+  if (!b) return;
+  b.items.forEach(function (sub) {
+    if (getJson('D_' + sub.id)) return;
+    if (decision === 'approve' && !isAuto(sub) && !isPc(sub)) return;
+    decide(sub.id, decision, chat, messageId, null, true);
+  });
+  if (callbackId) tg('answerCallbackQuery', { callback_query_id: callbackId, text: decision === 'approve' ? '✅ 已批' : '❌ 唔要' });
+  renderBundle(bid, chat, messageId);
+}
+
 function sendDraft(it, chat) {
+  if (Array.isArray(it.items)) {
+    const r0 = tg('sendMessage', { chat_id: chat, text: bundleText(it), parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: bundleKb(it) });
+    if (r0.ok) {
+      putJson('S_' + it.id, { message_id: r0.result.message_id, at: new Date().toISOString(), item: it });
+      putJson('M_' + r0.result.message_id, { id: it.id, bundle: true, at: new Date().toISOString() });
+      it.items.forEach(function (sub) { putJson('S_' + sub.id, { message_id: r0.result.message_id, at: new Date().toISOString(), item: sub, bundle: it.id }); });
+    } else Logger.log('bundle send failed: ' + JSON.stringify(r0));
+    return;
+  }
   const r = tg('sendMessage', { chat_id: chat, text: draftText(it), parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: kb(it.id, it) });
   if (r.ok) {
     if (it.shared) P.deleteProperty('SH_' + it.shared);
@@ -324,7 +406,9 @@ function postQueue() {
   if (Date.now() - last < gap) return;
   if (postedToday() >= CAP_PER_DAY) return;
 
-  const key = keys[0], q = JSON.parse(all[key]), id = key.slice(2), it = q.item;
+  const ready = keys.filter(function (k) { const nb = JSON.parse(all[k]).item.notBefore; return !nb || Date.parse(nb) <= Date.now(); });
+  if (!ready.length) return;
+  const key = ready[0], q = JSON.parse(all[key]), id = key.slice(2), it = q.item;
   P.deleteProperty(key);
   P.setProperty('LASTPOST', String(Date.now()));
   const chat = P.getProperty('APPROVER');
