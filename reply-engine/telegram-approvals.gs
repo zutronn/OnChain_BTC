@@ -453,6 +453,17 @@ function doGet(e) {
   let out = { ok: true };
   try {
     if (action === 'candidates') Object.assign(out, candidates(Number(p.hours || 24)));
+    if (action === 'verify' && p.video && p.id) {
+      // Is our comment public? Published threads are listed to everyone; held-for-review ones are not.
+      let found = null, page = '', n = 0;
+      do {
+        const r = YouTube.CommentThreads.list('snippet', { videoId: p.video, order: 'time', maxResults: 100, pageToken: page || undefined, textFormat: 'plainText' });
+        (r.items || []).forEach(function (t) { if (t.id === p.id) found = { author: t.snippet.topLevelComment.snippet.authorDisplayName, authorChannel: (t.snippet.topLevelComment.snippet.authorChannelId || {}).value, text: t.snippet.topLevelComment.snippet.textDisplay, likes: t.snippet.topLevelComment.snippet.likeCount, replies: t.snippet.totalReplyCount }; });
+        page = r.nextPageToken; n++;
+      } while (!found && page && n < 3);
+      out.publicListed = !!found; out.comment = found;
+      try { const c = YouTube.Comments.list('snippet', { id: p.id }); out.existsForAuthor = !!(c.items && c.items.length); if (out.existsForAuthor) out.moderationStatus = c.items[0].snippet.moderationStatus || null; } catch (err) { out.commentsListError = String(err).slice(0, 160); }
+    }
     if (action === 'whoami') { out.channel = whoami(); out.expected = YT_CHANNEL; out.match = out.channel === YT_CHANNEL; }
     if (action === 'status' || action === 'decisions') {
       const all = P.getProperties(), d = {}, r = {}, q = [], sh = {}, pq = [];
