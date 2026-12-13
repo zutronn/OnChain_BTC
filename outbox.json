@@ -9,5 +9,15 @@
   "postUrl": "https://www.youtube.com/watch?v=dwa-ZvQapYk",
   "videoId": "dwa-ZvQapYk",
   "expiresAt": "2026-12-14T06:00:00Z"
+ },
+ {
+  "id": "test-reaction-1",
+  "project": "onchainzones",
+  "platform": "test",
+  "target": "測試 reaction",
+  "summary": "試下：double-tap 呢條訊息畀 👍（或者長撳揀 👍），一分鐘內呢條會變「✅ 已批」。唔會發任何嘢。",
+  "text": "(test only, nothing will be posted)",
+  "postUrl": "",
+  "expiresAt": "2026-12-13T16:11:40Z"
  }
 ]
