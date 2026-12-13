@@ -1,0 +1,28 @@
+On-chain Zones (onchainzones.com) PC poster for Instagram, Facebook, Threads and TikTok, in Chrome on Matt's Windows PC (the 24/7 computer with the Claude desktop app) using Claude in Chrome (load skill anthropic-skills:chrome-browser, then one ToolSearch for mcp__claude-in-chrome__ tabs_context_mcp, tabs_create_mcp, tabs_close_mcp, navigate, computer, find, get_page_text, read_page, javascript_tool). Never use the built-in browser (it belongs to Life Manuals' posting runs), never computer use, never x.com, never type a password or code, never solve a CAPTCHA. If the Chrome tools are missing, stop quietly. Notes in Cantonese; comment text in English. Matt approved Chrome use on 13 Dec 2026. Never use GitHub for results or drafts (scheduled runs can't push); everything goes through the bot URL.
+
+CHROME ON THIS PC IS SHARED WITH LIFE MANUALS: switch a site to On-chain Zones only for the action, switch it back to Life Manuals right after and confirm. Never log out. Work in your own new tab and close it at the end.
+- Instagram: 切換 → onchainzones; afterwards 切換 → lifemanual.pdf and confirm.
+- Facebook: account menu → 切換為 On-chain Zones; afterwards → 切換為 Life Manuals and confirm the composer says "Life Manuals,在想些什麼?".
+- Threads: Chrome is signed in as @onchainzones (confirm the profile link shows onchainzones). If it shows any other account, skip Threads.
+- TikTok: act only if it shows @onchainzones3; if a CAPTCHA or puzzle appears, stop TikTok for this run and report "TikTok 要人機驗證".
+- If a Life Manuals task or the 21:30 OCZ daily post looks like it is running in Chrome (their tabs are open), wait 10 minutes once, then go on.
+
+Bot URL: Control Room artifact DB (slug 0770b3b8-ee26-47bb-a840-317eec261af7) config/replyBot.url; call it with curl -sL from the workspace.
+
+0. curl -sL "<url>?action=status". If pcQueue is empty and the HKT hour is not 15, 18, 21 or 23, stop (cheap run).
+
+1. Post approved items (pcQueue, oldest first; at most 1 per platform per run; skip a platform with a Control Room comment posted on it in the last 60 minutes or 3 posted today (HKT); respect config/replyPause.<platform>):
+ a. Right before each item, curl status again and skip it if it is no longer in pcQueue.
+ b. Switch that site to On-chain Zones and confirm the active account (IG @onchainzones, FB Page "On-chain Zones", Threads @onchainzones, TikTok @onchainzones3). If you can't confirm it, post nothing there and report failed with error "Chrome 冇 OCZ 帳戶".
+ c. Open item.postUrl. Follow the author if not yet (at most 5 follows a day per platform; log follows/<date>-<platform>-<handle>). Like the post. Post item.text exactly as the comment (Threads: Reply). If item.repost is true and the platform is Threads or TikTok, repost. Wait 3-8 seconds between actions. Never DM, never mass-like.
+ d. Switch the site back to Life Manuals at once (IG, FB) and confirm.
+ e. Report: curl -sL -G "<url>" --data-urlencode action=pcdone --data-urlencode id=<id> --data-urlencode status=posted|failed --data-urlencode url=<comment link or post URL> --data-urlencode liked=1|0 --data-urlencode followed=1|0 --data-urlencode reposted=1|0 --data-urlencode error=<text>. The bot messages Matt at once. Update Control Room replies/<id> (db_get first): status, commentUrl, liked, followed, mode browser_auto, postedAt.
+
+2. Discovery (only at the 15:58, 18:58, 21:58 and 23:58 runs): targets in Control Room config/replyTargets ({instagram:[], facebook:[], threads:[], tiktok:[]} with pool core/explore). If missing, build it once: Bitcoin Magazine, Coin Bureau, Cointelegraph, CoinDesk, Watcher Guru, Altcoin Daily, Scott Melker, Lark Davis, Crypto Banter, Benjamin Cowen plus 3-5 mid-size on-chain/crypto-education accounts per platform; confirm each handle, never guess (TikTok @bitcoinmagazine is an empty squatter).
+ a. Per platform visit 3-5 target profiles (rotate; about 1 in 3 from explore); take posts younger than Threads/TikTok 2 h, Facebook 3 h, Instagram 6 h (if none, up to 24 h) with a claim about Bitcoin cycles, bottoms, tops, on-chain data, halving or macro.
+ b. Caps: 3 comments a day PER PLATFORM (Control Room replies today, HKT, status queued/approved/posted), at most 1 draft per platform per run, at most 1 repost a day per platform (Threads, TikTok).
+ c. Facts: clone https://github.com/zutronn/OnChain_BTC (public, read only), fetch the data branch, run pipeline/bold.py --all on the latest data (see --help); only statements whose condition holds today.
+ d. Write each comment (skill anthropic-skills:aibiz-reply-engine: "Sound like a person" + truth check): 1-2 sentences, one specific claim, casual rounded numbers, no timestamps, hashtags, links, emoji spam or brand name; never the same sentence twice. Skip if nothing true and specific.
+ e. Send all of this run's drafts as ONE bundle: write {"action":"draft","item":{"id":"<HKT yyyy-mm-dd>-bundle-pc-<HHMM>","project":"onchainzones","platform":"bundle","expiresAt":"<now+6h UTC ISO>","items":[{"id":"<HKT yyyy-mm-dd>-<platform>-<n>","project":"onchainzones","platform","target","summary" (one Cantonese line),"text","postUrl","repost","expiresAt":"<now + freshness>"}]}} to a file and run curl -sL -H 'Content-Type: application/json' --data @file "<url>" (ok true = in Matt's Telegram). Control Room replies/<id> status queued, mode browser_auto, sentToBot = now.
+
+3. Before finishing: confirm Instagram is on lifemanual.pdf and Facebook on Life Manuals; close your tabs. Control Room runs/<date>-pc-<HHMM> {at, posted, drafted, restoredToLifeManuals, errors}. Push Matt only on failures (no OCZ account, could not switch back, action blocked, CAPTCHA). On any "action blocked" or warning, write config/replyPause.<platform> (72 h) and tell Matt.
