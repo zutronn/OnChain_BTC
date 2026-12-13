@@ -11,13 +11,15 @@
   "expiresAt": "2026-12-14T06:00:00Z"
  },
  {
-  "id": "test-manual-1",
+  "id": "2026-12-13-youtube-4",
   "project": "onchainzones",
-  "platform": "instagram",
-  "target": "測試（唔好真係發）",
-  "summary": "試新格式：撳一下留言就複製到，撳「📲 打開」會開 IG。測試完畀 👎 就得。",
-  "text": "(test) tap me to copy",
-  "postUrl": "https://www.instagram.com/onchainzones/",
-  "expiresAt": "2026-12-13T16:17:59Z"
+  "platform": "youtube",
+  "target": "Crypto Banter",
+  "summary": "Crypto Banter 同 Eric Krown 傾：最近嗰下跌係咪真底，定係另一個陷阱，佢仲揸住現金。我哋講「多個鏈上指標同時便宜 → 一年後 5 次都高咗，但從來唔係最低嗰下」，啱佢嘅問題。",
+  "text": "fwiw when this many on-chain cheapness signals lit up at once in past cycles, price was higher a year later 5 out of 5 times. but it never marked the exact low, in 2022 it still had like 20% more downside after flashing, so keeping some cash makes sense",
+  "postUrl": "https://www.youtube.com/watch?v=QGcMXU-lmbU",
+  "videoId": "QGcMXU-lmbU",
+  "channelId": "UCN9Nj4tjXbVTLYWN0EKly_Q",
+  "expiresAt": "2026-12-14T00:15:39Z"
  }
 ]
