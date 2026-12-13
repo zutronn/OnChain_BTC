@@ -8,7 +8,10 @@
  *     (his reaction shows on his side at once; the bot acts within a minute), or replies with new text = edit.
  *     X, Threads, Instagram, Facebook, TikTok have no API for commenting on others' posts (X blocks API replies
  *     since 23 Feb 2026): their drafts carry a 📲 open button (X/Threads intents pre-fill the text) and Matt posts;
- *     👍 then means 'posted'. Matt shares any post link to the bot = a candidate for the next cloud run.
+ *     Instagram, Facebook, Threads and TikTok: 👍 = PC queue (pcQueue in ?action=status); the PC run posts them in
+ *     the built-in browser (comment + like + first-time follow, optional repost) and pushes pcdone.json; after
+ *     FALLBACK_MIN minutes unposted, Matt gets the tap fallback. X stays tap-only (intent links for reply, like,
+ *     follow, repost). Matt shares any post link to the bot = a candidate for the next run.
  *  3. ✅ on a YouTube draft = queued. The queue posts the comment through the official YouTube API as the
  *     On-chain Zones channel, likes the video and subscribes to the channel (first time), one item at a time,
  *     at least GAP_MIN minutes apart, at most CAP_PER_DAY a day. Telegram gets the comment link.
@@ -28,6 +31,8 @@ const TARGETS = RAW + 'targets.json';
 const YT_CHANNEL = 'UCh3CwMeOLrzO__j_kjxd5Mg'; // @onchainzones
 const CAP_PER_DAY = 3;   // YouTube comments a day (weeks 1-2)
 const GAP_MIN = 45;      // minutes between two posted comments
+const PC_PLATFORMS = { instagram: 1, facebook: 1, threads: 1, tiktok: 1 }; // posted by the PC run (built-in browser)
+const FALLBACK_MIN = 120; // approved but the PC hasn't posted it: send the tap fallback
 const PLATFORM = { x: 'X', youtube: 'YouTube', threads: 'Threads', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok' };
 
 function tg(method, payload) {
@@ -52,6 +57,7 @@ function videoIdOf(it) {
 }
 
 function isAuto(it) { return it && it.platform === 'youtube'; }
+function isPc(it) { return it && !!PC_PLATFORMS[it.platform]; }
 function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
 /** Link that opens the platform ready to reply. X and Threads intents pre-fill the text. */
@@ -64,19 +70,40 @@ function openUrl(it) {
   return u;
 }
 
+function xLinks(it) {
+  const m = /x\.com\/([^\/?]+)\/status\/(\d+)/.exec((it.postUrl || '').replace('twitter.com', 'x.com'));
+  if (!m) return [];
+  return [
+    { text: '❤️ Like', url: 'https://x.com/intent/like?tweet_id=' + m[2] },
+    { text: '➕ Follow', url: 'https://x.com/intent/follow?screen_name=' + m[1] },
+    { text: '🔁 Repost', url: 'https://x.com/intent/retweet?tweet_id=' + m[2] },
+  ];
+}
+
 function kb(id, it) {
-  const row = [
-    { text: isAuto(it) ? '✅ 發' : '✅ 已發', callback_data: 'a|' + id },
+  const tap = it && !isAuto(it) && !isPc(it);
+  const rows = [[
+    { text: tap ? '✅ 已發' : '✅ 發', callback_data: 'a|' + id },
     { text: '✏️ 改', callback_data: 'e|' + id },
     { text: '❌ 唔要', callback_data: 'r|' + id },
-  ];
-  const rows = [row];
-  if (it && !isAuto(it) && openUrl(it)) rows.unshift([{ text: '📲 打開' + (/^(x|threads)$/.test(it.platform) ? '（字已填好）' : '，貼上留言'), url: openUrl(it) }]);
+  ]];
+  if (tap && openUrl(it)) {
+    rows.unshift([{ text: '📲 打開' + (/^(x|threads)$/.test(it.platform) ? '（字已填好）' : '，貼上留言'), url: openUrl(it) }]);
+    if (it.platform === 'x' && xLinks(it).length) rows.splice(1, 0, xLinks(it));
+  }
+  return { inline_keyboard: rows };
+}
+
+function fallbackKb(id, it) {
+  const rows = [[{ text: '✅ 已發', callback_data: 'm|' + id }, { text: '❌ 唔要', callback_data: 'r|' + id }]];
+  if (openUrl(it)) rows.unshift([{ text: '📲 打開' + (it.platform === 'threads' ? '（字已填好）' : '，貼上留言'), url: openUrl(it) }]);
   return { inline_keyboard: rows };
 }
 
 function howTo(it) {
-  if (isAuto(it)) return '👍 = 發 · 👎 = 唔要 · 回覆打字 = 改';
+  if (isAuto(it)) return '👍 = 發（連 like + 訂閱）· 👎 = 唔要 · 回覆打字 = 改';
+  if (isPc(it)) return '👍 = 交俾電腦自動發（連 like + follow' + (it.repost ? ' + repost' : '') + '）· 👎 = 唔要 · 回覆打字 = 改';
+  if (it.platform === 'x') return '撳「📲 打開」→ 字已填好，撳發佈；❤️ ➕ 🔁 各撳一下 → 返嚟畀 👍 = 已發 · 👎 = 唔要';
   const step = /^(x|threads)$/.test(it.platform) ? '撳「📲 打開」→ 字已填好，撳發佈' : '撳上面段留言複製 → 撳「📲 打開」→ 貼上發佈';
   return step + ' → 返嚟畀 👍 = 已發 · 👎 = 唔要 · 回覆打字 = 改';
 }
@@ -135,6 +162,7 @@ function tick() {
     });
     try { sendDrafts(); } catch (err) { Logger.log('sendDrafts: ' + err); }
     try { postQueue(); } catch (err) { Logger.log('postQueue: ' + err); }
+    try { pcResults(); } catch (err) { Logger.log('pcResults: ' + err); }
     prune();
   } finally {
     lock.releaseLock();
@@ -203,6 +231,21 @@ function handle(u) {
     const q = u.callback_query, msg = q.message || {}, chat = String((msg.chat || {}).id || '');
     if (chat !== approver) { tg('answerCallbackQuery', { callback_query_id: q.id, text: '唔係你嘅草稿' }); return; }
     const parts = String(q.data || '').split('|');
+    if (parts[0] === 'm' && parts[1]) {
+      const f = getJson('F_' + parts[1]);
+      P.deleteProperty('F_' + parts[1]);
+      if (!getJson('R_' + parts[1])) putJson('R_' + parts[1], { status: 'posted_manual', platform: f && f.item ? f.item.platform : null, at: new Date().toISOString() });
+      tg('answerCallbackQuery', { callback_query_id: q.id, text: '✅ 已記低' });
+      tg('editMessageText', { chat_id: chat, message_id: msg.message_id, text: (msg.text || '') + '\n\n✅ 已發（你手動）· ' + hk(), disable_web_page_preview: true, reply_markup: { inline_keyboard: [] } });
+      return;
+    }
+    if (parts[0] === 'r' && getJson('F_' + parts[1])) {
+      P.deleteProperty('F_' + parts[1]);
+      putJson('R_' + parts[1], { status: 'skipped', reason: 'fallback_rejected', at: new Date().toISOString() });
+      tg('answerCallbackQuery', { callback_query_id: q.id, text: '❌ 唔要' });
+      tg('editMessageText', { chat_id: chat, message_id: msg.message_id, text: (msg.text || '') + '\n\n❌ 唔要 · ' + hk(), disable_web_page_preview: true, reply_markup: { inline_keyboard: [] } });
+      return;
+    }
     const decision = { a: 'approve', e: 'edit', r: 'reject' }[parts[0]];
     if (!decision || !parts[1]) { tg('answerCallbackQuery', { callback_query_id: q.id }); return; }
     decide(parts[1], decision, chat, msg.message_id, q.id);
@@ -221,6 +264,9 @@ function decide(id, decision, chat, messageId, callbackId) {
   else if (isAuto(item) && videoIdOf(item)) {
     putJson('Q_' + id, { at: new Date().toISOString(), item: item, msg: messageId });
     label = '✅ 已批，排隊自動發（每條相隔最少 ' + GAP_MIN + ' 分鐘）';
+  } else if (isPc(item)) {
+    putJson('PQ_' + id, { at: new Date().toISOString(), item: item, msg: messageId });
+    label = '✅ 已批，電腦開住時自動發（發完會話你；' + FALLBACK_MIN / 60 + ' 個鐘內未發就轉返你手動）';
   } else {
     putJson('R_' + id, { status: 'posted_manual', platform: item.platform, at: new Date().toISOString() });
     label = '✅ 已發（你手動）';
@@ -290,6 +336,41 @@ function postQueue() {
     putJson('R_' + id, { status: 'failed', at: new Date().toISOString(), error: String(err).slice(0, 300) });
     tg('sendMessage', { chat_id: chat, reply_to_message_id: q.msg, text: '發唔到 ⚠️ ' + String(err).slice(0, 300) });
   }
+}
+
+/** Results the PC run pushed to pcdone.json; and the tap fallback for approved items the PC didn't post in time. */
+function pcResults() {
+  const chat = P.getProperty('APPROVER');
+  const all = P.getProperties();
+  const pending = Object.keys(all).filter(function (k) { return k.indexOf('PQ_') === 0; });
+  if (!pending.length) return;
+  const done = fetchJson(RAW + 'pcdone.json') || [];
+  const byId = {};
+  (Array.isArray(done) ? done : []).forEach(function (d) { if (d && d.id) byId[d.id] = d; });
+  pending.forEach(function (k) {
+    const id = k.slice(3), q = JSON.parse(all[k]), d = byId[id];
+    if (d) {
+      P.deleteProperty(k);
+      putJson('R_' + id, Object.assign({ platform: q.item.platform }, d, { at: d.at || new Date().toISOString() }));
+      const extra = [d.liked ? '👍 已 like' : '', d.followed ? '➕ 已 follow' : '', d.reposted ? '🔁 已 repost' : ''].filter(String).join(' · ');
+      tg('sendMessage', { chat_id: chat, reply_to_message_id: q.msg, disable_web_page_preview: true,
+        text: d.status === 'posted' ? '已發 ✅ ' + (d.url || '') + (extra ? '\n' + extra : '') : '電腦發唔到 ⚠️ ' + (d.error || '') + '\n下面轉返你手動。' });
+      if (d.status !== 'posted') sendFallback(id, q);
+      return;
+    }
+    const exp = q.item.expiresAt ? Date.parse(q.item.expiresAt) : Infinity;
+    if (Date.now() - Date.parse(q.at) > FALLBACK_MIN * 60e3 || Date.now() > exp) {
+      P.deleteProperty(k);
+      sendFallback(id, q);
+    }
+  });
+}
+
+function sendFallback(id, q) {
+  putJson('F_' + id, { at: new Date().toISOString(), item: q.item });
+  tg('sendMessage', { chat_id: P.getProperty('APPROVER'), reply_to_message_id: q.msg, parse_mode: 'HTML', disable_web_page_preview: true,
+    text: '💻 電腦未發到（可能熄咗），要你自己發：\n<code>' + esc(q.item.text) + '</code>\n撳上面段字複製 → 撳「📲 打開」→ 貼上發佈 → 撳 ✅ 已發',
+    reply_markup: fallbackKb(id, q.item) });
 }
 
 /** Comment, like, subscribe: official YouTube Data API, as the authorised channel only. */
@@ -374,14 +455,15 @@ function doGet(e) {
     if (action === 'candidates') Object.assign(out, candidates(Number(p.hours || 24)));
     if (action === 'whoami') { out.channel = whoami(); out.expected = YT_CHANNEL; out.match = out.channel === YT_CHANNEL; }
     if (action === 'status' || action === 'decisions') {
-      const all = P.getProperties(), d = {}, r = {}, q = [], sh = {};
+      const all = P.getProperties(), d = {}, r = {}, q = [], sh = {}, pq = [];
       Object.keys(all).forEach(function (k) {
         if (k.indexOf('D_') === 0) d[k.slice(2)] = JSON.parse(all[k]);
         if (k.indexOf('R_') === 0) r[k.slice(2)] = JSON.parse(all[k]);
         if (k.indexOf('Q_') === 0) q.push(k.slice(2));
         if (k.indexOf('SH_') === 0) sh[k.slice(3)] = JSON.parse(all[k]);
+        if (k.indexOf('PQ_') === 0) pq.push(Object.assign({ id: k.slice(3) }, JSON.parse(all[k])));
       });
-      out.decisions = d; out.results = r; out.queue = q; out.shared = sh; out.postedToday = postedToday(); out.cap = CAP_PER_DAY;
+      out.decisions = d; out.results = r; out.queue = q; out.shared = sh; out.pcQueue = pq; out.postedToday = postedToday(); out.cap = CAP_PER_DAY;
       out.paused = !!P.getProperty('PAUSED');
       out.running = ScriptApp.getProjectTriggers().length > 0;
     }
@@ -394,7 +476,7 @@ function doGet(e) {
 function prune() {
   const all = P.getProperties(), cutoff = Date.now() - 14 * 864e5;
   Object.keys(all).forEach(function (k) {
-    if (!/^(D|S|R|M|SH)_/.test(k)) return;
+    if (!/^(D|S|R|M|SH|F)_/.test(k)) return;
     try { const v = JSON.parse(all[k]); if (v.at && Date.parse(v.at) < cutoff) P.deleteProperty(k); } catch (err) {}
   });
 }
