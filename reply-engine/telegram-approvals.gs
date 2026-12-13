@@ -169,7 +169,26 @@ function tick() {
   }
 }
 
-function doPost(e) { return ContentService.createTextOutput('ok'); }
+/** Drafts from Claude's runs (cloud and PC), as JSON: {action: "draft", item: {...}} or {action: "draft", item: {id, items: [...]}} (a bundle).
+ *  Sent to Matt at once. Every draft still needs his 👍 before anything is posted. */
+function doPost(e) {
+  let out = { ok: false };
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.action === 'draft' && body.item && body.item.id) {
+      const it = body.item, approver = P.getProperty('APPROVER');
+      const subs = Array.isArray(it.items) ? it.items : [it];
+      const okItem = function (x) { return x && x.id && x.text && x.postUrl && PLATFORM[x.platform] && String(x.text).length <= 600; };
+      const today = 'DC_' + hkDay(), n = Number(P.getProperty(today) || 0);
+      if (!approver) out.error = 'no approver';
+      else if (!subs.length || !subs.every(okItem)) out.error = 'bad item';
+      else if (n + subs.length > 40) out.error = 'daily draft limit';
+      else if (P.getProperty('S_' + it.id) || P.getProperty('D_' + it.id)) { out.ok = true; out.duplicate = true; }
+      else { P.setProperty(today, String(n + subs.length)); sendDraft(it, approver); out.ok = !!P.getProperty('S_' + it.id); }
+    }
+  } catch (err) { out.error = String(err).slice(0, 200); }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
 
 function handle(u) {
   const approver = P.getProperty('APPROVER');
@@ -587,7 +606,7 @@ function doGet(e) {
 function prune() {
   const all = P.getProperties(), cutoff = Date.now() - 14 * 864e5;
   Object.keys(all).forEach(function (k) {
-    if (!/^(D|S|R|M|SH|F)_/.test(k)) return;
+    if (!/^(D|S|R|M|SH|F|DC)_/.test(k)) return;
     try { const v = JSON.parse(all[k]); if (v.at && Date.parse(v.at) < cutoff) P.deleteProperty(k); } catch (err) {}
   });
 }
