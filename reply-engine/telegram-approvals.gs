@@ -14,7 +14,8 @@
  * Safety: refuses to post unless the authorised YouTube channel is YT_CHANNEL. stop() halts everything.
  *
  * Setup: Services (+) > YouTube Data API v3 > Add. Script properties: BOT_TOKEN, WEBAPP_URL.
- * Run setup() once (authorise), redeploy the web app as a new version, press Start in the bot.
+ * Relay: supabase/functions/ocz-telegram-relay (forwards Telegram to doPost). Run setup() once (authorise),
+ * redeploy the web app as a new version, press Start in the bot. No relay? Run setupPolling() instead.
  */
 
 const P = PropertiesService.getScriptProperties();
@@ -74,14 +75,27 @@ function setDecision(id, rec) {
   putJson('D_' + id, rec);
 }
 
-/** Run once from the editor (after adding the YouTube service). Polls Telegram every minute; no webhook. */
+/** Run once from the editor (after adding the YouTube service). Instant buttons: Telegram -> RELAY (a tiny
+ *  forwarder that answers Telegram with 200 at once) -> doPost here. A direct webhook to Apps Script loops,
+ *  because Apps Script answers with a 302 that Telegram treats as a failure and re-sends. */
+const RELAY = 'https://haaitfvwtwrpbpzxnmey.supabase.co/functions/v1/ocz-telegram-relay';
 function setup() {
   if (!P.getProperty('BOT_TOKEN')) throw new Error('Add the Script property BOT_TOKEN first.');
+  if (!/^[A-Za-z0-9_-]{16,256}$/.test(P.getProperty('HOOK_KEY') || '')) P.setProperty('HOOK_KEY', Utilities.getUuid().replace(/-/g, ''));
+  P.deleteProperty('POLL');
   Logger.log('YouTube channel: ' + whoami() + (whoami() === YT_CHANNEL ? ' (OK, On-chain Zones)' : ' (WRONG: posting is blocked)'));
-  Logger.log('deleteWebhook: ' + JSON.stringify(tg('deleteWebhook', { drop_pending_updates: true })));
+  Logger.log('setWebhook: ' + JSON.stringify(tg('setWebhook', { url: RELAY, secret_token: P.getProperty('HOOK_KEY'), allowed_updates: ['message', 'callback_query'], max_connections: 5 })));
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('tick').timeBased().everyMinutes(5).create();
+  Logger.log('Buttons instant via relay; drafts and queue checked every 5 minutes.');
+}
+
+/** Fallback without the relay: poll Telegram every minute (buttons react within a minute). */
+function setupPolling() {
+  Logger.log('deleteWebhook: ' + JSON.stringify(tg('deleteWebhook', { drop_pending_updates: false })));
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('tick').timeBased().everyMinutes(1).create();
-  Logger.log('Running every minute. Web app URL: ' + (P.getProperty('WEBAPP_URL') || ScriptApp.getService().getUrl()));
+  P.setProperty('POLL', '1');
 }
 
 /** Emergency stop: no messages, no posting, until setup() runs again. */
@@ -95,16 +109,18 @@ function whoami() {
   return r.items && r.items.length ? r.items[0].id : null;
 }
 
-/** Every minute: button taps and replies, then new drafts, then at most one queued post. */
+/** Timer: drafts and the posting queue (and Telegram polling only in fallback mode). */
 function tick() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
   try {
-    const res = tg('getUpdates', { offset: Number(P.getProperty('OFFSET') || 0) + 1, timeout: 0, allowed_updates: ['message', 'callback_query'] });
-    (res.ok ? res.result : []).forEach(function (u) {
-      P.setProperty('OFFSET', String(u.update_id));
-      try { handle(u); } catch (err) { Logger.log('update ' + u.update_id + ': ' + err); }
-    });
+    if (P.getProperty('POLL')) {
+      const res = tg('getUpdates', { offset: Number(P.getProperty('OFFSET') || 0) + 1, timeout: 0, allowed_updates: ['message', 'callback_query'] });
+      (res.ok ? res.result : []).forEach(function (u) {
+        P.setProperty('OFFSET', String(u.update_id));
+        try { handle(u); } catch (err) { Logger.log('update ' + u.update_id + ': ' + err); }
+      });
+    }
     try { sendDrafts(); } catch (err) { Logger.log('sendDrafts: ' + err); }
     try { postQueue(); } catch (err) { Logger.log('postQueue: ' + err); }
     prune();
@@ -113,7 +129,27 @@ function tick() {
   }
 }
 
-function doPost(e) { return ContentService.createTextOutput('ok'); }
+/** Telegram updates forwarded by the relay (?s= carries Telegram's secret-token header). Each update once. */
+function doPost(e) {
+  const done = ContentService.createTextOutput('ok');
+  const key = P.getProperty('HOOK_KEY');
+  if (!key || !e || !e.parameter || e.parameter.s !== key || !e.postData) return done;
+  let u;
+  try { u = JSON.parse(e.postData.contents); } catch (err) { return done; }
+  const cache = CacheService.getScriptCache();
+  if (!u || !u.update_id || cache.get('u' + u.update_id)) return done;
+  cache.put('u' + u.update_id, '1', 21600);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return done;
+  try {
+    try { handle(u); } catch (err) { Logger.log('update ' + u.update_id + ': ' + err); }
+    try { sendDrafts(); } catch (err) { Logger.log('sendDrafts: ' + err); }
+    try { postQueue(); } catch (err) { Logger.log('postQueue: ' + err); }
+  } finally {
+    lock.releaseLock();
+  }
+  return done;
+}
 
 function handle(u) {
   const approver = P.getProperty('APPROVER');
