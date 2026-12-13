@@ -11,8 +11,8 @@
  * One-time setup (about 5 minutes)
  *  1. Telegram @BotFather: /newbot, give it a name (e.g. "OCZ Reply Approvals"), copy the token.
  *  2. script.google.com > New project > paste this whole file over Code.gs > Save.
- *  3. Project Settings (gear) > Script properties > Add: BOT_TOKEN = the token from step 1 > Save.
- *  4. Deploy > New deployment > type "Web app" > Execute as: Me, Who has access: Anyone > Deploy > Authorize.
+ *  3. Deploy > New deployment > type "Web app" > Execute as: Me, Who has access: Anyone > Deploy > Authorize. Copy the URL ending in /exec.
+ *  4. Project Settings (gear) > Script properties > Add BOT_TOKEN = the token from step 1, and WEBAPP_URL = the /exec URL > Save.
  *  5. Back in the editor, choose the function "setup" in the toolbar and press Run (allow access if asked).
  *  6. Open your new bot in Telegram and press Start. Send the web app URL (from step 4) to Claude.
  */
@@ -69,8 +69,9 @@ function setDecision(id, rec) {
 function setup() {
   if (!P.getProperty('BOT_TOKEN')) throw new Error('Add the Script property BOT_TOKEN first (Project Settings > Script properties).');
   if (!P.getProperty('HOOK_KEY')) P.setProperty('HOOK_KEY', Utilities.getUuid().replace(/-/g, ''));
-  const url = ScriptApp.getService().getUrl();
-  if (!url) throw new Error('Deploy as a Web app first (Deploy > New deployment > Web app, Anyone), then run setup again.');
+  // Use the deployed /exec URL. Run from the editor, getUrl() returns the /dev test URL, which Telegram cannot call.
+  const url = P.getProperty('WEBAPP_URL') || ScriptApp.getService().getUrl();
+  if (!url || /\/dev$/.test(url)) throw new Error('Add the Script property WEBAPP_URL = the deployed Web app URL ending in /exec, then run setup again.');
   const hook = tg('setWebhook', {
     url: url + '?k=' + P.getProperty('HOOK_KEY'),
     allowed_updates: ['message', 'callback_query'],
