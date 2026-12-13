@@ -21,5 +21,57 @@
   "videoId": "QGcMXU-lmbU",
   "channelId": "UCN9Nj4tjXbVTLYWN0EKly_Q",
   "expiresAt": "2026-12-14T00:15:39Z"
+ },
+ {
+  "id": "2026-12-13-bundle-1",
+  "project": "onchainzones",
+  "platform": "bundle",
+  "expiresAt": "2026-12-13T20:48:05Z",
+  "note": "TikTok：今次一入去就彈人機驗證，冇搵到 post · X：轉發一條 X 連結畀我就出",
+  "items": [
+   {
+    "id": "2026-12-13-youtube-5",
+    "project": "onchainzones",
+    "platform": "youtube",
+    "target": "Altcoin Daily",
+    "summary": "「Crypto in 2027: What Comes Next?」（3 萬 views）。講 2027 前景，我哋用中期選舉年規律：今年已跌咗，下一年 3 次都升。今日 YouTube 已發 4 條，所以排 00:05 後先發。",
+    "text": "fwiw the year after a midterm year has been green all 3 times so far, and 2026 already did the usual midterm drop (down like 45%), so a better 2027 isn't just hopium",
+    "postUrl": "https://www.youtube.com/watch?v=7jkkeVvdR2w",
+    "videoId": "7jkkeVvdR2w",
+    "channelId": "UCbLhGKVY-bJPcawebgtNfbw",
+    "notBefore": "2026-12-13T16:05:00Z",
+    "expiresAt": "2026-12-14T00:48:05Z"
+   },
+   {
+    "id": "2026-12-13-instagram-1",
+    "project": "onchainzones",
+    "platform": "instagram",
+    "target": "Bitcoin Magazine",
+    "summary": "Meme「Every cycle 😭」：$126k 時後悔冇買、$46k 時又唔敢買（2,700 likes）。我哋講鏈上指標而家話好平。",
+    "text": "lol the on-chain stuff is screaming cheap rn, like 18 of 28 value signals flashing. every past time it got this crowded btc was higher a year later, 5 for 5",
+    "postUrl": "https://www.instagram.com/bitcoinmagazine/p/Dg0L5W-TklL/",
+    "expiresAt": "2026-12-13T20:48:05Z"
+   },
+   {
+    "id": "2026-12-13-facebook-1",
+    "project": "onchainzones",
+    "platform": "facebook",
+    "target": "Bitcoin Magazine",
+    "summary": "BlackRock 3 日買咗近 5,000 BTC。我哋講價格低過全網平均成本（realized price）。",
+    "text": "makes sense tbh, btc is trading under its realized price (avg cost of every coin, ~51k). that's only happened in like 13% of weeks and price was higher a year later 4 out of 5 times",
+    "postUrl": "https://www.facebook.com/BitcoinMagazine/posts/pfbid0kDGzdsUmy6kYv5ceQeBPPRhDgX45n1FYjFLkHbNHoWm3RM3JJnJnnEsSfSHry9sLl",
+    "expiresAt": "2026-12-13T17:48:05Z"
+   },
+   {
+    "id": "2026-12-13-threads-1",
+    "project": "onchainzones",
+    "platform": "threads",
+    "target": "Bitcoin Magazine",
+    "summary": "同一單 BlackRock 新聞（Threads 版）。我哋加一句：平唔等於見底，2022 年平咗之後仲跌多 20%。",
+    "text": "not shocked they're buying here. price under the avg on-chain cost basis has been a decent spot historically, 4 of 5 times higher a year later. doesn't mean the low is in tho, 2022 still dropped another 20% after it first looked cheap",
+    "postUrl": "https://www.threads.com/@bitcoinmagazine/post/Dg0binaoOv6",
+    "expiresAt": "2026-12-13T18:48:05Z"
+   }
+  ]
  }
 ]
