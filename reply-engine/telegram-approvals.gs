@@ -32,7 +32,7 @@ const YT_CHANNEL = 'UCh3CwMeOLrzO__j_kjxd5Mg'; // @onchainzones
 const CAP_PER_DAY = 3;   // YouTube comments a day (weeks 1-2)
 const GAP_MIN = 45;      // minutes between two posted comments
 const PC_PLATFORMS = { instagram: 1, facebook: 1, threads: 1, tiktok: 1 }; // posted by the PC run in Matt's Chrome (Threads there is signed in as @onchainzones)
-const FALLBACK_MIN = 120; // approved but the PC hasn't posted it: send the tap fallback
+const FALLBACK_MIN = 240; // approved but no PC result yet: send the tap fallback (results arrive via ?action=pcdone, or the cloud run syncs them)
 const PLATFORM = { x: 'X', youtube: 'YouTube', threads: 'Threads', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok' };
 
 function tg(method, payload) {
