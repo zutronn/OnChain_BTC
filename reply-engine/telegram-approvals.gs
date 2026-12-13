@@ -6,6 +6,9 @@
  *     description and top comments), writes drafts to outbox.json on the `replies` branch.
  *  2. Every minute this script sends new drafts to Matt's Telegram. Matt reacts 👍 = post, 👎 = drop
  *     (his reaction shows on his side at once; the bot acts within a minute), or replies with new text = edit.
+ *     X, Threads, Instagram, Facebook, TikTok have no API for commenting on others' posts (X blocks API replies
+ *     since 23 Feb 2026): their drafts carry a 📲 open button (X/Threads intents pre-fill the text) and Matt posts;
+ *     👍 then means 'posted'. Matt shares any post link to the bot = a candidate for the next cloud run.
  *  3. ✅ on a YouTube draft = queued. The queue posts the comment through the official YouTube API as the
  *     On-chain Zones channel, likes the video and subscribes to the channel (first time), one item at a time,
  *     at least GAP_MIN minutes apart, at most CAP_PER_DAY a day. Telegram gets the comment link.
@@ -48,21 +51,44 @@ function videoIdOf(it) {
   return m ? m[1] : null;
 }
 
-function kb(id) {
-  return { inline_keyboard: [[
-    { text: '✅ 發', callback_data: 'a|' + id },
-    { text: '✏️ 改', callback_data: 'e|' + id },
-    { text: '❌ 唔要', callback_data: 'r|' + id },
-  ]] };
+function isAuto(it) { return it && it.platform === 'youtube'; }
+function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+/** Link that opens the platform ready to reply. X and Threads intents pre-fill the text. */
+function openUrl(it) {
+  const u = it.postUrl || '';
+  const t = encodeURIComponent(it.text || '');
+  let m;
+  if (it.platform === 'x' && (m = /status\/(\d+)/.exec(u))) return 'https://x.com/intent/post?in_reply_to=' + m[1] + '&text=' + t;
+  if (it.platform === 'threads' && (m = /\/post\/([\w-]+)/.exec(u))) return 'https://www.threads.com/intent/post?reply_post_shortcode=' + m[1] + '&text=' + t;
+  return u;
 }
 
-function draftText(it) {
-  const lines = ['📝 ' + (PLATFORM[it.platform] || it.platform || '') + ' · ' + (it.target || '')];
-  if (it.summary) lines.push(it.summary);
-  lines.push('', '留言：', it.text || '', '', it.postUrl || '');
-  if (it.expiresAt) lines.push('⏳ ' + hk(it.expiresAt) + ' HKT 前要批');
-  lines.push('👍 = 發 · 👎 = 唔要 · 回覆打字 = 改');
-  lines.push('id: ' + it.id);
+function kb(id, it) {
+  const row = [
+    { text: isAuto(it) ? '✅ 發' : '✅ 已發', callback_data: 'a|' + id },
+    { text: '✏️ 改', callback_data: 'e|' + id },
+    { text: '❌ 唔要', callback_data: 'r|' + id },
+  ];
+  const rows = [row];
+  if (it && !isAuto(it) && openUrl(it)) rows.unshift([{ text: '📲 打開' + (/^(x|threads)$/.test(it.platform) ? '（字已填好）' : '，貼上留言'), url: openUrl(it) }]);
+  return { inline_keyboard: rows };
+}
+
+function howTo(it) {
+  if (isAuto(it)) return '👍 = 發 · 👎 = 唔要 · 回覆打字 = 改';
+  const step = /^(x|threads)$/.test(it.platform) ? '撳「📲 打開」→ 字已填好，撳發佈' : '撳上面段留言複製 → 撳「📲 打開」→ 貼上發佈';
+  return step + ' → 返嚟畀 👍 = 已發 · 👎 = 唔要 · 回覆打字 = 改';
+}
+
+/** HTML message: the comment is in <code> so one tap copies it in Telegram. */
+function draftText(it, withHow) {
+  const lines = ['📝 <b>' + esc(PLATFORM[it.platform] || it.platform || '') + '</b> · ' + esc(it.target || '')];
+  if (it.summary) lines.push(esc(it.summary));
+  lines.push('', '留言：', '<code>' + esc(it.text || '') + '</code>', '', esc(it.postUrl || ''));
+  if (it.expiresAt) lines.push('⏳ ' + hk(it.expiresAt) + ' HKT 前要' + (isAuto(it) ? '批' : '發'));
+  if (withHow !== false) lines.push(howTo(it));
+  lines.push('id: ' + esc(it.id));
   return lines.join('\n');
 }
 
@@ -137,6 +163,16 @@ function handle(u) {
       tg('sendMessage', { chat_id: chat, text: '▶️ 繼續發。' });
       return;
     }
+    if (chat === approver && !m.reply_to_message && /https?:\/\//.test(text)) {
+      const url = (text.match(/https?:\/\/\S+/) || [''])[0];
+      const plat = /x\.com|twitter\.com/.test(url) ? 'x' : /youtu/.test(url) ? 'youtube' : /tiktok\.com/.test(url) ? 'tiktok'
+        : /threads\.(net|com)/.test(url) ? 'threads' : /instagram\.com/.test(url) ? 'instagram' : /facebook\.com|fb\.watch/.test(url) ? 'facebook' : null;
+      if (plat) {
+        putJson('SH_' + m.message_id, { url: url, platform: plat, note: text.replace(url, '').trim(), at: new Date().toISOString() });
+        tg('sendMessage', { chat_id: chat, reply_to_message_id: m.message_id, text: '收到 👌 ' + PLATFORM[plat] + ' 連結，下一輪（15/18/21/23 點）會寫草稿畀你。' });
+      }
+      return;
+    }
     if (chat === approver && m.reply_to_message && text) {
       const id = idFrom(m.reply_to_message.text);
       const sent = id && getJson('S_' + id);
@@ -182,17 +218,20 @@ function decide(id, decision, chat, messageId, callbackId) {
   let label;
   if (decision === 'edit') label = '✏️ 回覆呢條訊息，直接打你想發嘅留言';
   else if (decision === 'reject') label = '❌ 唔要';
-  else if (item.platform === 'youtube' && videoIdOf(item)) {
+  else if (isAuto(item) && videoIdOf(item)) {
     putJson('Q_' + id, { at: new Date().toISOString(), item: item, msg: messageId });
     label = '✅ 已批，排隊自動發（每條相隔最少 ' + GAP_MIN + ' 分鐘）';
-  } else label = '✅ 已批（呢個平台雲端發唔到，要自己貼）';
+  } else {
+    putJson('R_' + id, { status: 'posted_manual', platform: item.platform, at: new Date().toISOString() });
+    label = '✅ 已發（你手動）';
+  }
   setDecision(id, { decision: decision });
   if (callbackId) tg('answerCallbackQuery', { callback_query_id: callbackId, text: label });
   tg('editMessageText', {
     chat_id: chat, message_id: messageId,
-    text: draftText(item).replace(/\n👍 = 發[^\n]*/, '') + '\n\n' + label + ' · ' + hk(),
-    disable_web_page_preview: true,
-    reply_markup: decision === 'edit' ? kb(id) : { inline_keyboard: [] },
+    text: draftText(item, false) + '\n\n' + esc(label) + ' · ' + hk(),
+    parse_mode: 'HTML', disable_web_page_preview: true,
+    reply_markup: decision === 'edit' ? kb(id, item) : { inline_keyboard: [] },
   });
 }
 
@@ -210,8 +249,9 @@ function sendDrafts() {
 }
 
 function sendDraft(it, chat) {
-  const r = tg('sendMessage', { chat_id: chat, text: draftText(it), disable_web_page_preview: true, reply_markup: kb(it.id) });
+  const r = tg('sendMessage', { chat_id: chat, text: draftText(it), parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: kb(it.id, it) });
   if (r.ok) {
+    if (it.shared) P.deleteProperty('SH_' + it.shared);
     putJson('S_' + it.id, { message_id: r.result.message_id, at: new Date().toISOString(), item: it });
     putJson('M_' + r.result.message_id, { id: it.id, at: new Date().toISOString() });
   }
@@ -334,13 +374,14 @@ function doGet(e) {
     if (action === 'candidates') Object.assign(out, candidates(Number(p.hours || 24)));
     if (action === 'whoami') { out.channel = whoami(); out.expected = YT_CHANNEL; out.match = out.channel === YT_CHANNEL; }
     if (action === 'status' || action === 'decisions') {
-      const all = P.getProperties(), d = {}, r = {}, q = [];
+      const all = P.getProperties(), d = {}, r = {}, q = [], sh = {};
       Object.keys(all).forEach(function (k) {
         if (k.indexOf('D_') === 0) d[k.slice(2)] = JSON.parse(all[k]);
         if (k.indexOf('R_') === 0) r[k.slice(2)] = JSON.parse(all[k]);
         if (k.indexOf('Q_') === 0) q.push(k.slice(2));
+        if (k.indexOf('SH_') === 0) sh[k.slice(3)] = JSON.parse(all[k]);
       });
-      out.decisions = d; out.results = r; out.queue = q; out.postedToday = postedToday(); out.cap = CAP_PER_DAY;
+      out.decisions = d; out.results = r; out.queue = q; out.shared = sh; out.postedToday = postedToday(); out.cap = CAP_PER_DAY;
       out.paused = !!P.getProperty('PAUSED');
       out.running = ScriptApp.getProjectTriggers().length > 0;
     }
@@ -353,7 +394,7 @@ function doGet(e) {
 function prune() {
   const all = P.getProperties(), cutoff = Date.now() - 14 * 864e5;
   Object.keys(all).forEach(function (k) {
-    if (!/^(D|S|R|M)_/.test(k)) return;
+    if (!/^(D|S|R|M|SH)_/.test(k)) return;
     try { const v = JSON.parse(all[k]); if (v.at && Date.parse(v.at) < cutoff) P.deleteProperty(k); } catch (err) {}
   });
 }
