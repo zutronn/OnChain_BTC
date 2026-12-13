@@ -4,7 +4,8 @@
  * Flow
  *  1. Claude's cloud run reads  <web app URL>?action=candidates  (new videos from targets.json, with title,
  *     description and top comments), writes drafts to outbox.json on the `replies` branch.
- *  2. Every minute this script sends new drafts to Matt's Telegram with ✅ 發 / ✏️ 改 / ❌ 唔要.
+ *  2. Every minute this script sends new drafts to Matt's Telegram. Matt reacts 👍 = post, 👎 = drop
+ *     (his reaction shows on his side at once; the bot acts within a minute), or replies with new text = edit.
  *  3. ✅ on a YouTube draft = queued. The queue posts the comment through the official YouTube API as the
  *     On-chain Zones channel, likes the video and subscribes to the channel (first time), one item at a time,
  *     at least GAP_MIN minutes apart, at most CAP_PER_DAY a day. Telegram gets the comment link.
@@ -60,6 +61,7 @@ function draftText(it) {
   if (it.summary) lines.push(it.summary);
   lines.push('', '留言：', it.text || '', '', it.postUrl || '');
   if (it.expiresAt) lines.push('⏳ ' + hk(it.expiresAt) + ' HKT 前要批');
+  lines.push('👍 = 發 · 👎 = 唔要 · 回覆打字 = 改');
   lines.push('id: ' + it.id);
   return lines.join('\n');
 }
@@ -100,7 +102,7 @@ function tick() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
   try {
-    const res = tg('getUpdates', { offset: Number(P.getProperty('OFFSET') || 0) + 1, timeout: 0, allowed_updates: ['message', 'callback_query'] });
+    const res = tg('getUpdates', { offset: Number(P.getProperty('OFFSET') || 0) + 1, timeout: 0, allowed_updates: ['message', 'callback_query', 'message_reaction'] });
     (res.ok ? res.result : []).forEach(function (u) {
       P.setProperty('OFFSET', String(u.update_id));
       try { handle(u); } catch (err) { Logger.log('update ' + u.update_id + ': ' + err); }
@@ -148,39 +150,50 @@ function handle(u) {
     return;
   }
 
+  if (u.message_reaction) {
+    const r = u.message_reaction, chat = String(r.chat.id);
+    if (chat !== approver) return;
+    const map = getJson('M_' + r.message_id);
+    if (!map) return;
+    const emojis = (r.new_reaction || []).map(function (x) { return x.emoji || ''; }).join(' ');
+    let decision = null;
+    if (/👍|❤|🔥|👌|💯|🥰|😍|🤝|⚡|🎉|🏆/.test(emojis)) decision = 'approve';
+    if (/👎|💩|🤮|🙈|😢|🤬|😡/.test(emojis)) decision = 'reject';
+    if (decision) decide(map.id, decision, chat, r.message_id, null);
+    return;
+  }
+
   if (u.callback_query) {
     const q = u.callback_query, msg = q.message || {}, chat = String((msg.chat || {}).id || '');
     if (chat !== approver) { tg('answerCallbackQuery', { callback_query_id: q.id, text: '唔係你嘅草稿' }); return; }
     const parts = String(q.data || '').split('|');
     const decision = { a: 'approve', e: 'edit', r: 'reject' }[parts[0]];
-    const id = parts[1];
-    if (!decision || !id) { tg('answerCallbackQuery', { callback_query_id: q.id }); return; }
-    const prev = getJson('D_' + id);
-    if (prev && prev.decision !== 'edit') { tg('answerCallbackQuery', { callback_query_id: q.id, text: '已經處理咗' }); return; }
-
-    const sent = getJson('S_' + id) || {};
-    const item = sent.item || {};
-    let label;
-    if (decision === 'edit') {
-      label = '✏️ 回覆呢條訊息，直接打你想發嘅留言';
-    } else if (decision === 'reject') {
-      label = '❌ 唔要';
-    } else if (item.platform === 'youtube' && videoIdOf(item)) {
-      putJson('Q_' + id, { at: new Date().toISOString(), item: item, msg: msg.message_id });
-      label = '✅ 已批，排隊自動發（每條相隔最少 ' + GAP_MIN + ' 分鐘）';
-    } else {
-      label = '✅ 已批（呢個平台雲端發唔到，要自己貼）';
-    }
-    if (decision !== 'edit') setDecision(id, { decision: decision });
-    else setDecision(id, { decision: 'edit' });
-    tg('answerCallbackQuery', { callback_query_id: q.id, text: label });
-    tg('editMessageText', {
-      chat_id: chat, message_id: msg.message_id,
-      text: (msg.text || '') + '\n\n' + label + ' · ' + hk(),
-      disable_web_page_preview: true,
-      reply_markup: decision === 'edit' ? kb(id) : { inline_keyboard: [] },
-    });
+    if (!decision || !parts[1]) { tg('answerCallbackQuery', { callback_query_id: q.id }); return; }
+    decide(parts[1], decision, chat, msg.message_id, q.id);
   }
+}
+
+/** Apply a decision from a reaction or a button; edits the draft message to show the result. */
+function decide(id, decision, chat, messageId, callbackId) {
+  const prev = getJson('D_' + id);
+  if (prev && prev.decision !== 'edit') { if (callbackId) tg('answerCallbackQuery', { callback_query_id: callbackId, text: '已經處理咗' }); return; }
+  const sent = getJson('S_' + id) || {};
+  const item = sent.item || {};
+  let label;
+  if (decision === 'edit') label = '✏️ 回覆呢條訊息，直接打你想發嘅留言';
+  else if (decision === 'reject') label = '❌ 唔要';
+  else if (item.platform === 'youtube' && videoIdOf(item)) {
+    putJson('Q_' + id, { at: new Date().toISOString(), item: item, msg: messageId });
+    label = '✅ 已批，排隊自動發（每條相隔最少 ' + GAP_MIN + ' 分鐘）';
+  } else label = '✅ 已批（呢個平台雲端發唔到，要自己貼）';
+  setDecision(id, { decision: decision });
+  if (callbackId) tg('answerCallbackQuery', { callback_query_id: callbackId, text: label });
+  tg('editMessageText', {
+    chat_id: chat, message_id: messageId,
+    text: draftText(item).replace(/\n👍 = 發[^\n]*/, '') + '\n\n' + label + ' · ' + hk(),
+    disable_web_page_preview: true,
+    reply_markup: decision === 'edit' ? kb(id) : { inline_keyboard: [] },
+  });
 }
 
 /** Send new drafts from outbox.json (skips sent, decided and expired ones). */
@@ -198,7 +211,10 @@ function sendDrafts() {
 
 function sendDraft(it, chat) {
   const r = tg('sendMessage', { chat_id: chat, text: draftText(it), disable_web_page_preview: true, reply_markup: kb(it.id) });
-  if (r.ok) putJson('S_' + it.id, { message_id: r.result.message_id, at: new Date().toISOString(), item: it });
+  if (r.ok) {
+    putJson('S_' + it.id, { message_id: r.result.message_id, at: new Date().toISOString(), item: it });
+    putJson('M_' + r.result.message_id, { id: it.id, at: new Date().toISOString() });
+  }
 }
 
 function postedToday() {
@@ -337,7 +353,7 @@ function doGet(e) {
 function prune() {
   const all = P.getProperties(), cutoff = Date.now() - 14 * 864e5;
   Object.keys(all).forEach(function (k) {
-    if (!/^(D|S|R)_/.test(k)) return;
+    if (!/^(D|S|R|M)_/.test(k)) return;
     try { const v = JSON.parse(all[k]); if (v.at && Date.parse(v.at) < cutoff) P.deleteProperty(k); } catch (err) {}
   });
 }
