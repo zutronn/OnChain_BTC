@@ -2,9 +2,9 @@
  * AIBIZ Reply Engine: Telegram approval bot on Google Apps Script (free, instant buttons).
  *
  * What it does
- *  - Every 5 minutes: reads drafts from https://raw.githubusercontent.com/zutronn/OnChain_BTC/replies/outbox.json
+ *  - Every minute (polling, no webhook): reads button taps, then drafts from https://raw.githubusercontent.com/zutronn/OnChain_BTC/replies/outbox.json
  *    and sends each new, unexpired draft to Matt with buttons: ✅ 發 / ✏️ 改 / ❌ 唔要.
- *  - Button taps arrive instantly (Telegram webhook -> doPost): the message updates at once and the decision is saved.
+ *  - Button taps are picked up within a minute: the message updates and the decision is saved.
  *  - Reply to a draft message with text = an edit note for that draft.
  *  - Claude's reply runs read all decisions from this web app's URL: <web app URL>?action=decisions
  *
@@ -65,28 +65,44 @@ function setDecision(id, rec) {
   P.setProperty('D_' + id, JSON.stringify(rec));
 }
 
-/** Run once from the editor after deploying the web app. */
+/** Run once from the editor. Uses polling (no webhook): Apps Script answers webhooks with a 302 redirect,
+ *  which Telegram treats as a failure and keeps re-sending, so a webhook makes the bot repeat itself. */
 function setup() {
   if (!P.getProperty('BOT_TOKEN')) throw new Error('Add the Script property BOT_TOKEN first (Project Settings > Script properties).');
-  if (!P.getProperty('HOOK_KEY')) P.setProperty('HOOK_KEY', Utilities.getUuid().replace(/-/g, ''));
-  // Use the deployed /exec URL. Run from the editor, getUrl() returns the /dev test URL, which Telegram cannot call.
-  const url = P.getProperty('WEBAPP_URL') || ScriptApp.getService().getUrl();
-  if (!url || /\/dev$/.test(url)) throw new Error('Add the Script property WEBAPP_URL = the deployed Web app URL ending in /exec, then run setup again.');
-  const hook = tg('setWebhook', {
-    url: url + '?k=' + P.getProperty('HOOK_KEY'),
-    allowed_updates: ['message', 'callback_query'],
-    drop_pending_updates: true,
-  });
+  Logger.log('deleteWebhook: ' + JSON.stringify(tg('deleteWebhook', { drop_pending_updates: true })));
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('sendDrafts').timeBased().everyMinutes(5).create();
-  Logger.log('Web app URL (send this to Claude): ' + url);
-  Logger.log('setWebhook: ' + JSON.stringify(hook));
+  ScriptApp.newTrigger('tick').timeBased().everyMinutes(1).create();
+  Logger.log('Polling every minute. Web app URL for Claude: ' + (P.getProperty('WEBAPP_URL') || ScriptApp.getService().getUrl()));
 }
 
-/** Telegram webhook: button taps, /start, and replies with edit notes. */
-function doPost(e) {
-  if (!e || !e.parameter || e.parameter.k !== P.getProperty('HOOK_KEY')) return ok();
-  const u = JSON.parse(e.postData.contents);
+/** Emergency stop: no more messages until setup() is run again. */
+function stop() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  Logger.log('deleteWebhook: ' + JSON.stringify(tg('deleteWebhook', { drop_pending_updates: true })));
+}
+
+/** Every minute: read button taps and replies, then send new drafts. */
+function tick() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    const res = tg('getUpdates', { offset: Number(P.getProperty('OFFSET') || 0) + 1, timeout: 0, allowed_updates: ['message', 'callback_query'] });
+    (res.ok ? res.result : []).forEach(function (u) {
+      P.setProperty('OFFSET', String(u.update_id));
+      try { handle(u); } catch (err) { Logger.log('update ' + u.update_id + ': ' + err); }
+    });
+    sendDrafts();
+    prune();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Webhook is not used (see setup). */
+function doPost(e) { return ok(); }
+
+/** One Telegram update: button taps, /start, and replies with edit notes. Each update is handled once. */
+function handle(u) {
   const approver = P.getProperty('APPROVER');
 
   if (u.message) {
@@ -94,7 +110,7 @@ function doPost(e) {
     if (m.chat.type === 'private' && /^\/start/.test(text)) {
       if (!approver) P.setProperty('APPROVER', chat);
       if (!approver || approver === chat) tg('sendMessage', { chat_id: chat, text: '收到 👍 之後留言草稿會傳嚟呢度：撳 ✅ 發 / ✏️ 改 / ❌ 唔要。' });
-      return ok();
+      return;
     }
     if (chat === approver && m.reply_to_message) {
       const id = idFrom(m.reply_to_message.text);
@@ -103,16 +119,16 @@ function doPost(e) {
         tg('sendMessage', { chat_id: chat, reply_to_message_id: m.message_id, text: '收到，下一輪會照你講嘅改，再傳返畀你批。' });
       }
     }
-    return ok();
+    return;
   }
 
   if (u.callback_query) {
     const q = u.callback_query, msg = q.message || {}, chat = String((msg.chat || {}).id || '');
-    if (chat !== approver) { tg('answerCallbackQuery', { callback_query_id: q.id, text: '唔係你嘅草稿' }); return ok(); }
+    if (chat !== approver) { tg('answerCallbackQuery', { callback_query_id: q.id, text: '唔係你嘅草稿' }); return; }
     const parts = String(q.data || '').split('|');
     const decision = { a: 'approve', e: 'edit', r: 'reject' }[parts[0]];
     const id = parts[1];
-    if (!decision || !id) { tg('answerCallbackQuery', { callback_query_id: q.id }); return ok(); }
+    if (!decision || !id) { tg('answerCallbackQuery', { callback_query_id: q.id }); return; }
     setDecision(id, { decision: decision });
     tg('answerCallbackQuery', { callback_query_id: q.id, text: LABEL[decision] });
     tg('editMessageText', {
@@ -122,7 +138,7 @@ function doPost(e) {
       reply_markup: decision === 'edit' ? kb(id) : { inline_keyboard: [] },
     });
   }
-  return ok();
+  return;
 }
 
 /** Read by Claude's reply runs: ?action=decisions returns every decision. */
@@ -138,27 +154,20 @@ function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** Every 5 minutes: send new drafts from outbox.json. */
+/** Called by tick(): send new drafts from outbox.json. */
 function sendDrafts() {
-  const lock = LockService.getScriptLock();
-  if (!lock.tryLock(1000)) return;
-  try {
-    const approver = P.getProperty('APPROVER');
-    if (!approver) return;
-    const res = UrlFetchApp.fetch(OUTBOX + '?t=' + Date.now(), { muteHttpExceptions: true });
-    if (res.getResponseCode() !== 200) return;
-    const items = JSON.parse(res.getContentText());
-    const now = Date.now();
-    (Array.isArray(items) ? items : []).forEach(function (it) {
-      if (!it || !it.id || P.getProperty('S_' + it.id) || P.getProperty('D_' + it.id)) return;
-      if (it.expiresAt && Date.parse(it.expiresAt) < now) return;
-      const r = tg('sendMessage', { chat_id: approver, text: draftText(it), disable_web_page_preview: true, reply_markup: kb(it.id) });
-      if (r.ok) P.setProperty('S_' + it.id, JSON.stringify({ message_id: r.result.message_id, at: new Date().toISOString() }));
-    });
-    prune();
-  } finally {
-    lock.releaseLock();
-  }
+  const approver = P.getProperty('APPROVER');
+  if (!approver) return;
+  const res = UrlFetchApp.fetch(OUTBOX + '?t=' + Date.now(), { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) return;
+  const items = JSON.parse(res.getContentText());
+  const now = Date.now();
+  (Array.isArray(items) ? items : []).forEach(function (it) {
+    if (!it || !it.id || P.getProperty('S_' + it.id) || P.getProperty('D_' + it.id)) return;
+    if (it.expiresAt && Date.parse(it.expiresAt) < now) return;
+    const r = tg('sendMessage', { chat_id: approver, text: draftText(it), disable_web_page_preview: true, reply_markup: kb(it.id) });
+    if (r.ok) P.setProperty('S_' + it.id, JSON.stringify({ message_id: r.result.message_id, at: new Date().toISOString() }));
+  });
 }
 
 /** Keep script properties small: drop records older than 14 days. */
