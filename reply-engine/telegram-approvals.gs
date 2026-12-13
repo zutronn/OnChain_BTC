@@ -2,7 +2,7 @@
  * AIBIZ Reply Engine: Telegram approval bot on Google Apps Script (free, instant buttons).
  *
  * What it does
- *  - Every minute: reads drafts from https://raw.githubusercontent.com/zutronn/OnChain_BTC/replies/outbox.json
+ *  - Every 5 minutes: reads drafts from https://raw.githubusercontent.com/zutronn/OnChain_BTC/replies/outbox.json
  *    and sends each new, unexpired draft to Matt with buttons: ✅ 發 / ✏️ 改 / ❌ 唔要.
  *  - Button taps arrive instantly (Telegram webhook -> doPost): the message updates at once and the decision is saved.
  *  - Reply to a draft message with text = an edit note for that draft.
@@ -77,7 +77,7 @@ function setup() {
     drop_pending_updates: true,
   });
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('sendDrafts').timeBased().everyMinutes(1).create();
+  ScriptApp.newTrigger('sendDrafts').timeBased().everyMinutes(5).create();
   Logger.log('Web app URL (send this to Claude): ' + url);
   Logger.log('setWebhook: ' + JSON.stringify(hook));
 }
@@ -137,7 +137,7 @@ function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** Every minute: send new drafts from outbox.json. */
+/** Every 5 minutes: send new drafts from outbox.json. */
 function sendDrafts() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
