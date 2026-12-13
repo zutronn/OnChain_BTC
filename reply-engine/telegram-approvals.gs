@@ -31,7 +31,7 @@ const TARGETS = RAW + 'targets.json';
 const YT_CHANNEL = 'UCh3CwMeOLrzO__j_kjxd5Mg'; // @onchainzones
 const CAP_PER_DAY = 3;   // YouTube comments a day (weeks 1-2)
 const GAP_MIN = 45;      // minutes between two posted comments
-const PC_PLATFORMS = { instagram: 1, facebook: 1, tiktok: 1 }; // posted by the PC run in Matt's Chrome (switch to OCZ, act, switch back). Threads web can't switch accounts: tap only.
+const PC_PLATFORMS = { instagram: 1, facebook: 1, threads: 1, tiktok: 1 }; // posted by the PC run in Matt's Chrome (Threads there is signed in as @onchainzones)
 const FALLBACK_MIN = 120; // approved but the PC hasn't posted it: send the tap fallback
 const PLATFORM = { x: 'X', youtube: 'YouTube', threads: 'Threads', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok' };
 
@@ -538,6 +538,21 @@ function doGet(e) {
   let out = { ok: true };
   try {
     if (action === 'candidates') Object.assign(out, candidates(Number(p.hours || 24)));
+    if (action === 'pcdone' && p.id) {
+      // The PC run reports a result here (only for ids still waiting in the PC queue or the tap fallback).
+      const q = getJson('PQ_' + p.id), f = getJson('F_' + p.id);
+      if (!q && !f) { out.ok = false; out.error = 'not pending'; }
+      else {
+        const rec = { status: p.status === 'failed' ? 'failed' : 'posted', url: p.url || '', liked: p.liked === '1', followed: p.followed === '1', reposted: p.reposted === '1', error: p.error || '', platform: (q || f).item.platform, at: new Date().toISOString(), via: 'pc' };
+        P.deleteProperty('PQ_' + p.id); P.deleteProperty('F_' + p.id);
+        putJson('R_' + p.id, rec);
+        const extra = [rec.liked ? '👍 已 like' : '', rec.followed ? '➕ 已 follow' : '', rec.reposted ? '🔁 已 repost' : ''].filter(String).join(' · ');
+        tg('sendMessage', { chat_id: P.getProperty('APPROVER'), reply_to_message_id: (q || {}).msg, disable_web_page_preview: true,
+          text: rec.status === 'posted' ? '已發 ✅ ' + (PLATFORM[rec.platform] || '') + '（電腦用 On-chain Zones 帳戶）\n' + rec.url + (extra ? '\n' + extra : '') : '電腦發唔到 ⚠️ ' + (PLATFORM[rec.platform] || '') + ' ' + rec.error });
+        if (rec.status === 'failed' && q) sendFallback(p.id, q);
+        out.recorded = rec;
+      }
+    }
     if (action === 'verify' && p.video && p.id) {
       // Is our comment public? Published threads are listed to everyone; held-for-review ones are not.
       let found = null, page = '', n = 0;
