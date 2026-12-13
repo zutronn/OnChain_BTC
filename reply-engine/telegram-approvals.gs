@@ -331,7 +331,7 @@ function postQueue() {
   try {
     const res = ytPost(it);
     putJson('R_' + id, Object.assign({ status: 'posted', at: new Date().toISOString() }, res));
-    tg('sendMessage', { chat_id: chat, reply_to_message_id: q.msg, text: '已發 ✅ ' + res.commentUrl + (res.liked ? '\n👍 已 like' : '') + (res.subscribed ? '\n🔔 已訂閱' : ''), disable_web_page_preview: true });
+    tg('sendMessage', { chat_id: chat, reply_to_message_id: q.msg, text: (res.moderation === 'heldForReview' || res.moderation === 'likelySpam' ? '已發，但對方頻道要審核 ⏳（批咗先公開，暫時只有 OCZ 帳戶見到）' : '已發 ✅（用 On-chain Zones 頻道，公開）') + '\n' + res.commentUrl + (res.liked ? '\n👍 已 like' : '') + (res.subscribed ? '\n🔔 已訂閱' : ''), disable_web_page_preview: true });
   } catch (err) {
     putJson('R_' + id, { status: 'failed', at: new Date().toISOString(), error: String(err).slice(0, 300) });
     tg('sendMessage', { chat_id: chat, reply_to_message_id: q.msg, text: '發唔到 ⚠️ ' + String(err).slice(0, 300) });
@@ -382,6 +382,7 @@ function ytPost(it) {
   if (!vid || !text) throw new Error('missing video or text');
   const c = YouTube.CommentThreads.insert({ snippet: { videoId: vid, topLevelComment: { snippet: { textOriginal: text } } } }, 'snippet');
   const out = { videoId: vid, commentId: c.id, commentUrl: 'https://www.youtube.com/watch?v=' + vid + '&lc=' + c.id, liked: false, subscribed: false };
+  try { Utilities.sleep(3000); const cm = YouTube.Comments.list('snippet', { id: c.id }); out.moderation = (cm.items && cm.items[0] && cm.items[0].snippet.moderationStatus) || 'published'; } catch (err) { out.moderation = 'unknown'; }
   if (it.like !== false) { try { YouTube.Videos.rate(vid, 'like'); out.liked = true; } catch (err) { out.likeError = String(err).slice(0, 120); } }
   if (it.subscribe !== false) {
     try {
@@ -461,8 +462,8 @@ function doGet(e) {
         (r.items || []).forEach(function (t) { if (t.id === p.id) found = { author: t.snippet.topLevelComment.snippet.authorDisplayName, authorChannel: (t.snippet.topLevelComment.snippet.authorChannelId || {}).value, text: t.snippet.topLevelComment.snippet.textDisplay, likes: t.snippet.topLevelComment.snippet.likeCount, replies: t.snippet.totalReplyCount }; });
         page = r.nextPageToken; n++;
       } while (!found && page && n < 3);
-      out.publicListed = !!found; out.comment = found;
-      try { const c = YouTube.Comments.list('snippet', { id: p.id }); out.existsForAuthor = !!(c.items && c.items.length); if (out.existsForAuthor) out.moderationStatus = c.items[0].snippet.moderationStatus || null; } catch (err) { out.commentsListError = String(err).slice(0, 160); }
+      out.comment = found;
+      try { const c = YouTube.Comments.list('snippet', { id: p.id }); out.existsForAuthor = !!(c.items && c.items.length); if (out.existsForAuthor) out.moderationStatus = c.items[0].snippet.moderationStatus || 'published'; out.isPublic = out.moderationStatus === 'published'; } catch (err) { out.commentsListError = String(err).slice(0, 160); }
     }
     if (action === 'whoami') { out.channel = whoami(); out.expected = YT_CHANNEL; out.match = out.channel === YT_CHANNEL; }
     if (action === 'status' || action === 'decisions') {
