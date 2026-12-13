@@ -11,13 +11,13 @@
   "expiresAt": "2026-12-14T06:00:00Z"
  },
  {
-  "id": "test-reaction-1",
+  "id": "test-manual-1",
   "project": "onchainzones",
-  "platform": "test",
-  "target": "測試 reaction",
-  "summary": "試下：double-tap 呢條訊息畀 👍（或者長撳揀 👍），一分鐘內呢條會變「✅ 已批」。唔會發任何嘢。",
-  "text": "(test only, nothing will be posted)",
-  "postUrl": "",
-  "expiresAt": "2026-12-13T16:11:40Z"
+  "platform": "instagram",
+  "target": "測試（唔好真係發）",
+  "summary": "試新格式：撳一下留言就複製到，撳「📲 打開」會開 IG。測試完畀 👎 就得。",
+  "text": "(test) tap me to copy",
+  "postUrl": "https://www.instagram.com/onchainzones/",
+  "expiresAt": "2026-12-13T16:17:59Z"
  }
 ]
