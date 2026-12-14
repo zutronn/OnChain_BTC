@@ -1,0 +1,13 @@
+On-chain Zones
+One Bitcoin reading from 31 on-chain indicators.
+
+What lands here, free:
+• Daily close (00:00 UTC): how many of the 28 bottom rules and 21 top rules are on, and the zone level
+• Zone alerts during the day when an indicator changes zone
+• Live page with every indicator, updated every 10 minutes: onchainzones.com
+
+Zone levels
+🟨 Watch 12+ · 🟩🟩 Buy zone 15+ · 🟩🟩🟩 Strong buy zone 18+ bottom rules
+🟧 Watch 2+ · 🟥🟥 Sell zone 3+ · 🟥🟥🟥 Strong sell zone 6+ top rules
+
+Built on published indicator lines. Backtested from 2013.

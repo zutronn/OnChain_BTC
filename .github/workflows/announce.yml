@@ -1,0 +1,34 @@
+# Posts pipeline/announce.txt to the public Telegram channel and pins it (silently).
+# Runs when that file changes on main, or by hand (Actions -> announce -> Run workflow).
+name: announce
+on:
+  push:
+    branches: [main]
+    paths: [pipeline/announce.txt]
+  workflow_dispatch:
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post and pin
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL || '@onchainzones' }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request
+          tok, ch = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHANNEL"]
+          def call(m, **p):
+              d = urllib.parse.urlencode(p).encode()
+              try:
+                  return json.load(urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/{m}", data=d, timeout=20))
+              except urllib.error.HTTPError as e:
+                  return json.load(e)
+          r = call("sendMessage", chat_id=ch, text=open("pipeline/announce.txt").read(), disable_web_page_preview="true")
+          print("send:", r.get("ok"), r.get("description", ""))
+          if not r.get("ok"):
+              raise SystemExit(1)
+          p = call("pinChatMessage", chat_id=ch, message_id=r["result"]["message_id"], disable_notification="true")
+          print("pin:", p.get("ok"), p.get("description", ""))
+          PY
