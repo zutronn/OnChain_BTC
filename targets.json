@@ -1,14 +1,112 @@
 [
- {"name": "Benjamin Cowen", "fromVideo": "qPDybUrE06k", "pool": "core"},
- {"name": "Coin Bureau", "channelId": "UCqK_GSMbpiV8spgD3ZGloSw", "pool": "core"},
- {"name": "Altcoin Daily", "channelId": "UCbLhGKVY-bJPcawebgtNfbw", "pool": "core"},
- {"name": "InvestAnswers", "channelId": "UClgJyzwGs-GyaNxUHcLZrkg", "pool": "core"},
- {"name": "Crypto Banter", "channelId": "UCN9Nj4tjXbVTLYWN0EKly_Q", "pool": "core"},
- {"name": "Bitcoin Magazine", "channelId": "UCtOV5M-T3GcsJAq8QKaf0lg", "pool": "core"},
- {"name": "Rekt Capital", "channelId": "UCffNwA5OkxWEmruYFrWJsoQ", "pool": "core"},
- {"name": "Mark Moss", "channelId": "UC9ZM3N0ybRtp44-WLqsW3iQ", "pool": "core"},
- {"name": "99Bitcoins", "channelId": "UCQQ_fGcMDxlKre3SEqEWrLA", "pool": "core"},
- {"name": "Glassnode", "channelId": "UCDq7GjSes-8kQn_Vcg35jfA", "pool": "core"},
- {"name": "Merlijn The Trader", "fromVideo": "dwa-ZvQapYk", "pool": "explore"},
- {"name": "Blockware", "channelId": "UC678LSROK47l__G-pMnOMgA", "pool": "explore"}
+ {
+  "name": "Benjamin Cowen",
+  "fromVideo": "qPDybUrE06k",
+  "pool": "core"
+ },
+ {
+  "name": "Coin Bureau",
+  "channelId": "UCqK_GSMbpiV8spgD3ZGloSw",
+  "pool": "core"
+ },
+ {
+  "name": "Altcoin Daily",
+  "channelId": "UCbLhGKVY-bJPcawebgtNfbw",
+  "pool": "core"
+ },
+ {
+  "name": "InvestAnswers",
+  "channelId": "UClgJyzwGs-GyaNxUHcLZrkg",
+  "pool": "core"
+ },
+ {
+  "name": "Crypto Banter",
+  "channelId": "UCN9Nj4tjXbVTLYWN0EKly_Q",
+  "pool": "core"
+ },
+ {
+  "name": "Bitcoin Magazine",
+  "channelId": "UCtOV5M-T3GcsJAq8QKaf0lg",
+  "pool": "core"
+ },
+ {
+  "name": "Rekt Capital",
+  "channelId": "UCffNwA5OkxWEmruYFrWJsoQ",
+  "pool": "core"
+ },
+ {
+  "name": "Mark Moss",
+  "channelId": "UC9ZM3N0ybRtp44-WLqsW3iQ",
+  "pool": "core"
+ },
+ {
+  "name": "99Bitcoins",
+  "channelId": "UCQQ_fGcMDxlKre3SEqEWrLA",
+  "pool": "core"
+ },
+ {
+  "name": "Glassnode",
+  "channelId": "UCDq7GjSes-8kQn_Vcg35jfA",
+  "pool": "core"
+ },
+ {
+  "name": "Merlijn The Trader",
+  "fromVideo": "dwa-ZvQapYk",
+  "pool": "explore"
+ },
+ {
+  "name": "Blockware",
+  "channelId": "UC678LSROK47l__G-pMnOMgA",
+  "pool": "explore"
+ },
+ {
+  "name": "LarkDavis",
+  "handle": "@LarkDavis",
+  "pool": "explore"
+ },
+ {
+  "name": "TheMoonCarl",
+  "handle": "@TheMoonCarl",
+  "pool": "explore"
+ },
+ {
+  "name": "DataDash",
+  "handle": "@DataDash",
+  "pool": "explore"
+ },
+ {
+  "name": "CryptoCrewUniversity",
+  "handle": "@CryptoCrewUniversity",
+  "pool": "explore"
+ },
+ {
+  "name": "CryptosRUs",
+  "handle": "@CryptosRUs",
+  "pool": "explore"
+ },
+ {
+  "name": "Bitcoin_Magazine",
+  "handle": "@Bitcoin_Magazine",
+  "pool": "explore"
+ },
+ {
+  "name": "BitcoinUniversity",
+  "handle": "@BitcoinUniversity",
+  "pool": "explore"
+ },
+ {
+  "name": "CoinDesk",
+  "handle": "@CoinDesk",
+  "pool": "explore"
+ },
+ {
+  "name": "Cointelegraph",
+  "handle": "@Cointelegraph",
+  "pool": "explore"
+ },
+ {
+  "name": "InvestWithKyle",
+  "handle": "@InvestWithKyle",
+  "pool": "explore"
+ }
 ]
