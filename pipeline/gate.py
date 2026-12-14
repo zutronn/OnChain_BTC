@@ -33,19 +33,32 @@ def load(path):
         return None
 
 
-def telegram(text):
+def _send(token, chat, text):
+    data = urllib.parse.urlencode({"chat_id": chat, "text": text, "disable_web_page_preview": "true"}).encode()
+    urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=data, timeout=20).read()
+
+
+def telegram(text, public=False):
+    """Send to the private group (TELEGRAM_CHAT_ID). With public=True and the group send OK, also post to the
+    public channel (TELEGRAM_CHANNEL, e.g. @onchainzones) with the website link. The channel is best effort:
+    it is only tried after the group succeeded, so retries of a failed group send never double-post to it."""
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     print("--- message ---\n" + text)
     if not token or not chat:
         print("(Telegram not configured; message only logged)")
         return False
-    data = urllib.parse.urlencode({"chat_id": chat, "text": text, "disable_web_page_preview": "true"}).encode()
     try:
-        urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=data, timeout=20).read()
-        return True
+        _send(token, chat, text)
     except Exception as e:  # a failed message must not block publishing
         print(f"Telegram send failed: {e}")
         return False
+    channel = os.environ.get("TELEGRAM_CHANNEL", "").strip()
+    if public and channel:
+        try:
+            _send(token, channel, text + "\n\nonchainzones.com")
+        except Exception as e:  # channel missing or bot not admin yet: never blocks the group message
+            print(f"Telegram channel send failed ({channel}): {e}")
+    return True
 
 
 def output(key, value):
@@ -99,7 +112,7 @@ def intraday(close, prev, new):
         found[k] = (f"{name}: {last} → {z}", z)
     if found:
         if st["sent"] < INTRADAY_MAX:
-            if not telegram(message.intraday(new["meta"], [t for t, _ in found.values()])):
+            if not telegram(message.intraday(new["meta"], [t for t, _ in found.values()]), public=True):
                 close["intraday"] = st
                 return  # not sent: try again next run
             st["sent"] += 1
@@ -134,7 +147,7 @@ def main(new_dir, prev_dir):
     output("publish", "true")
     m = new["meta"]
     if close and close.get("pending"):  # the daily message could not be sent earlier: try again now
-        if telegram(close["pending"]):
+        if telegram(close["pending"], public=True):
             close.pop("pending"); close["telegram_ok"] = True; close["sent_at"] = now.strftime("%Y-%m-%dT%H:%MZ")
     if os.environ.get("SEND_TEST") == "true":  # commit message contains [tg-test]
         telegram("TEST (format preview, not a real daily close)\n" + message.daily_close(m["as_of_day"], m, ["Example indicator: Neutral → Undervalued"]))
@@ -148,7 +161,7 @@ def main(new_dir, prev_dir):
                 if old and old != z:
                     lines.append(f"{name}: {old} → {z}")
         msg = message.daily_close(day, prev["meta"], lines)
-        ok = telegram(msg)
+        ok = telegram(msg, public=True)
         close = {"day": day, "telegram_ok": ok, "sent_at": now.strftime("%Y-%m-%dT%H:%MZ") if ok else None,
                  **({} if ok else {"pending": msg}), "generated_at": prev["meta"]["generated_at"],
                  "zones": {k: z for k, (_, z) in pz.items()},
