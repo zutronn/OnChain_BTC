@@ -409,7 +409,7 @@ function postedToday() {
   return Object.keys(all).filter(function (k) {
     if (k.indexOf('R_') !== 0) return false;
     const v = JSON.parse(all[k]);
-    return v.status === 'posted' && hkDay(v.at) === today;
+    return v.status === 'posted' && (v.videoId || v.platform === 'youtube') && hkDay(v.at) === today; // YouTube only
   }).length;
 }
 
