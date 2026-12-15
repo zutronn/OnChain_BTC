@@ -60,16 +60,6 @@
   "pool": "explore"
  },
  {
-  "name": "LarkDavis",
-  "handle": "@LarkDavis",
-  "pool": "explore"
- },
- {
-  "name": "TheMoonCarl",
-  "handle": "@TheMoonCarl",
-  "pool": "explore"
- },
- {
   "name": "DataDash",
   "handle": "@DataDash",
   "pool": "explore"
@@ -85,16 +75,6 @@
   "pool": "explore"
  },
  {
-  "name": "Bitcoin_Magazine",
-  "handle": "@Bitcoin_Magazine",
-  "pool": "explore"
- },
- {
-  "name": "BitcoinUniversity",
-  "handle": "@BitcoinUniversity",
-  "pool": "explore"
- },
- {
   "name": "CoinDesk",
   "handle": "@CoinDesk",
   "pool": "explore"
@@ -102,11 +82,6 @@
  {
   "name": "Cointelegraph",
   "handle": "@Cointelegraph",
-  "pool": "explore"
- },
- {
-  "name": "InvestWithKyle",
-  "handle": "@InvestWithKyle",
   "pool": "explore"
  }
 ]
