@@ -29,7 +29,7 @@ const RAW = 'https://raw.githubusercontent.com/zutronn/OnChain_BTC/replies/';
 const OUTBOX = RAW + 'outbox.json';
 const TARGETS = RAW + 'targets.json';
 const YT_CHANNEL = 'UCh3CwMeOLrzO__j_kjxd5Mg'; // @onchainzones
-const CAP_PER_DAY = 3;   // YouTube comments a day (weeks 1-2)
+const CAP_PER_DAY = Number(PropertiesService.getScriptProperties().getProperty('CAP_PER_DAY') || 5); // YouTube comments a day (Script property CAP_PER_DAY overrides; 15 Dec 2026: 3 -> 5)
 const GAP_MIN = 45;      // minutes between two posted comments
 const PC_PLATFORMS = { instagram: 1, facebook: 1, threads: 1, tiktok: 1 }; // posted by the PC run in Matt's Chrome (Threads there is signed in as @onchainzones)
 const FALLBACK_MIN = 240; // approved but no PC result yet: send the tap fallback (results arrive via ?action=pcdone, or the cloud run syncs them)
