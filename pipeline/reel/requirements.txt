@@ -1,0 +1,10 @@
+numpy
+pandas
+cairocffi
+soundfile
+num2words
+kokoro-onnx
+onnxruntime
+opencv-python-headless
+librosa
+scipy
