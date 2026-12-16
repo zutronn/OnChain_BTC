@@ -1,0 +1,51 @@
+# Every 4 days: render a charts-only indicator reel from the latest data, check it
+# (format + spoken transcript vs script), and publish it to cards:reels/<date>-<indicator>/
+# + cards:reels/queue.json. The 22:00 HKT PC poster posts the oldest unposted reel.
+name: reel
+on:
+  schedule:
+    - cron: "45 12 * * *"     # 20:45 HKT daily; auto.py exits early unless 4+ days since the last reel
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cards
+  cancel-in-progress: false
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/reel/requirements.txt
+      - name: Data and queue
+        run: |
+          git fetch --depth 1 origin data
+          mkdir -p snap && git --work-tree=snap checkout origin/data -- . && git reset -q
+          curl -sfL https://raw.githubusercontent.com/zutronn/OnChain_BTC/cards/reels/queue.json -o queue.json || echo '{"reels":[]}' > queue.json
+      - name: Due?
+        id: due
+        run: |
+          python3 - <<'EOF' >> $GITHUB_OUTPUT
+          import json, datetime as dt
+          q = json.load(open("queue.json"))["reels"]
+          today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
+          last = max((dt.date.fromisoformat(r["folder"][:10]) for r in q), default=None)
+          print("go=" + ("1" if last is None or (today - last).days >= 4 or "${{ github.event_name }}" == "workflow_dispatch" else "0"))
+          EOF
+      - if: steps.due.outputs.go == '1'
+        run: |
+          sudo apt-get install -y -qq ffmpeg libcairo2 espeak-ng >/dev/null
+          pip install -r pipeline/reel/requirements.txt faster-whisper
+      - name: Render and check
+        if: steps.due.outputs.go == '1'
+        run: |
+          FORCE=${{ github.event_name == 'workflow_dispatch' && '1' || '0' }} python3 pipeline/reel/auto.py snap queue.json out | tee log.txt
+          echo "FOLDER=$(grep '^PUBLISH ' log.txt | cut -d' ' -f2)" >> $GITHUB_ENV
+      - name: Publish
+        if: steps.due.outputs.go == '1' && env.FOLDER != ''
+        run: python3 pipeline/reel/publish.py out "$FOLDER"
