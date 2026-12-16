@@ -1,0 +1,59 @@
+{
+ "day": "2026-12-16",
+ "kind": "signal",
+ "stories": [
+  {
+   "slot": 1,
+   "kind": "post:lth-underwater",
+   "link": null,
+   "time_hkt": "21:45",
+   "file": "story-1.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 2,
+   "kind": "reading+telegram",
+   "link": "https://t.me/onchainzones",
+   "sticker": "Free BTC zone alerts",
+   "time_hkt": "23:30",
+   "file": "story-2.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 3,
+   "kind": "chart",
+   "link": null,
+   "sticker": null,
+   "time_hkt": "01:30",
+   "file": "story-3.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  }
+ ],
+ "price": 43751.09,
+ "undervalued_on": 19,
+ "id": "signal-buy",
+ "headline": "On-chain signal: STRONG BUY.",
+ "captions": {
+  "x": "On-chain signal: STRONG BUY.\n\n19 of 28 on-chain bottom rules are on.\n18+ = strong buy zone. Day 13 in it.\nPast strong buy signals: BTC higher a year later 3 of 3 times.\nBTC $43,751.",
+  "threads": "On-chain signal: STRONG BUY.\n\n19 of 28 on-chain bottom rules are on.\n18+ = strong buy zone. Day 13 in it.\nPast strong buy signals: BTC higher a year later 3 of 3 times.\nBTC $43,751.\n\nLive data: onchainzones.com",
+  "facebook": "On-chain signal: STRONG BUY.\n\n19 of 28 on-chain bottom rules are on.\n18+ = strong buy zone. Day 13 in it.\nPast strong buy signals: BTC higher a year later 3 of 3 times.\nBTC $43,751.\n\nLive data: onchainzones.com",
+  "instagram": "On-chain signal: STRONG BUY.\n\n19 of 28 on-chain bottom rules are on.\n18+ = strong buy zone. Day 13 in it.\nPast strong buy signals: BTC higher a year later 3 of 3 times.\nBTC $43,751.\n\nLive data: onchainzones.com\n\n#Bitcoin #BTC #OnChain",
+  "tiktok": "19 of 28 on-chain rules on. On-chain signal: STRONG BUY. #Bitcoin #BTC #OnChain",
+  "youtube_title": "On-chain signal: STRONG BUY.",
+  "youtube_description": "On-chain signal: STRONG BUY.\n\n19 of 28 on-chain bottom rules are on.\n18+ = strong buy zone. Day 13 in it.\nPast strong buy signals: BTC higher a year later 3 of 3 times.\nBTC $43,751.\n\nLive data: onchainzones.com"
+ },
+ "files": {
+  "feed": "post-1080x1350.jpg",
+  "tall": "post-1080x1920.png",
+  "short": "post-short.mp4"
+ }
+}
