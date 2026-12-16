@@ -72,12 +72,53 @@ def block(d, y, text, size, colour=INK, weight=700, width=W - 2 * PAD, gap=1.12)
     return y
 
 
+TG_BLUE = (42, 171, 238)
+
+
+def _plane(d, cx, cy, r, fill):
+    """Telegram-style paper plane drawn as polygons (no icon font needed)."""
+    k = r / 100
+    d.polygon([(cx - 52 * k, cy + 2 * k), (cx + 50 * k, cy - 40 * k), (cx + 30 * k, cy + 46 * k),
+               (cx + 2 * k, cy + 22 * k), (cx - 12 * k, cy + 38 * k), (cx - 14 * k, cy + 14 * k)], fill=fill)
+    d.polygon([(cx - 14 * k, cy + 14 * k), (cx + 38 * k, cy - 30 * k), (cx + 2 * k, cy + 22 * k)], fill=(205, 233, 250))
+
+
+def _globe(d, cx, cy, r, fill):
+    d.ellipse([cx - r * .5, cy - r * .5, cx + r * .5, cy + r * .5], outline=fill, width=5)
+    d.ellipse([cx - r * .22, cy - r * .5, cx + r * .22, cy + r * .5], outline=fill, width=4)
+    d.line([(cx - r * .5, cy), (cx + r * .5, cy)], fill=fill, width=4)
+
+
 def sticker_zone(d, y, label):
-    """Arrow and an empty band where the link sticker is placed by hand in Business Suite (or by the PC run)."""
-    d.text((W / 2, y), label, font=font(700, 34), fill=ORANGE, anchor="mm")
-    d.text((W / 2, y + 60), "↓", font=font(700, 60), fill=ORANGE, anchor="mm")
-    d.rounded_rectangle([W * 0.22, y + 110, W * 0.78, y + 230], radius=60, outline=LINE, width=3)
-    return y + 230
+    """Link card in the house style + a clear spot under it for the platform's link sticker.
+
+    The card carries the message; the sticker (placed in Business Suite, centred about 120 px under the card)
+    only has to be tapped. No empty outline: if the sticker lands a little off, nothing looks broken."""
+    web = "page" in label.lower()
+    x0, x1 = PAD, W - PAD
+    y = min(y, SAFE_BOTTOM - 420)                  # keep room for hint + sticker above the footer
+    y0, y1 = y, y + 176
+    d.rounded_rectangle([x0, y0, x1, y1], radius=40, fill=SURF, outline=LINE, width=2)
+    cx, cy, r = x0 + 100, (y0 + y1) // 2, 100
+    if web:
+        d.ellipse([cx - r / 2, cy - r / 2, cx + r / 2, cy + r / 2], fill=ORANGE)
+        _globe(d, cx, cy, r * .8, NAVY)
+        title, sub = "Live on-chain reading", "onchainzones.com"
+    else:
+        d.ellipse([cx - r / 2, cy - r / 2, cx + r / 2, cy + r / 2], fill=TG_BLUE)
+        _plane(d, cx + 2, cy - 2, r * .42, INK)
+        title, sub = "Free BTC zone alerts", "Telegram · t.me/onchainzones"
+    tx = cx + r / 2 + 34
+    d.text((tx, cy - 8), title, font=font(700, 42), fill=INK, anchor="ls")
+    d.text((tx, cy + 40), sub, font=font(600, 28), fill=INK2, anchor="ls")
+    # chevron, like a tappable row
+    d.line([(x1 - 64, cy - 18), (x1 - 46, cy), (x1 - 64, cy + 18)], fill=INK2, width=6, joint="curve")
+    # tap hint + small drawn arrow (Inter Tight has no arrow glyph we trust)
+    hy = y1 + 56
+    d.text((W / 2, hy), label.upper(), font=font(700, 26), fill=ORANGE, anchor="mm")
+    ay = hy + 30
+    d.polygon([(W / 2 - 14, ay), (W / 2 + 14, ay), (W / 2, ay + 16)], fill=ORANGE)
+    return ay + 140
 
 
 def footer(d):
@@ -110,7 +151,7 @@ def reading(D, title, cta, link_label):
     d.text((PAD, y), f"BTC {usd(D.px)}", font=font(600, 40), fill=INK2)
     y += 110
     y = block(d, y, cta, 52)
-    sticker_zone(d, max(y + 50, 1240), link_label)
+    sticker_zone(d, max(y + 50, 1100), link_label)
     footer(d)
     return im
 
@@ -168,7 +209,7 @@ def week(D):
         y += 200
     y += 30
     y = block(d, y, "Every zone change hits Telegram first.", 52)
-    sticker_zone(d, max(y + 40, 1240), "Free channel")
+    sticker_zone(d, max(y + 40, 1100), "Join the channel")
     footer(d)
     return im
 
@@ -197,13 +238,15 @@ def site(D):
     y = block(d, y + 20, "Every rule, its line and its history. Updated every 10 minutes.", 44, INK2, 600)
     y += 50
     for i, x in enumerate(sorted(D.ind.values(), key=lambda x: -(x.get("days_in_zone") or 0))[:6]):
+        if y + 70 > SAFE_BOTTOM - 420 - 40:          # leave room for the link card
+            break
         z = x.get("zone") or ""
         c = GREEN if z.startswith("Under") else RED if z.startswith("Over") else INK2
         d.rounded_rectangle([PAD, y, W - PAD, y + 70], radius=18, fill=SURF)
         d.text((PAD + 28, y + 35), x["key"].replace("_", " ").upper(), font=font(700, 28), fill=INK, anchor="lm")
         d.text((W - PAD - 28, y + 35), z.replace(" zone", ""), font=font(600, 28), fill=c, anchor="rm")
         y += 84
-    sticker_zone(d, max(y + 40, 1240), "Open the live page")
+    sticker_zone(d, max(y + 40, 1100), "Open the live page")
     footer(d)
     return im
 
@@ -215,7 +258,7 @@ def move(D, ch):
     y = block(d, y + 30, f"On-chain: {m['undervalued_on']}/{m['undervalued_rules']} bottom rules still on, "
                          f"{m['overheated_on']}/{m['overheated_rules']} top rules.", 56)
     y = block(d, y + 30, "Price moves daily. The zones move slowly. Watch the zones.", 44, INK2, 600)
-    sticker_zone(d, max(y + 60, 1240), "Zone alerts, free")
+    sticker_zone(d, max(y + 60, 1100), "Zone alerts, free")
     footer(d)
     return im
 
