@@ -443,8 +443,8 @@ class Photo:
         import cv2; self.cv2 = cv2; self.dir = frames_dir; self.env = env
     def frame(self, gi, tg):
         cv2 = self.cv2
-        f = cv2.imread(f"{self.dir}/{gi:05d}.jpg")
-        if f is None: f = cv2.imread(sorted(os.listdir(self.dir))[-1])
+        if not hasattr(self, "n"): self.n = len([x for x in os.listdir(self.dir) if x.endswith(".jpg")])
+        f = cv2.imread(f"{self.dir}/{min(max(gi, 0), self.n - 1):05d}.jpg")
         h, w_ = f.shape[:2]
         e = self.env[min(int(tg * 60), len(self.env) - 1)] if len(self.env) else 0
         ang = 0.9 * math.sin(tg * 0.7) + 0.6 * e * math.sin(tg * 3.1)
