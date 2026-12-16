@@ -1,0 +1,51 @@
+# Renders the day's social cards (feed image, short video, 3 stories, captions) from the latest
+# data snapshot and publishes them to the "cards" branch, so the 22:00 HKT poster can hand
+# public URLs to the Meta Graph API:
+#   https://raw.githubusercontent.com/zutronn/OnChain_BTC/cards/<YYYY-MM-DD>/manifest.json
+name: cards
+on:
+  schedule:
+    - cron: "31 13 * * *"     # 21:31 HKT
+    - cron: "47 13 * * *"     # retry 21:47 HKT (skips if today's folder exists)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cards
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt pillow
+      - name: Get data snapshot and cards branch
+        run: |
+          git fetch --depth 1 origin data
+          mkdir -p snap && git --work-tree=snap checkout origin/data -- . && git reset -q
+          if git fetch --depth 1 origin cards 2>/dev/null; then
+            git worktree add -q cardsbr origin/cards
+          else
+            git worktree add -q --detach cardsbr && (cd cardsbr && git checkout -q --orphan cards && git rm -rqf . || true)
+          fi
+      - name: Render
+        run: |
+          DAY=$(python3 -c "import json;print(str(json.load(open('snap/indicators.json'))['meta']['as_of_day'])[:10])")
+          echo "DAY=$DAY" >> $GITHUB_ENV
+          if [ -f "cardsbr/$DAY/manifest.json" ] && [ "${{ github.event_name }}" = "schedule" ]; then echo "already rendered"; exit 0; fi
+          python3 pipeline/daily_cards.py snap "cardsbr/$DAY" --state cardsbr/bold-state.json
+      - name: Publish (keep 21 days)
+        run: |
+          cd cardsbr
+          ls -d 20??-??-?? 2>/dev/null | sort | head -n -21 | xargs -r rm -rf
+          git config user.name "ocz-bot"; git config user.email "ocz-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -qm "cards $DAY"
+          git push -q origin HEAD:cards
