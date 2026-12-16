@@ -208,7 +208,7 @@ def script(st):
     for sc in S: sc["say"] = [cap1(x) for x in sc["say"]]; sc["cap"] = [cap1(x) for x in sc["cap"]]
     return S
 
-def captions(st, S):
+def captions(st, S, ai=False):
     hook = " ".join(S[0]["cap"]); d = st["dca"]
     lines = [hook, ""]
     lines.append(f"Any day since {st['start_year']}: higher a year later {pct(st['base'], False)} of the time. In the {st['short']} buy zone: {pct(st['hit'], False)} (median {pct(st['med'])}, worst {pct(st['worst'])}).")
@@ -219,7 +219,7 @@ def captions(st, S):
     lines.append(S[-1]["cap"][0])
     body = "\n".join(lines)
     tags = "#Bitcoin #BTC #OnChain #Crypto"
-    long = body + f"\n\nFree daily zone alerts: {TG}\nLive data: {SITE}"
+    long = body + f"\n\nFree daily zone alerts: {TG}\nLive data: {SITE}" + ("\n\nPresenter is AI-generated." if ai else "")
     x = hook + "\n\n" + S[-1]["cap"][0] + f"\n\n{SITE}"
     if len(x) > 275: x = hook[:200] + f"\n\n{SITE}"
     return dict(x=x, threads=long, facebook=long, instagram=long + "\n\n" + tags,
@@ -553,7 +553,7 @@ def main():
     man = dict(id=f"reel-{a.indicator}-{st['asof']}", day=st["asof"], kind="reel", indicator=a.indicator, verdict=st["verdict"],
                headline=" ".join(S[0]["cap"]), files=dict(video="reel.mp4", cover="cover.jpg"), thumb_offset_ms=int(cov * 1000),
                seconds=round(sum(s["dur"] for s in S), 1), presenter=a.presenter,
-               ai_label=a.presenter == "photo", captions=captions(st, S),
+               ai_label=a.presenter == "photo", captions=captions(st, S, a.presenter == "photo"),
                data="Bitview (CC BY 4.0) indicator history; Coin Metrics daily close")
     json.dump(man, open(f"{a.out}/manifest.json", "w"), indent=1, ensure_ascii=False)
     print(json.dumps({"out": a.out, "verdict": st["verdict"], "seconds": man["seconds"]}))
