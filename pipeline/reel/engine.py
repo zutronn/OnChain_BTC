@@ -451,8 +451,8 @@ class Photo:
         sc = 1.0 + 0.012 * math.sin(tg * 0.45)
         M = cv2.getRotationMatrix2D((w_ / 2, h * 0.62), ang, sc); M[1, 2] += -4 * e + 3 * math.sin(tg * 0.9)
         f = cv2.warpAffine(f, M, (w_, h), borderMode=cv2.BORDER_REPLICATE)
-        crop = f[50:560, :]                                   # head and shoulders
-        panel = cv2.resize(crop, (760, int(760 * crop.shape[0] / crop.shape[1])), interpolation=cv2.INTER_CUBIC)
+        crop = f[30:, :]                                      # head and shoulders; face kept above the app caption area
+        panel = cv2.resize(crop, (640, int(640 * crop.shape[0] / crop.shape[1])), interpolation=cv2.INTER_CUBIC)
         return panel                                          # BGR uint8
 
 def paste_panel(ctx, panel_bgr):
@@ -495,8 +495,8 @@ def render(st, S, p, mask, out, presenter="none", photo_dir=None, stills=False):
         ctx.set_source_rgb(*c01(ORANGE)); ctx.rectangle(0, 0, W * tg / total, 8); ctx.fill()
         cy = 1545 if presenter == "none" else 1128
         for c in S[i]["caps"]:
-            if c["t0"] - 0.05 <= t <= c["t1"] + 0.2:
-                a = min(ramp(t, c["t0"] - 0.05, c["t0"] + 0.1), 1 - ramp(t, c["t1"] + 0.05, c["t1"] + 0.2))
+            if c["t0"] <= t <= c["t1"]:
+                a = min(ramp(t, c["t0"], c["t0"] + 0.1), 1 - ramp(t, c["t1"] - 0.12, c["t1"]))
                 lines = wrap(ctx, c["text"], 46, 900, True); y0 = cy - (len(lines) - 1) * 60
                 for k, ln in enumerate(lines):
                     font(ctx, 46, True); w_ = ctx.text_extents(ln)[4]
