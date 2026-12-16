@@ -8,6 +8,9 @@ on:
     - cron: "31 13 * * *"     # 21:31 HKT
     - cron: "47 13 * * *"     # retry 21:47 HKT (skips if today's folder exists)
   workflow_dispatch:
+  push:                       # re-render right after the renderer changes
+    branches: [main]
+    paths: ["pipeline/daily_cards.py", "pipeline/bold.py", "pipeline/posts.py", "pipeline/story.py", ".github/workflows/cards.yml"]
 permissions:
   contents: write
 concurrency:
