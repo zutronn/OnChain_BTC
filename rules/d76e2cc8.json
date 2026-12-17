@@ -1,0 +1,266 @@
+{
+ "version": "d76e2cc8",
+ "first_day": "2011-01-01",
+ "buy_levels": [
+  12,
+  15,
+  18
+ ],
+ "sell_levels": [
+  2,
+  3,
+  6
+ ],
+ "undervalued_rules": 28,
+ "overheated_rules": 21,
+ "indicators": [
+  {
+   "key": "mvrv_z",
+   "name": "MVRV Z-Score",
+   "family": "Cost basis",
+   "created_by": "Awe & Wonder / LookIntoBitcoin",
+   "undervalued_rule": "below 0",
+   "overheated_rule": "above 7"
+  },
+  {
+   "key": "aviv",
+   "name": "AVIV Ratio (price / True Market Mean)",
+   "family": "Cost basis",
+   "created_by": "Glassnode and ARK Invest (Cointime Economics)",
+   "undervalued_rule": "below its long-run mean minus 1 sd",
+   "overheated_rule": "above its long-run mean plus 2 sd"
+  },
+  {
+   "key": "mvrv",
+   "name": "MVRV Ratio (price / Realized Price)",
+   "family": "Cost basis",
+   "created_by": "Murad Mahmudov and David Puell",
+   "undervalued_rule": "below 1",
+   "overheated_rule": "above 3.7"
+  },
+  {
+   "key": "sip",
+   "name": "Percent Supply in Profit",
+   "family": "Cost basis",
+   "created_by": "Glassnode",
+   "undervalued_rule": "50% or less",
+   "overheated_rule": "95% or more"
+  },
+  {
+   "key": "sil",
+   "name": "Supply in Loss (share of supply)",
+   "family": "Cost basis",
+   "created_by": "Coin Metrics / Messari chart",
+   "undervalued_rule": "above 50%",
+   "overheated_rule": "below 5%"
+  },
+  {
+   "key": "nupl",
+   "name": "NUPL (Net Unrealized Profit/Loss)",
+   "family": "Cost basis",
+   "created_by": "Adamant Capital",
+   "undervalued_rule": "below 0",
+   "overheated_rule": "above 0.75"
+  },
+  {
+   "key": "rhodl",
+   "name": "RHODL Ratio",
+   "family": "Coin age and spending",
+   "created_by": "Philip Swift",
+   "undervalued_rule": "below 350",
+   "overheated_rule": "above 50,000"
+  },
+  {
+   "key": "mayer",
+   "name": "Mayer Multiple (price / 200-day average)",
+   "family": "Price only",
+   "created_by": "Trace Mayer",
+   "undervalued_rule": "below 0.8",
+   "overheated_rule": "above 2.4"
+  },
+  {
+   "key": "puell",
+   "name": "Puell Multiple",
+   "family": "Miners",
+   "created_by": "David Puell",
+   "undervalued_rule": "below 0.5",
+   "overheated_rule": "above 4"
+  },
+  {
+   "key": "vdd",
+   "name": "VDD Multiple (30-day / 365-day value days destroyed)",
+   "family": "Coin age and spending",
+   "created_by": "TXMC / Checkonchain",
+   "undervalued_rule": "below 0.75",
+   "overheated_rule": "above 2.9"
+  },
+  {
+   "key": "cvdd",
+   "name": "Price / CVDD",
+   "family": "Coin age and spending",
+   "created_by": "Willy Woo",
+   "undervalued_rule": "price within 15% of CVDD or below",
+   "overheated_rule": null
+  },
+  {
+   "key": "ma2y",
+   "name": "2-Year MA Multiplier (price / 2-year average)",
+   "family": "Price only",
+   "created_by": "Philip Swift",
+   "undervalued_rule": "below 1",
+   "overheated_rule": "above 5"
+  },
+  {
+   "key": "sth_mvrv",
+   "name": "STH-MVRV (price / short-term holder cost basis)",
+   "family": "Cost basis",
+   "created_by": "Glassnode",
+   "undervalued_rule": "below 0.8",
+   "overheated_rule": "above its long-run mean plus 2 sd"
+  },
+  {
+   "key": "balanced",
+   "name": "Price / Balanced Price",
+   "family": "Coin age and spending",
+   "created_by": "David Puell",
+   "undervalued_rule": "price below Balanced Price",
+   "overheated_rule": null
+  },
+  {
+   "key": "roi1y",
+   "name": "ROI 1 Year (%)",
+   "family": "Price only",
+   "created_by": "Coin Metrics chart",
+   "undervalued_rule": "at or below its own 4-year 2.5th percentile",
+   "overheated_rule": "at or above its own 4-year 97.5th percentile"
+  },
+  {
+   "key": "rainbow",
+   "name": "Rainbow Chart band (original curve; 0 = hottest, 9 = coldest)",
+   "family": "Price only",
+   "created_by": "Blockchaincenter",
+   "undervalued_rule": "band 7 or colder",
+   "overheated_rule": "band 1 or hotter"
+  },
+  {
+   "key": "lth_cb",
+   "name": "Price / long-term holder cost basis",
+   "family": "Cost basis",
+   "created_by": "Glassnode",
+   "undervalued_rule": "price below LTH cost basis",
+   "overheated_rule": null
+  },
+  {
+   "key": "reserve_risk",
+   "name": "Reserve Risk",
+   "family": "Coin age and spending",
+   "created_by": "Hans Hauge",
+   "undervalued_rule": "below 0.0026",
+   "overheated_rule": "above 0.02"
+  },
+  {
+   "key": "ahr999",
+   "name": "AHR999 index",
+   "family": "Price only",
+   "created_by": "ahr999",
+   "undervalued_rule": "below 0.45",
+   "overheated_rule": null
+  },
+  {
+   "key": "wma200",
+   "name": "Price / 200-week average",
+   "family": "Price only",
+   "created_by": "community",
+   "undervalued_rule": "price below the 200-week average",
+   "overheated_rule": null
+  },
+  {
+   "key": "mvrv_mom",
+   "name": "MVRV Momentum (MVRV / its 365-day average)",
+   "family": "Cost basis",
+   "created_by": "Checkonchain",
+   "undervalued_rule": "crossed above 1 in the last 7 days",
+   "overheated_rule": "crossed below 1 in the last 7 days"
+  },
+  {
+   "key": "lth_sopr",
+   "name": "LTH-SOPR (7-day average)",
+   "family": "Coin age and spending",
+   "created_by": "Glassnode",
+   "undervalued_rule": "below 1",
+   "overheated_rule": null
+  },
+  {
+   "key": "delta",
+   "name": "Price / Delta Price",
+   "family": "Cost basis",
+   "created_by": "David Puell",
+   "undervalued_rule": "price within 15% of Delta Price or below",
+   "overheated_rule": null
+  },
+  {
+   "key": "rcap30",
+   "name": "Realized Cap 30-day change (%)",
+   "family": "Cost basis",
+   "created_by": "Glassnode",
+   "undervalued_rule": "below 0",
+   "overheated_rule": null
+  },
+  {
+   "key": "sopr",
+   "name": "SOPR (7-day EMA)",
+   "family": "Coin age and spending",
+   "created_by": "Renato Shirakashi",
+   "undervalued_rule": "below 1",
+   "overheated_rule": null
+  },
+  {
+   "key": "pi",
+   "name": "Pi Cycle Top (111-day / 2 x 350-day average)",
+   "family": "Price only",
+   "created_by": "Philip Swift",
+   "undervalued_rule": null,
+   "overheated_rule": "crossed above 1 in the last 7 days"
+  },
+  {
+   "key": "thermo",
+   "name": "Thermocap Multiple (market cap / cumulative miner revenue)",
+   "family": "Miners",
+   "created_by": "Nic Carter",
+   "undervalued_rule": "at or below its own 4-year 2.5th percentile",
+   "overheated_rule": "at or above its own 4-year 97.5th percentile"
+  },
+  {
+   "key": "top_price",
+   "name": "Price / Top Price",
+   "family": "Cost basis",
+   "created_by": "Willy Woo",
+   "undervalued_rule": null,
+   "overheated_rule": "price within 15% of Top Price or above"
+  },
+  {
+   "key": "hash_ribbons",
+   "name": "Hash Ribbons (30-day / 60-day hash rate)",
+   "family": "Miners",
+   "created_by": "Charles Edwards",
+   "undervalued_rule": "recovery cross confirmed by price 10-day above 20-day average, last 7 days",
+   "overheated_rule": null
+  },
+  {
+   "key": "lth_dd",
+   "name": "LTH supply drawdown from peak (%)",
+   "family": "Coin age and spending",
+   "created_by": "Glassnode data",
+   "undervalued_rule": null,
+   "overheated_rule": "at or below -15%"
+  },
+  {
+   "key": "fng",
+   "name": "Crypto Fear & Greed Index (alternative.me)",
+   "family": "Sentiment",
+   "created_by": "alternative.me",
+   "undervalued_rule": "10 or lower",
+   "overheated_rule": "90 or higher"
+  }
+ ]
+}
