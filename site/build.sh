@@ -7,3 +7,5 @@ DATA_BASE="${DATA_BASE:-https://raw.githubusercontent.com/zutronn/onchain_btc/da
 sed "s#<meta name=\"color-scheme\" content=\"light dark\">#<meta name=\"color-scheme\" content=\"light dark\">\n<meta name=\"data-base\" content=\"${DATA_BASE}\">#" site/index.html > dist/index.html
 grep -q 'name="data-base"' dist/index.html
 cp site/_headers dist/_headers
+cp site/privacy.html dist/privacy.html
+cp site/terms.html dist/terms.html
