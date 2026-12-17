@@ -218,8 +218,10 @@ def captions(st, S, ai=False):
         lines.append(f"Not the bottom tick: {pd.Timestamp(st['deepest']['start']).year} fell another {pct(st['deepest']['drop'])} after the first signal.")
     lines.append(S[-1]["cap"][0])
     body = "\n".join(lines)
+    # Line 1 = the phrase people search (Instagram/Google read the caption; viral-content-engine 6a)
+    seo = f"{st['short']}: Bitcoin on-chain indicator, tested since {st['start_year']}"
     tags = "#Bitcoin #BTC #OnChain #Crypto"
-    long = body + f"\n\nFree daily zone alerts: {TG}\nLive data: {SITE}" + ("\n\nPresenter is AI-generated." if ai else "")
+    long = seo + "\n\n" + body + f"\n\nFree daily zone alerts: {TG}\nLive data: {SITE}" + ("\n\nPresenter is AI-generated." if ai else "")
     x = hook + "\n\n" + S[-1]["cap"][0] + f"\n\n{SITE}"
     if len(x) > 275: x = hook[:200] + f"\n\n{SITE}"
     return dict(x=x, threads=long, facebook=long, instagram=long + "\n\n" + tags,
@@ -362,7 +364,8 @@ class Scenes:
     def draw(self, ctx, i, t):
         sc = self.S[i]; d = sc["dur"]; u = t / d; getattr(self, "s_" + sc["kind"])(ctx, sc, t, d, u)
     def s_hook(self, ctx, sc, t, d, u):
-        self.header(ctx, sc["title"], f"green = its buy zone, since {self.st['start_year']}", a=ramp(u, 0, .08))
+        # "Bitcoin" in frame-1 text: Instagram reads on-screen text for search (viral-content-engine 6a)
+        self.header(ctx, sc["title"], f"Bitcoin · green = its buy zone since {self.st['start_year']}", a=ramp(u, 0, .08))
         c = self.c12; c.frame(ctx); c.zones(ctx, self.m, ramp(u, .02, .55)); x, y = c.line(ctx, ramp(u, .02, .55), width=3); dot(ctx, x, y, 9, ORANGE)
         a = ramp(u, .5, .6)
         if a > 0:
