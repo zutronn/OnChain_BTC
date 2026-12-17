@@ -1179,7 +1179,11 @@ table.t2{min-width:0}
     btn.disabled = true; say('Sending…');
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back, shouldCreateUser: true, data: { signup_page: location.href.split('#')[0] } } });
     btn.disabled = false;
-    say(error ? (/rate|seconds/i.test(err(error)) ? 'Too many requests. Wait a minute and try again.' : err(error)) : 'Check ' + email + ' for a sign-in link. It works once and expires in 1 hour.');
+    const m = error ? err(error) : '';
+    say(!error ? 'Check ' + email + ' for a sign-in link. It works once and expires in 1 hour.'
+      : /not authori[sz]ed|smtp|sending/i.test(m) ? 'Email sign-in is not open yet. Use "Connect crypto wallet" for now.'
+      : /rate|seconds/i.test(m) ? 'Too many requests. Wait a minute and try again.'
+      : /invalid/i.test(m) ? 'That email address does not look right.' : m);
   });
 
   $('lg-logout').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); OZ.set(null); paint(); dlg.close(); });
