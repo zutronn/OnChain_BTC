@@ -1,0 +1,59 @@
+{
+ "day": "2026-12-17",
+ "kind": "chart",
+ "stories": [
+  {
+   "slot": 1,
+   "kind": "post:lth-underwater",
+   "link": null,
+   "time_hkt": "21:45",
+   "file": "story-1.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 2,
+   "kind": "reading+telegram",
+   "link": "https://t.me/onchainzones",
+   "sticker": "Free BTC zone alerts",
+   "time_hkt": "23:30",
+   "file": "story-2.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 3,
+   "kind": "site",
+   "link": "https://onchainzones.com",
+   "sticker": "onchainzones.com",
+   "time_hkt": "01:30",
+   "file": "story-3.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  }
+ ],
+ "price": 45974.41,
+ "undervalued_on": 19,
+ "id": "chart-zones",
+ "headline": "Green = 15+ bottom rules on. We're in one now.",
+ "captions": {
+  "x": "Green = 15+ bottom rules on. We're in one now.\n\n5 bottom zones since 2017. This is number 5.\nBTC $45,974. 19 of 28 bottom rules on today.",
+  "threads": "Green = 15+ bottom rules on. We're in one now.\n\n5 bottom zones since 2017. This is number 5.\nBTC $45,974. 19 of 28 bottom rules on today.\n\nLive data: onchainzones.com",
+  "facebook": "Green = 15+ bottom rules on. We're in one now.\n\n5 bottom zones since 2017. This is number 5.\nBTC $45,974. 19 of 28 bottom rules on today.\n\nLive data: onchainzones.com",
+  "instagram": "Green = 15+ bottom rules on. We're in one now.\n\n5 bottom zones since 2017. This is number 5.\nBTC $45,974. 19 of 28 bottom rules on today.\n\nLive data: onchainzones.com\n\n#Bitcoin #BTC #OnChain",
+  "tiktok": "Every green stretch on this chart was a Bitcoin bottom zone. Green = 15+ bottom rules on. We're in one now. #Bitcoin #BTC #OnChain",
+  "youtube_title": "Green = 15+ bottom rules on. We're in one now.",
+  "youtube_description": "Green = 15+ bottom rules on. We're in one now.\n\n5 bottom zones since 2017. This is number 5.\nBTC $45,974. 19 of 28 bottom rules on today.\n\nLive data: onchainzones.com"
+ },
+ "files": {
+  "feed": "post-1080x1350.jpg",
+  "tall": "post-1080x1920.png",
+  "short": "post-short.mp4"
+ }
+}
