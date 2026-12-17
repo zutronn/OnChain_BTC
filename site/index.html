@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>BTC On-chain Zones</title>
 <meta name="palette" content="navy">
+<script>window.OZ={sb:"https://hpmsfedygdbuihzhjrbk.supabase.co",key:"sb_publishable_kD3ept03_El7QiGlHsxjTw_IS-9dGWB",authed:false,user:null,fns:[],on:function(f){this.fns.push(f)},set:function(u){var a=!!u;this.user=u||null;if(a!==this.authed){this.authed=a;document.documentElement.classList.toggle("authed",a);this.fns.forEach(function(f){try{f(a)}catch(e){}})}},open:function(){var d=document.getElementById("login");if(d&&!d.open)d.showModal()}};try{if(localStorage.getItem("sb-hpmsfedygdbuihzhjrbk-auth-token")){OZ.authed=true;document.documentElement.classList.add("authed")}}catch(e){}</script>
 <script>try{var q=new URLSearchParams(location.search).get("palette")||document.querySelector('meta[name="palette"]').content;if(q)document.documentElement.setAttribute("data-palette",q)}catch(e){}if(/^#(cycles$|cy-)/.test(location.hash))document.documentElement.setAttribute("data-view","cycles")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
@@ -75,6 +76,8 @@ dialog.login::backdrop{background:rgba(5,9,18,.62);backdrop-filter:blur(3px)}
 .lg-mail button{padding:10px 14px;border:0;border-radius:10px;background:var(--ink);color:var(--surface);font:600 14px var(--body);cursor:pointer}
 .lg-msg{min-height:18px;margin:4px 0 0;font-size:12.5px;color:var(--ink2)}
 .lg-fine{margin:12px 0 0;font-size:11.5px;color:var(--ink2);line-height:1.5}
+.lg-wal{display:flex;gap:8px;margin:0 0 10px}.lg-wal[hidden]{display:none}.lg-wal .lg-opt{margin:0;font-size:13.5px}
+.lg-in p{margin:0 0 14px;font-size:14px;overflow-wrap:anywhere}.lg-in[hidden],.lg-out[hidden]{display:none}
 .lg-x{position:absolute;top:12px;right:14px;border:0;background:none;color:var(--ink2);font-size:22px;line-height:1;cursor:pointer}
 section[id],footer[id]{scroll-margin-top:72px}
 .site-f{border-top:1px solid var(--line);background:var(--surface);margin-top:8px}
@@ -95,11 +98,15 @@ section[id],footer[id]{scroll-margin-top:72px}
 <dialog class="login" id="login" aria-labelledby="lg-h">
   <button class="lg-x" type="button" aria-label="Close" data-close>×</button>
   <h2 id="lg-h">Log in or sign up</h2>
-  <p class="sub">One account for the dashboard and alerts.</p>
+  <p class="sub" id="lg-sub">Free. Log in to unlock all indicators.</p>
+  <div class="lg-out" id="lg-out">
   <button class="lg-opt" type="button" data-m="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
   <button class="lg-opt" type="button" data-m="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.4" fill="currentColor"/></svg>Connect crypto wallet</button>
+  <div class="lg-wal" id="lg-wal" hidden><button class="lg-opt" type="button" data-c="ethereum">Ethereum wallet</button><button class="lg-opt" type="button" data-c="solana">Solana wallet</button></div>
   <div class="lg-or">or with email</div>
   <form class="lg-mail" id="lg-mail"><input type="email" required placeholder="you@example.com" aria-label="Email address" autocomplete="email"><button type="submit">Send link</button></form>
+  </div>
+  <div class="lg-in" id="lg-in" hidden><p>Signed in as <b id="lg-who"></b>. All indicators are unlocked.</p><button class="lg-opt" type="button" id="lg-logout">Log out</button></div>
   <p class="lg-msg" id="lg-msg" role="status"></p>
   <p class="lg-fine">Email sign-in sends a one-time link, no password. Wallet sign-in asks you to sign a message; it never asks for a transaction or your seed phrase.</p>
 </dialog>
@@ -310,6 +317,14 @@ table.cards tr.cur td{background:none}
 table.cards tr.cur{background:color-mix(in srgb,var(--ink) 7%,var(--surface))}
 table.cards .dist{white-space:normal}
 }
+tr.locked{cursor:pointer}
+tr.locked td{filter:blur(5px);user-select:none}
+tr.locked td *{pointer-events:none}
+tr.unlock td{background:color-mix(in srgb,var(--ink) 5%,var(--surface));padding:14px 12px;text-align:center;filter:none}
+.unlock-in{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;font-size:14px}
+.unlock-in b{font-weight:600}
+.unlock-in button{font:600 14px/1 var(--body);color:var(--surface);background:var(--ink);border:0;border-radius:999px;padding:9px 18px;cursor:pointer}
+.sq.lk{background:none!important;border-color:var(--sq-off)!important;border-style:dashed;color:var(--ink2)!important;opacity:.6}
 .foot{color:var(--ink2);font-size:12.5px;line-height:1.55}
 .foot a{color:inherit}
 </style>
@@ -510,6 +525,10 @@ table.t2{min-width:0}
   const pairs = arr => H.dates.map((d, i) => [d, arr[i]]);
   const last = H.dates[H.dates.length - 1];
   const byKey = Object.fromEntries(I.map(x => [x.key, x]));
+  // free without an account: the 6 highest-scoring indicators; the rest unlock with a free sign-in
+  const FREE_N = 6, score = x => (x.backtest_score === '' || x.backtest_score == null ? -1 : +x.backtest_score);
+  const FREE = new Set([...I].sort((a, b) => score(b) - score(a)).slice(0, FREE_N).map(x => x.key));
+  const locked = k => !OZ.authed && !FREE.has(k);
 
   // summary
   const blk = new Date(M.last_block_at);
@@ -545,6 +564,13 @@ table.t2{min-width:0}
     tip.style.left = Math.max(8, Math.min(b.offsetLeft + b.offsetWidth / 2 - tip.offsetWidth / 2, $('#cmap').clientWidth - tip.offsetWidth - 8)) + 'px';
     tip.style.top = (b.offsetTop - tip.offsetHeight - 8) + 'px';
   }
+  function tipLock(b, x) {
+    const t = document.createElement('b'), st = document.createElement('span');
+    t.textContent = x.indicator; st.textContent = '🔒 Log in free to see its zone';
+    tip.textContent = ''; tip.append(t, st); tip.hidden = false;
+    tip.style.left = Math.max(8, Math.min(b.offsetLeft + b.offsetWidth / 2 - tip.offsetWidth / 2, $('#cmap').clientWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = (b.offsetTop - tip.offsetHeight - 8) + 'px';
+  }
   function cmap() {
     const box = $('#cm-fams'); box.textContent = '';
     const sum = [];
@@ -557,10 +583,11 @@ table.t2{min-width:0}
       fc.textContent = [loN ? lo + ' of ' + loN + ' undervalued' : '', hiN ? hi + ' of ' + hiN + ' overheated' : ''].filter(Boolean).join(' · ');
       for (const x of list) {
         const z = zc(x.zone), b = document.createElement('button');
-        b.type = 'button'; b.className = 'sq' + (z === 'no' ? '' : ' ' + z) + (x.key === sel ? ' sel' : ''); b.dataset.k = x.key;
-        b.textContent = z === 'lo' ? '▼' : z === 'hi' ? '▲' : '';
-        b.setAttribute('aria-label', x.indicator + ': ' + x.zone + '. By ' + x.created_by + '. Show its chart.');
-        b.onmouseenter = b.onfocus = () => tipOn(b, x);
+        const lk = locked(x.key);
+        b.type = 'button'; b.className = 'sq' + (z === 'no' ? '' : ' ' + z) + (x.key === sel ? ' sel' : '') + (lk ? ' lk' : ''); b.dataset.k = x.key;
+        b.textContent = lk ? '🔒' : z === 'lo' ? '▼' : z === 'hi' ? '▲' : '';
+        b.setAttribute('aria-label', lk ? x.indicator + ': log in free to see its zone.' : x.indicator + ': ' + x.zone + '. By ' + x.created_by + '. Show its chart.');
+        b.onmouseenter = b.onfocus = () => lk ? tipLock(b, x) : tipOn(b, x);
         b.onmouseleave = b.onblur = () => { tip.hidden = true; };
         b.onclick = () => { tip.hidden = true; pick(x.key, true); };
         sq.append(b);
@@ -652,8 +679,19 @@ table.t2{min-width:0}
     const list = I.filter(x => filt === 'all' || zc(x.zone) === filt).sort((a, b) => (b.backtest_score || -1) - (a.backtest_score || -1));
     const tb = $('#rows'); tb.textContent = '';
     if (!list.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 10; td.textContent = 'No rule is in this state today.'; return; }
+    const nLocked = list.filter(x => locked(x.key)).length;
+    let bar = false;
     for (const x of list) {
+      if (locked(x.key) && !bar) {
+        bar = true;
+        const ur = tb.insertRow(); ur.className = 'unlock'; const ud = ur.insertCell(); ud.colSpan = 10;
+        const box = document.createElement('div'); box.className = 'unlock-in';
+        const t = document.createElement('span'); t.innerHTML = '🔒 <b>' + nLocked + ' more indicator' + (nLocked === 1 ? '' : 's') + '</b> below. Log in free with email or a crypto wallet to see them all.';
+        const ub = document.createElement('button'); ub.type = 'button'; ub.textContent = 'Log in free'; ub.onclick = () => OZ.open();
+        box.append(t, ub); ud.append(box);
+      }
       const tr = tb.insertRow(); if (x.key === sel) tr.className = 'sel';
+      if (locked(x.key)) { tr.className = 'locked'; tr.setAttribute('aria-hidden', 'true'); tr.onclick = () => OZ.open(); }
       const c = () => tr.insertCell();
       const n = c(), b = document.createElement('button'); b.type = 'button'; b.className = 'name'; b.textContent = x.indicator; b.onclick = () => pick(x.key, true);
       const by = document.createElement('span'); by.className = 'by'; by.textContent = x.created_by; n.append(b, by);
@@ -796,6 +834,7 @@ table.t2{min-width:0}
     paintLive();
   }
   function pick(k, scroll) {
+    if (locked(k)) { $('#pick').value = sel; OZ.open(); return; }
     sel = k; try { localStorage.setItem('zones.sel', k); } catch (e) {}
     $('#pick').value = k; rows(); detail();
     document.querySelectorAll('button.sq').forEach(b => b.classList.toggle('sel', b.dataset.k === k));
@@ -803,7 +842,10 @@ table.t2{min-width:0}
   }
 
   const ps = $('#pick');
-  [...I].sort((a, b) => (b.backtest_score || -1) - (a.backtest_score || -1)).forEach(x => { const o = document.createElement('option'); o.value = x.key; o.textContent = x.indicator; ps.append(o); });
+  [...I].sort((a, b) => (b.backtest_score || -1) - (a.backtest_score || -1)).forEach(x => { const o = document.createElement('option'); o.value = x.key; o.dataset.n = x.indicator; ps.append(o); });
+  const pickLabels = () => [...ps.options].forEach(o => { o.textContent = (locked(o.value) ? '🔒 ' : '') + o.dataset.n; });
+  pickLabels();
+  OZ.on(() => { pickLabels(); if (locked(sel)) { sel = FREE.has('mvrv') ? 'mvrv' : [...FREE][0]; ps.value = sel; if (dashDrawn) detail(); } cmap(); rows(); });
   ps.onchange = () => pick(ps.value, false);
   function setScale(v) {
     pscale = v; try { localStorage.setItem('zones.scale2', v); } catch (e) {}
@@ -818,7 +860,8 @@ table.t2{min-width:0}
   $('#range').onclick = e => { const b = e.target.closest('button'); if (!b) return; years = +b.dataset.y; [...$('#range').children].forEach(c => c.setAttribute('aria-pressed', c === b)); zoom(cOver); zoom(cDet); };
   $('#filter').onclick = e => { const b = e.target.closest('button'); if (!b) return; filt = b.dataset.f; [...$('#filter').children].forEach(c => c.setAttribute('aria-pressed', c === b)); rows(); };
   let saved = null; try { saved = localStorage.getItem('zones.sel'); } catch (e) {}
-  sel = byKey[saved] ? saved : 'mvrv';
+  const DEF = FREE.has('mvrv') ? 'mvrv' : [...FREE][0];
+  sel = byKey[saved] && !locked(saved) ? saved : DEF;
   ps.value = sel; cmap(); rows();
   document.querySelectorAll('a[href="#cmap"]').forEach(a => a.addEventListener('click', () => { $('#cmap').open = true; }));
 
@@ -1047,20 +1090,99 @@ table.t2{min-width:0}
   }, 600000);
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script>
+// Sign-in (Supabase Auth): email magic link, Google, or an Ethereum / Solana wallet signature.
+// New accounts land in auth.users; a trigger copies them to public.members (email, wallet, method, signup time).
 (function () {
-  const dlg = document.getElementById('login'), msg = document.getElementById('lg-msg');
-  const AUTH = window.SITE_AUTH || null;   // set when the sign-in service is connected
-  const say = s => { msg.textContent = s; };
-  document.getElementById('login-open').addEventListener('click', () => { say(''); dlg.showModal(); });
+  const $ = id => document.getElementById(id);
+  const dlg = $('login'), msg = $('lg-msg'), say = s => { msg.textContent = s; };
+  const back = location.origin + location.pathname;
+  let sb = null;
+  try { sb = window.supabase.createClient(OZ.sb, OZ.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } }); } catch (e) {}
+  const short = a => a.length > 14 ? a.slice(0, 6) + '…' + a.slice(-4) : a;
+  const who = u => {
+    if (!u) return '';
+    if (u.email) return u.email;
+    const id = (u.identities || []).find(i => /web3/.test(i.provider));
+    const addr = (id && (id.identity_data && (id.identity_data.address || id.identity_data.sub) || id.id)) || (u.user_metadata && u.user_metadata.sub) || '';
+    return short(String(addr).split(':').pop() || 'wallet');
+  };
+  function paint() {
+    const u = OZ.user, on = OZ.authed && !!u;
+    $('lg-out').hidden = on; $('lg-in').hidden = !on;
+    $('lg-h').textContent = on ? 'Your account' : 'Log in or sign up';
+    $('lg-sub').hidden = on;
+    $('lg-who').textContent = who(u);
+    $('login-open').textContent = on ? who(u).split('@')[0].slice(0, 16) : 'Log in';
+  }
+  OZ.on(paint);
+  $('login-open').addEventListener('click', () => { say(''); $('lg-wal').hidden = true; paint(); dlg.showModal(); });
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.hasAttribute('data-close')) dlg.close(); });
-  const notYet = 'Sign-in opens with the public launch. This is a preview.';
-  dlg.querySelector('[data-m=google]').addEventListener('click', () => AUTH ? AUTH.google() : say(notYet));
-  dlg.querySelector('[data-m=wallet]').addEventListener('click', () => {
-    if (AUTH) return AUTH.wallet();
-    say(window.ethereum || window.solana ? 'Wallet found. ' + notYet : 'No browser wallet found (MetaMask, Coinbase Wallet, Phantom). ' + notYet);
+  const down = 'Sign-in is not reachable right now. Reload the page and try again.';
+  const err = e => (e && (e.message || e.error_description || e.msg)) || String(e);
+
+  // session: restore, follow changes, show errors returned in the link
+  if (sb) {
+    sb.auth.getSession().then(({ data }) => { OZ.set(data.session && data.session.user); paint(); });
+    sb.auth.onAuthStateChange((ev, session) => {
+      OZ.set(session && session.user); paint();
+      if (ev === 'SIGNED_IN' && dlg.open) { say(''); setTimeout(() => dlg.close(), 900); }
+    });
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get('error_description')) { say(h.get('error_description').replace(/\+/g, ' ')); dlg.showModal(); history.replaceState(null, '', back); }
+  } else { OZ.set(null); paint(); }
+
+  // Google: the button shows only once the Google provider is switched on in Supabase (no dead-end redirect)
+  const gBtn = dlg.querySelector('[data-m=google]');
+  let gOn = false; gBtn.hidden = true;
+  fetch(OZ.sb + '/auth/v1/settings', { headers: { apikey: OZ.key } }).then(r => r.json()).then(j => { gOn = !!(j.external && j.external.google); gBtn.hidden = !gOn; }).catch(() => {});
+  gBtn.addEventListener('click', async () => {
+    if (!sb) return say(down);
+    if (!gOn) return say('Google sign-in is not switched on yet. Use email or a wallet for now.');
+    say('Opening Google…');
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back } });
+    if (error) say(/not enabled|unsupported provider/i.test(err(error)) ? 'Google sign-in is not switched on yet. Use email or a wallet for now.' : err(error));
   });
-  document.getElementById('lg-mail').addEventListener('submit', e => { e.preventDefault(); AUTH ? AUTH.email(e.target.elements[0].value) : say(notYet); });
+
+  // wallets
+  const STATEMENT = 'Sign in to On-chain Zones. This only proves you own this address. It is not a transaction and costs no gas.';
+  const solW = () => (window.phantom && window.phantom.solana) || window.solana || window.braveSolana || null;
+  async function wallet(chain) {
+    if (!sb) return say(down);
+    say('Check your wallet and sign the message…');
+    try {
+      const opt = { chain, statement: STATEMENT };
+      if (chain === 'solana') { const w = solW(); await w.connect(); opt.wallet = w; }
+      const { error } = await sb.auth.signInWithWeb3(opt);
+      if (error) throw error;
+      say('Signed in.');
+    } catch (e) {
+      const m = err(e);
+      say(/reject|denied|cancel|4001/i.test(m) ? 'Signing was cancelled.' : /not enabled|provider/i.test(m) ? 'Wallet sign-in is not switched on yet. Use email for now.' : m);
+    }
+  }
+  dlg.querySelector('[data-m=wallet]').addEventListener('click', () => {
+    const eth = !!window.ethereum, sol = !!solW();
+    if (eth && sol) { $('lg-wal').hidden = false; say('Choose the network of the wallet you want to use.'); return; }
+    if (eth) return wallet('ethereum');
+    if (sol) return wallet('solana');
+    say(/Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'No wallet in this browser. Open onchainzones.com in your wallet app\'s browser (MetaMask, Phantom, Coinbase Wallet), or use email.' : 'No browser wallet found. Install MetaMask, Coinbase Wallet, Rabby or Phantom, or use email.');
+  });
+  $('lg-wal').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) wallet(b.dataset.c); });
+
+  // email magic link
+  $('lg-mail').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!sb) return say(down);
+    const email = e.target.elements[0].value.trim(), btn = e.target.querySelector('button');
+    btn.disabled = true; say('Sending…');
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back, shouldCreateUser: true, data: { signup_page: location.href.split('#')[0] } } });
+    btn.disabled = false;
+    say(error ? (/rate|seconds/i.test(err(error)) ? 'Too many requests. Wait a minute and try again.' : err(error)) : 'Check ' + email + ' for a sign-in link. It works once and expires in 1 hour.');
+  });
+
+  $('lg-logout').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); OZ.set(null); paint(); dlg.close(); });
 })();
 </script>
 </body>
