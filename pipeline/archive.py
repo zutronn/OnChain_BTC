@@ -298,8 +298,8 @@ def due(new_dir, prev_dir):
     prev = load(os.path.join(prev_dir, "indicators.json"))
     today = new["meta"]["as_of_day"]
     last_closed = (date.fromisoformat(today) - timedelta(days=1)).isoformat()
-    need = bool(prev and prev["meta"].get("as_of_day") and prev["meta"]["as_of_day"] != today)   # a day just closed
-    manifest = None
+    rolled = bool(prev and prev["meta"].get("as_of_day") and prev["meta"]["as_of_day"] != today)  # a day just closed
+    need, manifest = rolled, None
     if need or now.minute < 10:                            # otherwise look once an hour
         try:
             manifest = get(RAW + "manifest.json")
@@ -319,7 +319,7 @@ def due(new_dir, prev_dir):
         bad = []
         if manifest is None:
             bad.append("archive manifest not readable")
-        elif manifest["last_day"] < last_closed:
+        elif manifest["last_day"] < last_closed and not rolled:   # when the day closed in this run, the next step records it
             bad.append(f"archive stops at {manifest['last_day']} (expected {last_closed})")
         try:
             st = get(DB_STATUS, {"apikey": DB_KEY})[0]
