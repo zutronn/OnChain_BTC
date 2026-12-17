@@ -76,6 +76,41 @@ jobs:
           git commit -q -m "snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:data
 
+      # Daily record for backtests: one row per day per indicator, added once after each daily close to the
+      # append-only "archive" branch (the database copies it from there; see pipeline/archive.py).
+      # Never blocks publishing: both steps may fail without failing the run, and a missed day is filled by a later run.
+      - name: Daily record due?
+        id: arch
+        if: steps.gate.outputs.publish == 'true'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python pipeline/archive.py due out/data prev
+
+      - name: Record the daily close
+        if: steps.arch.outputs.due == 'true'
+        continue-on-error: true
+        run: |
+          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          rc=0; git ls-remote --exit-code --heads "$REMOTE" archive >/dev/null 2>&1 || rc=$?
+          if [ "$rc" = 0 ]; then
+            git clone -q --depth 1 --branch archive "$REMOTE" archivebr
+          elif [ "$rc" = 2 ]; then          # no archive branch yet: start one (full backfill)
+            mkdir archivebr && git -C archivebr init -q -b archive && git -C archivebr remote add origin "$REMOTE"
+          else
+            echo "cannot reach the repository (ls-remote exit $rc)"; exit 1
+          fi
+          python pipeline/archive.py write work out/data prev archivebr
+          cd archivebr
+          git add -A
+          git diff --cached --quiet && exit 0
+          git config user.name "onchain-btc-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -F .git/ARCHIVE_MSG
+          for i in 1 2 3; do git push -q origin HEAD:archive && exit 0; sleep 20; done
+          exit 1
+
       - name: Tell Telegram the run failed
         if: failure() && steps.gate.outcome != 'failure'
         env:
