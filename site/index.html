@@ -76,8 +76,6 @@ dialog.login::backdrop{background:rgba(5,9,18,.62);backdrop-filter:blur(3px)}
 .lg-mail button{padding:10px 14px;border:0;border-radius:10px;background:var(--ink);color:var(--surface);font:600 14px var(--body);cursor:pointer}
 .lg-msg{min-height:18px;margin:4px 0 0;font-size:12.5px;color:var(--ink2)}
 .lg-fine{margin:12px 0 0;font-size:11.5px;color:var(--ink2);line-height:1.5}
-.lg-wal{display:flex;gap:8px;margin:0 0 10px}.lg-wal[hidden]{display:none}.lg-wal .lg-opt{margin:0;font-size:13.5px}
-.lg-in p{margin:0 0 14px;font-size:14px;overflow-wrap:anywhere}.lg-in[hidden],.lg-out[hidden]{display:none}
 .lg-x{position:absolute;top:12px;right:14px;border:0;background:none;color:var(--ink2);font-size:22px;line-height:1;cursor:pointer}
 section[id],footer[id]{scroll-margin-top:72px}
 .site-f{border-top:1px solid var(--line);background:var(--surface);margin-top:8px}
@@ -87,28 +85,130 @@ section[id],footer[id]{scroll-margin-top:72px}
 .site-f nav a{color:var(--ink2);text-decoration:none;font-size:14px}
 .site-f nav a:hover{color:var(--ink)}
 .site-f .legal{flex-basis:100%;border-top:1px solid var(--line);padding-top:14px;color:var(--ink2);font-size:12px}
+.acct{margin-left:auto;position:relative}
+.acct .login-btn{display:inline-flex;align-items:center;gap:8px}
+.authed .acct .login-btn{background:transparent;color:var(--ink);border:1px solid var(--line);padding:5px 12px 5px 5px}
+.am-av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--warm);color:#0b1220;font:700 13px/1 var(--display);flex:none;text-transform:uppercase}
+.acct-caret{font-size:10px;opacity:.7}
+.acct-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:250px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:6px;z-index:40}
+.acct-menu[hidden]{display:none}
+.am-who{display:flex;gap:10px;align-items:center;padding:10px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.am-who b{display:block;font-size:14px}.am-who span.am-id{display:block;font-size:12px;color:var(--ink2);overflow-wrap:anywhere}
+.am-who .am-av{width:34px;height:34px;font-size:15px}
+.acct-menu button,.acct-menu a{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:500 14px/1.2 var(--body);text-align:left;text-decoration:none;cursor:pointer}
+.acct-menu button:hover,.acct-menu a:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.acct-menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.acct-menu .am-plan{margin-left:auto;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--cool-t);color:var(--cool)}
+.lg-mail.pw{flex-direction:column}
+.lg-mail input[hidden]{display:none}
+.lg-links{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 4px}
+.lg-link{border:0;background:none;padding:0;color:var(--cool);font:500 12.5px var(--body);cursor:pointer}
+.lg-link[hidden]{display:none}
+.lg-hint{display:block;margin:-4px 0 12px;text-align:center;font-size:11.5px;color:var(--ink2)}
+.lg-back{border:0;background:none;padding:0 0 10px;color:var(--ink2);font:500 13px var(--body);cursor:pointer}
+#lg-wallets[hidden],#lg-main[hidden]{display:none}
+.wl{display:flex;flex-direction:column;gap:8px;max-height:min(52vh,420px);overflow:auto}
+.wl-i{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:600 14.5px/1.2 var(--body);text-align:left;text-decoration:none;cursor:pointer}
+.wl-i:hover{border-color:var(--ink2)}
+.wl-i img,.wl-i .wl-b{width:28px;height:28px;border-radius:7px;flex:none}
+.wl-i .wl-b{display:grid;place-items:center;color:#fff;font:700 14px/1 var(--display)}
+.wl-i .wl-c{margin-left:auto;font:500 11.5px var(--body);color:var(--ink2);padding:2px 8px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.wl-h{margin:10px 0 2px;font-size:12px;color:var(--ink2)}
+dialog.acct-dlg{width:min(600px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+.ad-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:14px 0 16px;border-bottom:1px solid var(--line)}
+.ad-tabs button{border:0;background:none;color:var(--ink2);font:600 13.5px var(--body);padding:8px 10px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.ad-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--warm)}
+.ad-p[hidden]{display:none}
+.ad-p h3{margin:18px 0 8px;font:600 14px var(--display)}.ad-p h3:first-child{margin-top:0}
+.ad-p label{display:block;font-size:13px;color:var(--ink2)}
+.ad-p input[type=text],.ad-p input[type=email],.ad-p input[type=password]{display:block;width:100%;margin:6px 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:14px var(--body)}
+.ad-p input[hidden]{display:none!important}
+.ad-kv{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:12px 0 16px;font-size:14px}
+.ad-kv dt{color:var(--ink2)}.ad-kv dd{margin:0;overflow-wrap:anywhere}
+.ad-btn{padding:10px 16px;border:0;border-radius:10px;background:var(--ink);color:var(--surface);font:600 14px var(--body);cursor:pointer}
+.ad-btn:disabled{opacity:.45;cursor:not-allowed}
+.ad-btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.ad-btn.red{background:#dc2626;color:#fff}
+.ad-note{margin:6px 0 0;font-size:12.5px;color:var(--ink2)}
+.ad-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
+.ad-list li{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:14px}
+.ad-list li+li{border-top:1px solid var(--line)}
+.ad-list .s{color:var(--ink2);font-size:12.5px}
+.ad-list .r{margin-left:auto;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.ad-list .ok{color:var(--sig-lo);font-weight:600}
+.ad-list button{margin-left:auto;border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:5px 10px;font:500 12.5px var(--body);cursor:pointer}
+.ad-check{display:flex!important;gap:10px;align-items:flex-start;font-size:14px!important;color:var(--ink)!important;margin:0 0 14px}
+.ad-check input{margin-top:3px;width:16px;height:16px;flex:none}
 </style>
 <header class="site-h">
   <div class="site-in">
     <a class="brand" href="#top" aria-label="On-chain Zones, top of page"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><rect x="21" y="19" width="22" height="7" rx="2" fill="#F7931A"/><rect x="21" y="29.5" width="22" height="7" rx="2" fill="currentColor"/><rect x="25" y="40" width="14" height="7" rx="2" fill="currentColor"/></svg>On-chain Zones</a>
     <nav class="tabs" aria-label="Pages"><a href="#top" data-v="dash" aria-current="page">Dashboard</a><a href="#cycles" data-v="cycles">Cycles</a></nav>
-    <button class="login-btn" id="login-open" type="button">Log in</button>
+    <div class="acct" id="acct">
+      <button class="login-btn" id="login-open" type="button" aria-haspopup="menu" aria-expanded="false">Log in</button>
+      <div class="acct-menu" id="acct-menu" role="menu" hidden>
+        <div class="am-who"><span class="am-av" id="am-av" aria-hidden="true"></span><div><b id="am-name"></b><span class="am-id" id="am-id"></span></div></div>
+        <button type="button" role="menuitem" data-go="profile">Profile <span class="am-plan">Free</span></button>
+        <button type="button" role="menuitem" data-go="security">Sign-in &amp; security</button>
+        <button type="button" role="menuitem" data-go="notify">Alerts &amp; emails</button>
+        <a role="menuitem" href="https://t.me/onchainzones" target="_blank" rel="noopener">Telegram alerts ↗</a>
+        <hr>
+        <button type="button" role="menuitem" id="am-out">Log out</button>
+      </div>
+    </div>
   </div>
 </header>
 <dialog class="login" id="login" aria-labelledby="lg-h">
   <button class="lg-x" type="button" aria-label="Close" data-close>×</button>
-  <h2 id="lg-h">Log in or sign up</h2>
-  <p class="sub" id="lg-sub">Free. Log in to unlock all indicators.</p>
-  <div class="lg-out" id="lg-out">
+  <h2 id="lg-h">Register or log in</h2>
+  <p class="sub" id="lg-sub">Free. One account unlocks all indicators.</p>
+  <div id="lg-main">
   <button class="lg-opt" type="button" data-m="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
   <button class="lg-opt" type="button" data-m="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.4" fill="currentColor"/></svg>Connect crypto wallet</button>
-  <div class="lg-wal" id="lg-wal" hidden><button class="lg-opt" type="button" data-c="ethereum">Ethereum wallet</button><button class="lg-opt" type="button" data-c="solana">Solana wallet</button></div>
+  <span class="lg-hint">MetaMask · Phantom · Coinbase · Rabby · Solflare · Backpack · Trust and more</span>
   <div class="lg-or">or with email</div>
-  <form class="lg-mail" id="lg-mail"><input type="email" required placeholder="you@example.com" aria-label="Email address" autocomplete="email"><button type="submit">Send link</button></form>
+  <form class="lg-mail" id="lg-mail"><input type="email" id="lg-email" required placeholder="you@example.com" aria-label="Email address" autocomplete="email"><input type="password" id="lg-pw" hidden minlength="8" placeholder="Password" aria-label="Password" autocomplete="current-password"><button type="submit" id="lg-go">Send link</button></form>
+  <div class="lg-links"><button type="button" class="lg-link" id="lg-mode">Use a password instead</button><button type="button" class="lg-link" id="lg-forgot" hidden>Forgot password?</button><button type="button" class="lg-link" id="lg-signup" hidden>New here? Create account with password</button></div>
   </div>
-  <div class="lg-in" id="lg-in" hidden><p>Signed in as <b id="lg-who"></b>. All indicators are unlocked.</p><button class="lg-opt" type="button" id="lg-logout">Log out</button></div>
+  <div id="lg-wallets" hidden>
+    <button type="button" class="lg-back" id="lg-back">← All sign-in options</button>
+    <div class="wl" id="wl-list"></div>
+  </div>
   <p class="lg-msg" id="lg-msg" role="status"></p>
-  <p class="lg-fine">Email sign-in sends a one-time link, no password. Wallet sign-in asks you to sign a message; it never asks for a transaction or your seed phrase. By continuing you agree to the <a href="/terms" style="color:inherit">Terms</a> and <a href="/privacy" style="color:inherit">Privacy policy</a>.</p>
+  <p class="lg-fine">The email link is one-time and needs no password. Wallet sign-in asks you to sign a message; it never asks for a transaction or your seed phrase. By continuing you agree to the <a href="/terms" style="color:inherit">Terms</a> and <a href="/privacy" style="color:inherit">Privacy policy</a>.</p>
+</dialog>
+<dialog class="login acct-dlg" id="acct-dlg" aria-labelledby="ad-h">
+  <button class="lg-x" type="button" aria-label="Close" data-close>×</button>
+  <h2 id="ad-h">Account settings</h2>
+  <div class="ad-tabs" role="tablist"><button type="button" role="tab" data-t="profile">Profile</button><button type="button" role="tab" data-t="security">Sign-in &amp; security</button><button type="button" role="tab" data-t="notify">Alerts &amp; emails</button><button type="button" role="tab" data-t="danger">Delete account</button></div>
+  <section class="ad-p" data-p="profile">
+    <form id="ad-prof"><label>Display name<input type="text" id="ad-name" maxlength="40" autocomplete="nickname" placeholder="How we greet you"></label>
+    <dl class="ad-kv"><dt>Email</dt><dd id="ad-email">–</dd><dt>Wallet</dt><dd id="ad-wallet">–</dd><dt>Plan</dt><dd>Free · all indicators unlocked</dd><dt>Member since</dt><dd id="ad-since">–</dd></dl>
+    <button class="ad-btn" type="submit">Save profile</button></form>
+  </section>
+  <section class="ad-p" data-p="security" hidden>
+    <h3>Sign-in methods</h3><ul class="ad-list" id="ad-methods"></ul>
+    <h3 id="ad-em-h">Email address</h3>
+    <form id="ad-em"><input type="email" id="ad-em-in" required autocomplete="email" placeholder="you@example.com" aria-label="Email address"><button class="ad-btn" type="submit" id="ad-em-go">Change email</button><p class="ad-note" id="ad-em-note"></p></form>
+    <h3 id="ad-pw-h">Password</h3>
+    <form id="ad-pw"><input type="text" autocomplete="username" id="ad-pw-user" hidden><input type="password" id="ad-pw1" minlength="8" required autocomplete="new-password" placeholder="New password (at least 8 characters)" aria-label="New password"><input type="password" id="ad-pw2" minlength="8" required autocomplete="new-password" placeholder="Repeat new password" aria-label="Repeat new password"><button class="ad-btn" type="submit" id="ad-pw-go">Set password</button><p class="ad-note" id="ad-pw-note"></p></form>
+    <h3>Devices signed in</h3><ul class="ad-list" id="ad-sess"></ul>
+    <p style="margin:10px 0 0"><button class="ad-btn ghost" type="button" id="ad-others">Log out of all other devices</button></p>
+  </section>
+  <section class="ad-p" data-p="notify" hidden>
+    <h3>Telegram</h3>
+    <p class="ad-note" style="margin:0 0 10px">Daily readings and BUY / SELL zone alerts go out free on our Telegram channel.</p>
+    <p style="margin:0 0 8px"><a class="ad-btn" style="display:inline-block;text-decoration:none" href="https://t.me/onchainzones" target="_blank" rel="noopener">Open Telegram channel ↗</a></p>
+    <h3>Email</h3>
+    <form id="ad-not"><label class="ad-check"><input type="checkbox" id="ad-upd"><span>Email me On-chain Zones updates: new indicators, new features and major zone changes. No spam, unsubscribe any time.</span></label>
+    <button class="ad-btn" type="submit">Save</button><p class="ad-note" id="ad-not-note"></p></form>
+  </section>
+  <section class="ad-p" data-p="danger" hidden>
+    <h3>Delete account</h3>
+    <p class="ad-note" style="margin:0 0 10px">This removes your account, your sign-in methods and your settings for good. It cannot be undone. Type <b>DELETE</b> to confirm.</p>
+    <form id="ad-del"><input type="text" id="ad-del-in" autocomplete="off" aria-label="Type DELETE to confirm" placeholder="DELETE"><button class="ad-btn red" type="submit" id="ad-del-go" disabled>Delete my account</button></form>
+  </section>
+  <p class="lg-msg" id="ad-msg" role="status"></p>
 </dialog>
 <div class="wrap" id="view-dash">
 
@@ -498,7 +598,7 @@ table.t2{min-width:0}
     <nav aria-label="Footer">
       <a href="#top">Dashboard</a><a href="#cycles">Cycles</a><a href="#rules">Rules</a><a href="#method">Method and sources</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
     </nav>
-    <div class="legal">© 2026 On-chain Zones · v1.0.2 · Statistics only, not financial advice.</div>
+    <div class="legal">© 2026 On-chain Zones · v1.0.3 · Statistics only, not financial advice.</div>
   </div>
 </footer>
 
@@ -566,7 +666,7 @@ table.t2{min-width:0}
   }
   function tipLock(b, x) {
     const t = document.createElement('b'), st = document.createElement('span');
-    t.textContent = x.indicator; st.textContent = '🔒 Log in free to see its zone';
+    t.textContent = x.indicator; st.textContent = '🔒 Register or log in free to see its zone';
     tip.textContent = ''; tip.append(t, st); tip.hidden = false;
     tip.style.left = Math.max(8, Math.min(b.offsetLeft + b.offsetWidth / 2 - tip.offsetWidth / 2, $('#cmap').clientWidth - tip.offsetWidth - 8)) + 'px';
     tip.style.top = (b.offsetTop - tip.offsetHeight - 8) + 'px';
@@ -686,8 +786,8 @@ table.t2{min-width:0}
         bar = true;
         const ur = tb.insertRow(); ur.className = 'unlock'; const ud = ur.insertCell(); ud.colSpan = 10;
         const box = document.createElement('div'); box.className = 'unlock-in';
-        const t = document.createElement('span'); t.innerHTML = '🔒 <b>' + nLocked + ' more indicator' + (nLocked === 1 ? '' : 's') + '</b> below. Log in free with email or a crypto wallet to see them all.';
-        const ub = document.createElement('button'); ub.type = 'button'; ub.textContent = 'Log in free'; ub.onclick = () => OZ.open();
+        const t = document.createElement('span'); t.innerHTML = '🔒 <b>View all indicators.</b> Register or log in free with email or a crypto wallet to see them all.';
+        const ub = document.createElement('button'); ub.type = 'button'; ub.textContent = 'Register or log in'; ub.onclick = () => OZ.open();
         box.append(t, ub); ud.append(box);
       }
       const tr = tb.insertRow(); if (x.key === sel) tr.className = 'sel';
@@ -1092,101 +1192,322 @@ table.t2{min-width:0}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script>
-// Sign-in (Supabase Auth): email magic link, Google, or an Ethereum / Solana wallet signature.
-// New accounts land in auth.users; a trigger copies them to public.members (email, wallet, method, signup time).
+// Sign-in (Supabase Auth): email magic link or password, Google, or any Ethereum / Solana wallet signature.
+// New accounts land in auth.users; triggers copy them to public.members. Account page reads/writes through
+// the RPCs my_account, update_my_profile, end_my_session, delete_my_account (own row only).
 (function () {
   const $ = id => document.getElementById(id);
   const dlg = $('login'), msg = $('lg-msg'), say = s => { msg.textContent = s; };
+  const ad = $('acct-dlg'), adMsg = $('ad-msg'), adSay = s => { adMsg.textContent = s; };
   const back = location.origin + location.pathname;
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
   let sb = null;
   try { sb = window.supabase.createClient(OZ.sb, OZ.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } }); } catch (e) {}
-  const short = a => a.length > 14 ? a.slice(0, 6) + '…' + a.slice(-4) : a;
-  const who = u => {
-    if (!u) return '';
-    if (u.email) return u.email;
-    const id = (u.identities || []).find(i => /web3/.test(i.provider));
-    const addr = (id && (id.identity_data && (id.identity_data.address || id.identity_data.sub) || id.id)) || (u.user_metadata && u.user_metadata.sub) || '';
-    return short(String(addr).split(':').pop() || 'wallet');
+  const short = a => a && a.length > 14 ? a.slice(0, 6) + '…' + a.slice(-4) : (a || '');
+  const err = e => (e && (e.message || e.error_description || e.msg)) || String(e);
+  const down = 'Sign-in is not reachable right now. Reload the page and try again.';
+  let acct = null; // my_account() result
+
+  const walletOf = u => {
+    if (acct && acct.wallet) return acct.wallet;
+    const id = ((u && u.identities) || []).find(i => /web3/.test(i.provider));
+    const a = (id && (id.identity_data && (id.identity_data.address || id.identity_data.sub) || id.id)) || (u && u.user_metadata && u.user_metadata.sub) || '';
+    return String(a).split(':').pop();
   };
+  const idOf = u => (u && u.email) || short(walletOf(u)) || 'wallet';
+  const nameOf = u => (acct && acct.display_name) || (u && u.email ? u.email.split('@')[0] : short(walletOf(u)) || 'Account');
+
+  // ---------- header button + account menu ----------
+  const menu = $('acct-menu'), ob = $('login-open');
   function paint() {
     const u = OZ.user, on = OZ.authed && !!u;
-    $('lg-out').hidden = on; $('lg-in').hidden = !on;
-    $('lg-h').textContent = on ? 'Your account' : 'Log in or sign up';
-    $('lg-sub').hidden = on;
-    $('lg-who').textContent = who(u);
-    $('login-open').textContent = on ? who(u).split('@')[0].slice(0, 16) : 'Log in';
+    if (!on) { ob.textContent = 'Log in'; menu.hidden = true; ob.setAttribute('aria-expanded', 'false'); return; }
+    const n = nameOf(u);
+    ob.textContent = '';
+    const av = document.createElement('span'); av.className = 'am-av'; av.textContent = n.replace(/^0x/i, '').charAt(0) || '•';
+    const t = document.createElement('span'); t.textContent = n.slice(0, 16);
+    const c = document.createElement('span'); c.className = 'acct-caret'; c.textContent = '▾';
+    ob.append(av, t, c);
+    $('am-av').textContent = av.textContent; $('am-name').textContent = n; $('am-id').textContent = idOf(u);
   }
-  OZ.on(paint);
-  $('login-open').addEventListener('click', () => { say(''); $('lg-wal').hidden = true; paint(); dlg.showModal(); });
-  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.hasAttribute('data-close')) dlg.close(); });
-  const down = 'Sign-in is not reachable right now. Reload the page and try again.';
-  const err = e => (e && (e.message || e.error_description || e.msg)) || String(e);
+  OZ.on(a => { if (!a) acct = null; paint(); });
+  function resetLogin() { say(''); $('lg-main').hidden = false; $('lg-wallets').hidden = true; }
+  OZ.open = () => { if (!dlg.open) { resetLogin(); dlg.showModal(); } };
+  ob.addEventListener('click', e => {
+    e.stopPropagation();
+    if (!OZ.authed) return OZ.open();
+    menu.hidden = !menu.hidden; ob.setAttribute('aria-expanded', String(!menu.hidden));
+  });
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) { menu.hidden = true; ob.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { menu.hidden = true; ob.focus(); } });
+  menu.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { menu.hidden = true; openAcct(b.dataset.go); } });
+  $('am-out').addEventListener('click', async () => { menu.hidden = true; if (sb) await sb.auth.signOut({ scope: 'local' }); OZ.set(null); });
+  for (const d of [dlg, ad]) d.addEventListener('click', e => { if (e.target === d || e.target.hasAttribute('data-close')) d.close(); });
 
-  // session: restore, follow changes, show errors returned in the link
+  // ---------- session ----------
   if (sb) {
-    sb.auth.getSession().then(({ data }) => { OZ.set(data.session && data.session.user); paint(); });
+    sb.auth.getSession().then(({ data }) => { OZ.set(data.session && data.session.user); paint(); if (data.session) loadAcct(); });
     sb.auth.onAuthStateChange((ev, session) => {
       OZ.set(session && session.user); paint();
-      if (ev === 'SIGNED_IN' && dlg.open) { say(''); setTimeout(() => dlg.close(), 900); }
+      if (session && (ev === 'USER_UPDATED' || ev === 'SIGNED_IN')) loadAcct();
+      if (ev === 'SIGNED_IN' && dlg.open) { say('Signed in.'); setTimeout(() => dlg.close(), 700); }
+      if (ev === 'PASSWORD_RECOVERY') { setTimeout(() => { openAcct('security'); adSay('Choose a new password below.'); $('ad-pw1').focus(); }, 300); }
     });
     const h = new URLSearchParams(location.hash.slice(1));
-    if (h.get('error_description')) { say(h.get('error_description').replace(/\+/g, ' ')); dlg.showModal(); history.replaceState(null, '', back); }
+    if (h.get('error_description')) { OZ.open(); say(h.get('error_description').replace(/\+/g, ' ')); history.replaceState(null, '', back); }
+    else if (/email_change/.test(h.get('type') || '') || h.get('message')) { const m = h.get('message'); if (m) setTimeout(() => { openAcct('security'); adSay(m.replace(/\+/g, ' ')); }, 600); }
   } else { OZ.set(null); paint(); }
 
-  // Google: the button shows only once the Google provider is switched on in Supabase (no dead-end redirect)
+  // ---------- Google ----------
   const gBtn = dlg.querySelector('[data-m=google]');
   let gOn = false; gBtn.hidden = true;
   fetch(OZ.sb + '/auth/v1/settings', { headers: { apikey: OZ.key } }).then(r => r.json()).then(j => { gOn = !!(j.external && j.external.google); gBtn.hidden = !gOn; }).catch(() => {});
   gBtn.addEventListener('click', async () => {
     if (!sb) return say(down);
-    if (!gOn) return say('Google sign-in is not switched on yet. Use email or a wallet for now.');
     say('Opening Google…');
     const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back } });
-    if (error) say(/not enabled|unsupported provider/i.test(err(error)) ? 'Google sign-in is not switched on yet. Use email or a wallet for now.' : err(error));
+    if (error) say(err(error));
   });
 
-  // wallets
+  // ---------- wallets: list every installed wallet (EIP-6963 for Ethereum, Wallet Standard for Solana) ----------
+  const evm = new Map(), sol = new Map();
+  const redraw = () => { if (!$('lg-wallets').hidden) drawWallets(); };
+  window.addEventListener('eip6963:announceProvider', e => { const d = e.detail; if (d && d.info && d.provider) { evm.set(d.info.rdns || d.info.uuid || d.info.name, d); redraw(); } });
+  const wsApi = { register: (...ws) => { for (const w of ws) { try { if ((w.chains || []).some(c => /^solana:/.test(c)) && w.features && w.features['standard:connect'] && w.features['solana:signMessage']) sol.set(w.name, w); } catch (e) {} } redraw(); return () => {}; } };
+  window.addEventListener('wallet-standard:register-wallet', e => { try { e.detail(wsApi); } catch (x) {} });
+  const ask = () => { try { window.dispatchEvent(new Event('eip6963:requestProvider')); window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: wsApi })); } catch (e) {} };
+  ask();
+
+  // Wallet Standard wallet -> the { publicKey.toBase58, signMessage } shape supabase-js expects
+  async function stdAdapter(w) {
+    const r = await w.features['standard:connect'].connect();
+    const acc = ((r && r.accounts) || w.accounts || [])[0];
+    if (!acc) throw new Error('No account was shared by the wallet.');
+    return { publicKey: { toBase58: () => acc.address }, signMessage: async m => { const out = await w.features['solana:signMessage'].signMessage({ account: acc, message: m }); return (Array.isArray(out) ? out[0] : out).signature; } };
+  }
+  const ORDER = ['metamask', 'phantom', 'coinbase', 'rabby', 'trust', 'okx', 'solflare', 'backpack', 'brave', 'zerion', 'rainbow'];
+  const rank = n => { const i = ORDER.findIndex(k => n.toLowerCase().includes(k)); return i < 0 ? 99 : i; };
+  const here = encodeURIComponent(back);
+  const POPULAR = [
+    { k: 'metamask', name: 'MetaMask', col: '#f6851b', get: 'https://metamask.io/download/', app: 'https://metamask.app.link/dapp/' + location.host + location.pathname },
+    { k: 'phantom', name: 'Phantom', col: '#ab9ff2', get: 'https://phantom.com/download', app: 'https://phantom.app/ul/browse/' + here + '?ref=' + encodeURIComponent(location.origin) },
+    { k: 'coinbase', name: 'Coinbase Wallet', col: '#0052ff', get: 'https://www.coinbase.com/wallet/downloads', app: 'https://go.cb-w.com/dapp?cb_url=' + here },
+    { k: 'trust', name: 'Trust Wallet', col: '#0500ff', get: 'https://trustwallet.com/download', app: 'https://link.trustwallet.com/open_url?coin_id=60&url=' + here },
+    { k: 'rabby', name: 'Rabby', col: '#7084ff', get: 'https://rabby.io/', app: null },
+    { k: 'solflare', name: 'Solflare', col: '#fc7227', get: 'https://solflare.com/download', app: 'https://solflare.com/ul/v1/browse/' + here + '?ref=' + encodeURIComponent(location.origin) }
+  ];
+  function row(name, icon, tag, onClick, href, col) {
+    const el = document.createElement(href ? 'a' : 'button'); el.className = 'wl-i';
+    if (href) { el.href = href; el.target = isMobile ? '_self' : '_blank'; el.rel = 'noopener'; } else { el.type = 'button'; el.onclick = onClick; }
+    if (icon && /^data:image\//.test(icon)) { const im = document.createElement('img'); im.src = icon; im.alt = ''; el.append(im); }
+    else { const b = document.createElement('span'); b.className = 'wl-b'; b.style.background = col || '#4b5565'; b.textContent = name.charAt(0); el.append(b); }
+    const t = document.createElement('span'); t.textContent = name; el.append(t);
+    if (tag) { const c = document.createElement('span'); c.className = 'wl-c'; c.textContent = tag; el.append(c); }
+    return el;
+  }
+  function drawWallets() {
+    const box = $('wl-list'); box.textContent = '';
+    const list = [];
+    for (const d of evm.values()) list.push({ name: d.info.name, icon: d.info.icon, chain: 'ethereum', go: () => wallet('ethereum', d.provider) });
+    if (!evm.size && window.ethereum && typeof window.ethereum.request === 'function') {
+      const e = window.ethereum, n = e.isPhantom ? 'Phantom' : e.isCoinbaseWallet ? 'Coinbase Wallet' : e.isRabby ? 'Rabby' : e.isTrust ? 'Trust Wallet' : e.isMetaMask ? 'MetaMask' : 'Browser wallet';
+      list.push({ name: n, chain: 'ethereum', go: () => wallet('ethereum', e) });
+    }
+    for (const w of sol.values()) list.push({ name: w.name, icon: w.icon, chain: 'solana', go: async () => wallet('solana', null, () => stdAdapter(w)) });
+    const legacy = [['Phantom', window.phantom && window.phantom.solana], ['Solflare', window.solflare], ['Backpack', window.backpack]];
+    for (const [n, w] of legacy) if (w && typeof w.connect === 'function' && ![...sol.keys()].some(k => k.toLowerCase() === n.toLowerCase())) list.push({ name: n, chain: 'solana', go: () => wallet('solana', null, async () => { await w.connect(); return w; }) });
+    list.sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name) || a.chain.localeCompare(b.chain));
+    const dup = n => list.filter(x => x.name === n).length > 1;
+    for (const x of list) box.append(row(x.name, x.icon, dup(x.name) || x.chain === 'solana' ? (x.chain === 'solana' ? 'Solana' : 'Ethereum') : 'Ethereum', x.go));
+    const have = k => list.some(x => x.name.toLowerCase().includes(k));
+    const missing = POPULAR.filter(p => !have(p.k) && (isMobile ? p.app : true));
+    if (missing.length) {
+      const h = document.createElement('p'); h.className = 'wl-h';
+      h.textContent = list.length ? (isMobile ? 'Or open this page in a wallet app' : 'Other wallets (not installed in this browser)') : (isMobile ? 'Open this page in your wallet app to sign in' : 'No wallet found in this browser. Install one, then reload:');
+      box.append(h);
+      for (const p of missing) box.append(row(p.name, null, isMobile ? 'Open app' : 'Install ↗', null, isMobile ? p.app : p.get, p.col));
+    }
+  }
   const STATEMENT = 'Sign in to On-chain Zones. This only proves you own this address. It is not a transaction and costs no gas.';
-  const solW = () => (window.phantom && window.phantom.solana) || window.solana || window.braveSolana || null;
-  async function wallet(chain) {
+  async function wallet(chain, provider, solGet) {
     if (!sb) return say(down);
-    say('Check your wallet and sign the message…');
+    say('Check your wallet and approve the sign-in message…');
     try {
       const opt = { chain, statement: STATEMENT };
-      if (chain === 'solana') { const w = solW(); await w.connect(); opt.wallet = w; }
+      if (chain === 'ethereum') opt.wallet = provider;
+      else opt.wallet = await solGet();
       const { error } = await sb.auth.signInWithWeb3(opt);
       if (error) throw error;
-      say('Signed in.');
     } catch (e) {
       const m = err(e);
-      say(/reject|denied|cancel|4001/i.test(m) ? 'Signing was cancelled.' : /not enabled|provider/i.test(m) ? 'Wallet sign-in is not switched on yet. Use email for now.' : m);
+      say(/reject|denied|cancel|4001|closed/i.test(m) ? 'Signing was cancelled.' : /pending|already processing|-32002/i.test(m) ? 'Your wallet already has a request open. Open the wallet and finish or cancel it.' : /disabled|not enabled/i.test(m) ? (chain === 'solana' ? 'Solana sign-in is paused right now. Pick an Ethereum wallet (Phantom works on Ethereum too) or use email.' : 'Wallet sign-in is paused right now. Use Google or email.') : m);
     }
   }
   dlg.querySelector('[data-m=wallet]').addEventListener('click', () => {
-    const eth = !!window.ethereum, sol = !!solW();
-    if (eth && sol) { $('lg-wal').hidden = false; say('Choose the network of the wallet you want to use.'); return; }
-    if (eth) return wallet('ethereum');
-    if (sol) return wallet('solana');
-    say(/Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'No wallet in this browser. Open onchainzones.com in your wallet app\'s browser (MetaMask, Phantom, Coinbase Wallet), or use email.' : 'No browser wallet found. Install MetaMask, Coinbase Wallet, Rabby or Phantom, or use email.');
+    say(''); $('lg-main').hidden = true; $('lg-wallets').hidden = false; ask(); drawWallets();
   });
-  $('lg-wal').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) wallet(b.dataset.c); });
+  $('lg-back').addEventListener('click', resetLogin);
 
-  // email magic link
+  // ---------- email: magic link, password log-in, create account, reset ----------
+  let pwMode = false;
+  const em = $('lg-email'), pw = $('lg-pw'), go = $('lg-go');
+  function setMode(p) {
+    pwMode = p; pw.hidden = !p; pw.required = p; $('lg-mail').classList.toggle('pw', p);
+    go.textContent = p ? 'Log in' : 'Send link';
+    $('lg-mode').textContent = p ? 'Email me a sign-in link instead' : 'Use a password instead';
+    $('lg-forgot').hidden = $('lg-signup').hidden = !p; say('');
+  }
+  $('lg-mode').addEventListener('click', () => setMode(!pwMode));
+  const needEmail = () => { const v = em.value.trim(); if (!v || !em.checkValidity()) { say('Enter your email address first.'); em.focus(); return ''; } return v; };
   $('lg-mail').addEventListener('submit', async e => {
     e.preventDefault();
     if (!sb) return say(down);
-    const email = e.target.elements[0].value.trim(), btn = e.target.querySelector('button');
-    btn.disabled = true; say('Sending…');
+    const email = em.value.trim();
+    go.disabled = true; say(pwMode ? 'Logging in…' : 'Sending…');
+    if (pwMode) {
+      const { error } = await sb.auth.signInWithPassword({ email, password: pw.value });
+      go.disabled = false;
+      if (!error) return;
+      const m = err(error);
+      return say(/not confirmed/i.test(m) ? 'Confirm your email first: open the link we sent to ' + email + '.' : /invalid/i.test(m) ? 'Wrong email or password. No password yet? Use the email link, then set one in Account settings.' : /rate|seconds/i.test(m) ? 'Too many tries. Wait a minute and try again.' : m);
+    }
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back, shouldCreateUser: true, data: { signup_page: location.href.split('#')[0] } } });
-    btn.disabled = false;
+    go.disabled = false;
     const m = error ? err(error) : '';
     say(!error ? 'Check ' + email + ' for a sign-in link. It works once and expires in 1 hour.'
       : /not authori[sz]ed|smtp|sending/i.test(m) ? 'The email could not be sent right now. Try again in a minute, or use Google or a wallet.'
       : /rate|seconds/i.test(m) ? 'Too many requests. Wait a minute and try again.'
       : /invalid/i.test(m) ? 'That email address does not look right.' : m);
   });
+  $('lg-signup').addEventListener('click', async () => {
+    if (!sb) return say(down);
+    const email = needEmail(); if (!email) return;
+    if (pw.value.length < 8) { say('Choose a password of at least 8 characters, then press Create account again.'); return pw.focus(); }
+    say('Creating your account…');
+    const { data, error } = await sb.auth.signUp({ email, password: pw.value, options: { emailRedirectTo: back, data: { signup_page: location.href.split('#')[0] } } });
+    if (error) return say(/rate|seconds/i.test(err(error)) ? 'Too many requests. Wait a minute and try again.' : err(error));
+    if (data.user && data.user.identities && !data.user.identities.length) return say('That email already has an account. Log in, or use Forgot password.');
+    if (!data.session) say('Almost done: open the confirmation link we sent to ' + email + '.');
+  });
+  $('lg-forgot').addEventListener('click', async () => {
+    if (!sb) return say(down);
+    const email = needEmail(); if (!email) return;
+    say('Sending…');
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: back });
+    say(error ? (/rate|seconds/i.test(err(error)) ? 'Too many requests. Wait a minute and try again.' : err(error)) : 'If ' + email + ' has an account, a password reset link is on its way.');
+  });
 
-  $('lg-logout').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); OZ.set(null); paint(); dlg.close(); });
+  // ---------- account settings ----------
+  async function loadAcct() {
+    if (!sb || !OZ.authed) return;
+    const { data, error } = await sb.rpc('my_account');
+    if (!error && data) { acct = data; paint(); if (ad.open) fillAcct(); }
+  }
+  function tab(t) {
+    for (const b of ad.querySelectorAll('[data-t]')) b.setAttribute('aria-selected', String(b.dataset.t === t));
+    for (const p of ad.querySelectorAll('[data-p]')) p.hidden = p.dataset.p !== t;
+  }
+  ad.querySelector('.ad-tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { adSay(''); tab(b.dataset.t); } });
+  function openAcct(t) { adSay(''); tab(t || 'profile'); fillAcct(); if (!ad.open) ad.showModal(); loadAcct(); }
+  const day = d => d ? new Date(d).toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' }) : '–';
+  const ago = d => { const s = (Date.now() - new Date(d)) / 1000; return s < 120 ? 'active now' : s < 7200 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago'; };
+  const device = ua => {
+    ua = ua || '';
+    const b = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Brave/.test(ua) ? 'Brave' : /Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+    const o = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'unknown device';
+    return b + ' on ' + o;
+  };
+  function li(parts) { const l = document.createElement('li'); for (const p of parts) l.append(p); return l; }
+  const span = (c, t) => { const s = document.createElement('span'); if (c) s.className = c; s.textContent = t; return s; };
+  function fillAcct() {
+    const u = OZ.user, a = acct || {};
+    if (!u) return;
+    const email = a.email || u.email || '', wal = walletOf(u), meth = a.methods || [];
+    if (document.activeElement !== $('ad-name')) $('ad-name').value = a.display_name || '';
+    $('ad-email').textContent = email || 'None yet (add one under Sign-in & security)';
+    $('ad-wallet').textContent = wal ? wal + (a.wallet_chain ? ' (' + a.wallet_chain + ')' : '') : 'None';
+    $('ad-wallet').style.fontSize = wal ? '12.5px' : '';
+    $('ad-since').textContent = day(a.created_at || u.created_at);
+    $('ad-upd').checked = !!a.email_updates;
+    // sign-in methods
+    const ml = $('ad-methods'); ml.textContent = '';
+    const has = m => meth.includes(m) || ((u.identities || []).some(i => (m === 'web3' ? /web3/ : new RegExp('^' + m + '$')).test(i.provider)));
+    const st = on => span(on ? 'r ok' : 'r', on ? '✓ On' : 'Not set up');
+    ml.append(li([span('', 'Email link'), span('s', email ? ' · ' + email : ''), st(!!email)]));
+    ml.append(li([span('', 'Password'), st(!!a.has_password)]));
+    if (gOn || has('google')) ml.append(li([span('', 'Google'), has('google') ? st(true) : span('r', 'Not linked')]));
+    ml.append(li([span('', 'Crypto wallet'), span('s', wal ? ' · ' + short(wal) : ''), st(!!wal)]));
+    // email
+    $('ad-em-h').textContent = email ? 'Change email address' : 'Add an email address';
+    $('ad-em-go').textContent = email ? 'Change email' : 'Add email';
+    $('ad-em-note').textContent = a.new_email ? 'Waiting for you to confirm ' + a.new_email + ' from the link we emailed.' : email ? 'We send a confirmation link before the change takes effect.' : 'Adding an email lets you log in with a link or password, not only your wallet.';
+    // password
+    $('ad-pw-user').value = email;
+    $('ad-pw-h').textContent = a.has_password ? 'Change password' : 'Set a password';
+    $('ad-pw-go').textContent = a.has_password ? 'Change password' : 'Set password';
+    const noMail = !email;
+    for (const el of $('ad-pw').elements) el.disabled = noMail;
+    $('ad-pw-note').textContent = noMail ? 'Add an email address first. A password logs you in together with your email.' : a.has_password ? 'Forgot it? Log out and use "Forgot password?" on the log-in screen.' : 'Optional. You can keep logging in with the email link.';
+    // devices
+    const sl = $('ad-sess'); sl.textContent = '';
+    const ss = a.sessions || [];
+    if (!ss.length) sl.append(li([span('s', 'Loading…')]));
+    for (const s of ss) {
+      const cur = s.id === a.current_session;
+      const parts = [span('', device(s.ua)), span('s', ' · ' + (cur ? 'this device' : ago(s.seen_at)) + (s.ip ? ' · ' + s.ip : ''))];
+      if (!cur) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Log out'; b.onclick = async () => { b.disabled = true; const { error } = await sb.rpc('end_my_session', { p_session: s.id }); adSay(error ? err(error) : 'That device is logged out.'); loadAcct(); }; parts.push(b); }
+      else parts.push(span('r ok', 'Current'));
+      sl.append(li(parts));
+    }
+    $('ad-others').disabled = ss.length < 2;
+  }
+  $('ad-prof').addEventListener('submit', async e => {
+    e.preventDefault();
+    const { error } = await sb.rpc('update_my_profile', { p_display_name: $('ad-name').value, p_email_updates: !!(acct && acct.email_updates) });
+    adSay(error ? err(error) : 'Profile saved.'); loadAcct();
+  });
+  $('ad-not').addEventListener('submit', async e => {
+    e.preventDefault();
+    const on = $('ad-upd').checked;
+    if (on && !(acct && acct.email || OZ.user.email)) { $('ad-upd').checked = false; return adSay('Add an email address first (Sign-in & security).'); }
+    const { error } = await sb.rpc('update_my_profile', { p_display_name: (acct && acct.display_name) || '', p_email_updates: on });
+    adSay(error ? err(error) : on ? 'Saved. You will get email updates.' : 'Saved. No email updates.'); loadAcct();
+  });
+  $('ad-em').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('ad-em-in').value.trim();
+    adSay('Sending confirmation…');
+    const { error } = await sb.auth.updateUser({ email }, { emailRedirectTo: back });
+    if (error) return adSay(/already|registered|exists/i.test(err(error)) ? 'That email already belongs to another account.' : /rate|seconds/i.test(err(error)) ? 'Too many requests. Wait a minute and try again.' : err(error));
+    adSay('Check ' + email + ' and confirm the change from the link' + ((acct && acct.email) ? ' (we also notify your current address).' : '.'));
+    $('ad-em-in').value = ''; loadAcct();
+  });
+  $('ad-pw').addEventListener('submit', async e => {
+    e.preventDefault();
+    const a = $('ad-pw1').value, b = $('ad-pw2').value;
+    if (a.length < 8) return adSay('Use at least 8 characters.');
+    if (a !== b) return adSay('The two passwords do not match.');
+    adSay('Saving…');
+    const { error } = await sb.auth.updateUser({ password: a });
+    if (error) { const m = err(error); return adSay(/reauth|recent/i.test(m) ? 'For safety, log out, log back in, then set the password within 24 hours.' : /same|different/i.test(m) ? 'Choose a password different from the current one.' : /weak|short|characters/i.test(m) ? 'That password is too weak. Make it longer.' : m); }
+    $('ad-pw1').value = $('ad-pw2').value = '';
+    adSay('Password saved. You can now log in with your email and password.'); loadAcct();
+  });
+  $('ad-others').addEventListener('click', async () => {
+    const { error } = await sb.auth.signOut({ scope: 'others' });
+    adSay(error ? err(error) : 'All other devices are logged out.'); loadAcct();
+  });
+  $('ad-del-in').addEventListener('input', e => { $('ad-del-go').disabled = e.target.value.trim() !== 'DELETE'; });
+  $('ad-del').addEventListener('submit', async e => {
+    e.preventDefault();
+    if ($('ad-del-in').value.trim() !== 'DELETE') return;
+    $('ad-del-go').disabled = true; adSay('Deleting…');
+    const { error } = await sb.rpc('delete_my_account');
+    if (error) { $('ad-del-go').disabled = false; return adSay(err(error)); }
+    try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {}
+    OZ.set(null); ad.close(); $('ad-del-in').value = '';
+    OZ.open(); say('Your account has been deleted.');
+  });
 })();
 </script>
 </body>
