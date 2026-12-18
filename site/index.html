@@ -165,7 +165,7 @@ dialog.acct-dlg{width:min(600px,calc(100vw - 24px));max-height:calc(100vh - 32px
   <div id="lg-main">
   <button class="lg-opt" type="button" data-m="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
   <button class="lg-opt" type="button" data-m="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.4" fill="currentColor"/></svg>Connect crypto wallet</button>
-  <span class="lg-hint">MetaMask · Phantom · Coinbase · Rabby · Solflare · Backpack · Trust and more</span>
+  <span class="lg-hint">MetaMask · Coinbase · Phantom · Rabby and other Ethereum wallets</span>
   <div class="lg-or">or with email</div>
   <form class="lg-mail" id="lg-mail"><input type="email" id="lg-email" required placeholder="you@example.com" aria-label="Email address" autocomplete="email"><input type="password" id="lg-pw" hidden minlength="8" placeholder="Password" aria-label="Password" autocomplete="current-password"><button type="submit" id="lg-go">Send link</button></form>
   <div class="lg-links"><button type="button" class="lg-link" id="lg-mode">Use a password instead</button><button type="button" class="lg-link" id="lg-forgot" hidden>Forgot password?</button><button type="button" class="lg-link" id="lg-signup" hidden>New here? Create account with password</button></div>
@@ -598,7 +598,7 @@ table.t2{min-width:0}
     <nav aria-label="Footer">
       <a href="#top">Dashboard</a><a href="#cycles">Cycles</a><a href="#rules">Rules</a><a href="#method">Method and sources</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
     </nav>
-    <div class="legal">© 2026 On-chain Zones · v1.0.3 · Statistics only, not financial advice.</div>
+    <div class="legal">© 2026 On-chain Zones · v1.0.4 · Statistics only, not financial advice.</div>
   </div>
 </footer>
 
@@ -1192,7 +1192,7 @@ table.t2{min-width:0}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script>
-// Sign-in (Supabase Auth): email magic link or password, Google, or any Ethereum / Solana wallet signature.
+// Sign-in (Supabase Auth): email magic link or password, Google, or an Ethereum wallet signature.
 // New accounts land in auth.users; triggers copy them to public.members. Account page reads/writes through
 // the RPCs my_account, update_my_profile, end_my_session, delete_my_account (own row only).
 (function () {
@@ -1269,78 +1269,50 @@ table.t2{min-width:0}
     if (error) say(err(error));
   });
 
-  // ---------- wallets: list every installed wallet (EIP-6963 for Ethereum, Wallet Standard for Solana) ----------
-  const evm = new Map(), sol = new Map();
+  // ---------- wallets: list every installed Ethereum wallet (EIP-6963), MetaMask first; no install or app links ----------
+  const evm = new Map();
   const redraw = () => { if (!$('lg-wallets').hidden) drawWallets(); };
   window.addEventListener('eip6963:announceProvider', e => { const d = e.detail; if (d && d.info && d.provider) { evm.set(d.info.rdns || d.info.uuid || d.info.name, d); redraw(); } });
-  const wsApi = { register: (...ws) => { for (const w of ws) { try { if ((w.chains || []).some(c => /^solana:/.test(c)) && w.features && w.features['standard:connect'] && w.features['solana:signMessage']) sol.set(w.name, w); } catch (e) {} } redraw(); return () => {}; } };
-  window.addEventListener('wallet-standard:register-wallet', e => { try { e.detail(wsApi); } catch (x) {} });
-  const ask = () => { try { window.dispatchEvent(new Event('eip6963:requestProvider')); window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: wsApi })); } catch (e) {} };
+  const ask = () => { try { window.dispatchEvent(new Event('eip6963:requestProvider')); } catch (e) {} };
   ask();
 
-  // Wallet Standard wallet -> the { publicKey.toBase58, signMessage } shape supabase-js expects
-  async function stdAdapter(w) {
-    const r = await w.features['standard:connect'].connect();
-    const acc = ((r && r.accounts) || w.accounts || [])[0];
-    if (!acc) throw new Error('No account was shared by the wallet.');
-    return { publicKey: { toBase58: () => acc.address }, signMessage: async m => { const out = await w.features['solana:signMessage'].signMessage({ account: acc, message: m }); return (Array.isArray(out) ? out[0] : out).signature; } };
-  }
-  const ORDER = ['metamask', 'phantom', 'coinbase', 'rabby', 'trust', 'okx', 'solflare', 'backpack', 'brave', 'zerion', 'rainbow'];
+  const ORDER = ['metamask', 'coinbase', 'phantom', 'rabby', 'trust', 'okx', 'brave', 'zerion', 'rainbow'];
   const rank = n => { const i = ORDER.findIndex(k => n.toLowerCase().includes(k)); return i < 0 ? 99 : i; };
-  const here = encodeURIComponent(back);
-  const POPULAR = [
-    { k: 'metamask', name: 'MetaMask', col: '#f6851b', get: 'https://metamask.io/download/', app: 'https://metamask.app.link/dapp/' + location.host + location.pathname },
-    { k: 'phantom', name: 'Phantom', col: '#ab9ff2', get: 'https://phantom.com/download', app: 'https://phantom.app/ul/browse/' + here + '?ref=' + encodeURIComponent(location.origin) },
-    { k: 'coinbase', name: 'Coinbase Wallet', col: '#0052ff', get: 'https://www.coinbase.com/wallet/downloads', app: 'https://go.cb-w.com/dapp?cb_url=' + here },
-    { k: 'trust', name: 'Trust Wallet', col: '#0500ff', get: 'https://trustwallet.com/download', app: 'https://link.trustwallet.com/open_url?coin_id=60&url=' + here },
-    { k: 'rabby', name: 'Rabby', col: '#7084ff', get: 'https://rabby.io/', app: null },
-    { k: 'solflare', name: 'Solflare', col: '#fc7227', get: 'https://solflare.com/download', app: 'https://solflare.com/ul/v1/browse/' + here + '?ref=' + encodeURIComponent(location.origin) }
-  ];
-  function row(name, icon, tag, onClick, href, col) {
-    const el = document.createElement(href ? 'a' : 'button'); el.className = 'wl-i';
-    if (href) { el.href = href; el.target = isMobile ? '_self' : '_blank'; el.rel = 'noopener'; } else { el.type = 'button'; el.onclick = onClick; }
+  function row(name, icon, onClick) {
+    const el = document.createElement('button'); el.className = 'wl-i'; el.type = 'button'; el.onclick = onClick;
     if (icon && /^data:image\//.test(icon)) { const im = document.createElement('img'); im.src = icon; im.alt = ''; el.append(im); }
-    else { const b = document.createElement('span'); b.className = 'wl-b'; b.style.background = col || '#4b5565'; b.textContent = name.charAt(0); el.append(b); }
+    else { const b = document.createElement('span'); b.className = 'wl-b'; b.style.background = '#4b5565'; b.textContent = name.charAt(0); el.append(b); }
     const t = document.createElement('span'); t.textContent = name; el.append(t);
-    if (tag) { const c = document.createElement('span'); c.className = 'wl-c'; c.textContent = tag; el.append(c); }
     return el;
   }
   function drawWallets() {
     const box = $('wl-list'); box.textContent = '';
     const list = [];
-    for (const d of evm.values()) list.push({ name: d.info.name, icon: d.info.icon, chain: 'ethereum', go: () => wallet('ethereum', d.provider) });
+    for (const d of evm.values()) list.push({ name: d.info.name, icon: d.info.icon, go: () => wallet('ethereum', d.provider) });
     if (!evm.size && window.ethereum && typeof window.ethereum.request === 'function') {
       const e = window.ethereum, n = e.isPhantom ? 'Phantom' : e.isCoinbaseWallet ? 'Coinbase Wallet' : e.isRabby ? 'Rabby' : e.isTrust ? 'Trust Wallet' : e.isMetaMask ? 'MetaMask' : 'Browser wallet';
-      list.push({ name: n, chain: 'ethereum', go: () => wallet('ethereum', e) });
+      list.push({ name: n, go: () => wallet('ethereum', e) });
     }
-    for (const w of sol.values()) list.push({ name: w.name, icon: w.icon, chain: 'solana', go: async () => wallet('solana', null, () => stdAdapter(w)) });
-    const legacy = [['Phantom', window.phantom && window.phantom.solana], ['Solflare', window.solflare], ['Backpack', window.backpack]];
-    for (const [n, w] of legacy) if (w && typeof w.connect === 'function' && ![...sol.keys()].some(k => k.toLowerCase() === n.toLowerCase())) list.push({ name: n, chain: 'solana', go: () => wallet('solana', null, async () => { await w.connect(); return w; }) });
-    list.sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name) || a.chain.localeCompare(b.chain));
-    const dup = n => list.filter(x => x.name === n).length > 1;
-    for (const x of list) box.append(row(x.name, x.icon, dup(x.name) || x.chain === 'solana' ? (x.chain === 'solana' ? 'Solana' : 'Ethereum') : 'Ethereum', x.go));
-    const have = k => list.some(x => x.name.toLowerCase().includes(k));
-    const missing = POPULAR.filter(p => !have(p.k) && (isMobile ? p.app : true));
-    if (missing.length) {
+    list.sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
+    for (const x of list) box.append(row(x.name, x.icon, x.go));
+    if (!list.length) {
       const h = document.createElement('p'); h.className = 'wl-h';
-      h.textContent = list.length ? (isMobile ? 'Or open this page in a wallet app' : 'Other wallets (not installed in this browser)') : (isMobile ? 'Open this page in your wallet app to sign in' : 'No wallet found in this browser. Install one, then reload:');
+      h.textContent = isMobile ? 'No wallet found. On a phone, open onchainzones.com inside your wallet app\'s browser, or log in with Google or email.' : 'No wallet found in this browser. Log in with Google or email instead.';
       box.append(h);
-      for (const p of missing) box.append(row(p.name, null, isMobile ? 'Open app' : 'Install ↗', null, isMobile ? p.app : p.get, p.col));
     }
   }
   const STATEMENT = 'Sign in to On-chain Zones. This only proves you own this address. It is not a transaction and costs no gas.';
-  async function wallet(chain, provider, solGet) {
+  async function wallet(chain, provider) {
     if (!sb) return say(down);
     say('Check your wallet and approve the sign-in message…');
     try {
       const opt = { chain, statement: STATEMENT };
-      if (chain === 'ethereum') opt.wallet = provider;
-      else opt.wallet = await solGet();
+      opt.wallet = provider;
       const { error } = await sb.auth.signInWithWeb3(opt);
       if (error) throw error;
     } catch (e) {
       const m = err(e);
-      say(/reject|denied|cancel|4001|closed/i.test(m) ? 'Signing was cancelled.' : /pending|already processing|-32002/i.test(m) ? 'Your wallet already has a request open. Open the wallet and finish or cancel it.' : /disabled|not enabled/i.test(m) ? (chain === 'solana' ? 'Solana sign-in is paused right now. Pick an Ethereum wallet (Phantom works on Ethereum too) or use email.' : 'Wallet sign-in is paused right now. Use Google or email.') : m);
+      say(/reject|denied|cancel|4001|closed/i.test(m) ? 'Signing was cancelled.' : /pending|already processing|-32002/i.test(m) ? 'Your wallet already has a request open. Open the wallet and finish or cancel it.' : /disabled|not enabled/i.test(m) ? 'Wallet sign-in is paused right now. Use Google or email.' : m);
     }
   }
   dlg.querySelector('[data-m=wallet]').addEventListener('click', () => {
