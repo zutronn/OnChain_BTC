@@ -5828,3 +5828,4 @@ day,price,undervalued_on,undervalued_rules,undervalued_avail,overheated_on,overh
 2026-12-14,45635.51,19,28,28,1,21,21,3,0,backfill,d76e2cc8,,,d1c6e1a
 2026-12-15,44476.28,19,28,28,1,21,21,3,0,backfill,d76e2cc8,,,d1c6e1a
 2026-12-16,43908.68,19,28,28,1,21,21,3,0,backfill,d76e2cc8,,,d1c6e1a
+2026-12-17,44790.32,19,28,28,1,21,21,3,0,live,d76e2cc8,980607,2026-12-18T01:04:33Z,5891777
