@@ -39,7 +39,8 @@ jobs:
           EOF
       - if: steps.due.outputs.go == '1'
         run: |
-          sudo apt-get install -y -qq ffmpeg libcairo2 espeak-ng >/dev/null
+          sudo apt-get install -y -qq ffmpeg libcairo2 espeak-ng fontconfig >/dev/null
+          mkdir -p ~/.local/share/fonts && cp pipeline/fonts/*.ttf ~/.local/share/fonts/ && fc-cache -f   # Inter Tight, else cairo falls back to DejaVu
           pip install -r pipeline/reel/requirements.txt faster-whisper
       - name: Render and check
         if: steps.due.outputs.go == '1'
