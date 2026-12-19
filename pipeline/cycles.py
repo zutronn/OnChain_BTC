@@ -7,7 +7,7 @@ Usage: python pipeline/cycles.py WORK_DIR OUT_DIR [PREV_DIR]
             while it is younger than MACRO_MAX_AGE_H, so FRED is asked a few times a day, not every run.
 
 Sources: BTC price and MVRV from Bitview (via scan.py). Fed funds target, Treasury yields, dollar index,
-Fed balance sheet, M2 and Nasdaq from FRED (public CSV, no key). Stablecoin supply from DefiLlama.
+Fed balance sheet, M2 and Nasdaq from FRED (public CSV, no key).
 Nothing here is a forecast: every figure is a count or a return measured on past data.
 """
 import io
@@ -38,7 +38,6 @@ YEAR_KIND = {0: "E", 1: "P1", 2: "M", 3: "P3"}   # election, post-election, midt
 MACRO_MAX_AGE_H = 6
 TOP_WINDOW_DAYS = 730      # a cycle top is the highest daily close in the two years after a halving
 FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?cosd=2010-01-01&id="
-STABLE = "https://stablecoins.llama.fi/stablecoincharts/all"
 TS = pd.Timestamp
 
 
@@ -177,7 +176,7 @@ def fed_block(px, target):
 
 LEAD = [("fed", "Fed funds target rate", "level"), ("dgs2", "2-year Treasury yield", "level"), ("real10", "10-year real yield (TIPS)", "level"),
         ("usd", "Broad US dollar index", "log"), ("netliq", "Fed net liquidity", "log"),
-        ("m2", "US M2 money supply, yearly growth", "level"), ("ndx", "Nasdaq Composite", "log"), ("stable", "Stablecoin supply (USD-pegged)", "log")]
+        ("m2", "US M2 money supply, yearly growth", "level"), ("ndx", "Nasdaq Composite", "log")]
 
 
 def lead_block(px, S):
@@ -231,12 +230,6 @@ def macro(px, cyc):
     S["netliq"] = (fred("WALCL").resample("W-FRI").last() - fred("WTREGEN").resample("W-FRI").last()
                    - fred("RRPONTSYD").resample("W-FRI").last() * 1000).dropna()
     S["m2"] = np.log(fred("WM2NS")).diff(52).dropna()
-    try:
-        st = pd.DataFrame(json.loads(http(STABLE)))
-        st.index = pd.to_datetime(st["date"].astype(int), unit="s")
-        S["stable"] = st["totalCirculatingUSD"].apply(lambda v: v.get("peggedUSD", np.nan)).astype(float).dropna()
-    except Exception as e:
-        print(f"stablecoin supply skipped: {e}")
     return {"fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "fed": fed_block(px, S["fed"]),
             "lead": lead_block(px, S), "turn": turn_block(S, cyc)}
 
