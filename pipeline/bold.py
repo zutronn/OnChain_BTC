@@ -289,6 +289,19 @@ def s_no_bell(D):
 STATEMENTS = [s_lth, s_bottom_zone, s_fear, s_underwater, s_not_the_tick, s_midterm, s_rate_hikes, s_clock, s_no_bell]
 
 
+def safe(fn, D, skipped=None):
+    """Run one statement. A statement whose data is missing or broken (e.g. the macro block of cycles.json
+    when FRED is down) is skipped and reported, never fatal: the other statements still run."""
+    try:
+        return fn(D)
+    except Exception as e:
+        why = f"{type(e).__name__}: {e}"
+        print(f"statement {fn.__name__} skipped: {why}", file=sys.stderr)
+        if skipped is not None:
+            skipped.append({"fn": fn.__name__, "error": why})
+        return None
+
+
 # ---------------------------------------------------------------- drawing
 # Font sets: 700 = headline, name, site; 600 = facts and labels. caps = headline in capitals.
 FONT_SETS = {
@@ -441,13 +454,15 @@ def main():
         FONT_SET = FONT_SETS[a[a.index("--font") + 1]]
     D = Data(data_dir)
     os.makedirs(out, exist_ok=True)
-    ok = [st for st in (fn(D) for fn in STATEMENTS) if st]
+    skipped = []
+    ok = [st for st in (safe(fn, D, skipped) for fn in STATEMENTS) if st]
     state = json.load(open(state_p)) if state_p and os.path.exists(state_p) else {"history": []}
     recent = {h["id"] for h in state["history"] if (D.today - date.fromisoformat(h["day"])).days < REPEAT_AFTER}
     fresh = [st for st in ok if st["id"] not in recent] or ok
     pick = max(fresh, key=lambda st: st["priority"]) if fresh else None
     render = ok if "--all" in a else ([pick] if pick else [])
-    result = {"day": D.today.isoformat(), "pick": pick["id"] if pick else None, "eligible": [st["id"] for st in ok], "statements": []}
+    result = {"day": D.today.isoformat(), "pick": pick["id"] if pick else None, "eligible": [st["id"] for st in ok],
+              "skipped": skipped, "statements": []}
     for st in render:
         for W, H in ((1080, 1350), (1080, 1920)):
             draw_card(st, D.today, W, H).save(os.path.join(out, f"{st['id']}-{W}x{H}.png"), optimize=True)
@@ -460,6 +475,8 @@ def main():
         state["history"] = ([h for h in state["history"] if h["day"] != D.today.isoformat()] + [{"day": D.today.isoformat(), "id": pick["id"]}])[-120:]
         json.dump(state, open(state_p, "w"), indent=1)
     print("eligible:", result["eligible"], "| pick:", result["pick"])
+    if skipped:
+        print("skipped (data missing or broken):", [x["fn"] for x in skipped])
 
 
 if __name__ == "__main__":

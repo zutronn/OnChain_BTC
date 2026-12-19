@@ -38,6 +38,8 @@ YEAR_KIND = {0: "E", 1: "P1", 2: "M", 3: "P3"}   # election, post-election, midt
 MACRO_MAX_AGE_H = 6
 TOP_WINDOW_DAYS = 730      # a cycle top is the highest daily close in the two years after a halving
 FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?cosd=2010-01-01&id="
+FRED_API = ("https://api.stlouisfed.org/fred/series/observations?series_id={series}&api_key={key}"
+            "&file_type=json&observation_start=2010-01-01")
 STABLE = "https://stablecoins.llama.fi/stablecoincharts/all"
 TS = pd.Timestamp
 
@@ -55,6 +57,18 @@ def http(url, tries=3):
 
 
 def fred(series):
+    """One FRED series. With FRED_API_KEY set (free key, GitHub secret) the official API is tried first,
+    because the public graph CSV often times out from GitHub's runners; the CSV stays as the fallback."""
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key:
+        try:
+            obs = json.loads(http(FRED_API.format(series=series, key=key)))["observations"]
+            f = pd.DataFrame({"d": [o["date"] for o in obs], "v": [o["value"] for o in obs]})
+            f["d"] = pd.to_datetime(f["d"])
+            f["v"] = pd.to_numeric(f["v"], errors="coerce")   # FRED writes "." for a missing day
+            return f.set_index("d")["v"].dropna()
+        except Exception as e:
+            print(f"FRED API failed for {series} ({type(e).__name__}); trying the CSV")
     f = pd.read_csv(io.BytesIO(http(FRED + series)))
     f.columns = ["d", "v"]
     f["d"] = pd.to_datetime(f["d"])

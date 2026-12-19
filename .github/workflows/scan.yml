@@ -34,14 +34,23 @@ jobs:
 
       - run: pip install -r pipeline/requirements.txt
 
+      # The published snapshot is the only backup of the slow-moving blocks (e.g. the macro block of
+      # cycles.json, kept while FRED is unreachable). If it cannot be read, stop: publishing without it
+      # would overwrite the backup for good (this is how the macro block was lost on 18 Dec 2026).
       - name: Get the published snapshot
         run: |
           mkdir -p prev
-          if git fetch --depth 1 origin data 2>/dev/null; then
-            git show origin/data:indicators.json > prev/indicators.json 2>/dev/null || rm -f prev/indicators.json
-            git show origin/data:close.json > prev/close.json 2>/dev/null || rm -f prev/close.json
-            git show origin/data:cycles.json > prev/cycles.json 2>/dev/null || rm -f prev/cycles.json
+          for i in 1 2 3; do
+            git fetch --depth 1 origin data && break
+            echo "fetch of the data branch failed (attempt $i); retrying in 20 s"; sleep 20
+          done
+          if ! git rev-parse -q --verify origin/data >/dev/null; then
+            echo "::error::could not read the published snapshot; not publishing this run (next run retries)"
+            exit 1
           fi
+          git show origin/data:indicators.json > prev/indicators.json || rm -f prev/indicators.json
+          git show origin/data:close.json > prev/close.json 2>/dev/null || rm -f prev/close.json
+          git show origin/data:cycles.json > prev/cycles.json || rm -f prev/cycles.json
 
       - name: Compute
         run: |
@@ -54,6 +63,8 @@ jobs:
       # Data for the Cycles page (halvings, elections, Fed rate). Optional: if it fails, the last published file is kept.
       - name: Cycle and macro context
         continue-on-error: true
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}   # optional free key; without it the public CSV is used
         run: python pipeline/cycles.py work out/data prev || cp prev/cycles.json out/data/cycles.json
 
       - name: Check and daily close

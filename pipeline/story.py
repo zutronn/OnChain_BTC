@@ -264,7 +264,7 @@ def move(D, ch):
 
 
 def bold_frame(D, fn_or_id, label):
-    st = fn_or_id(D) if callable(fn_or_id) else next((f(D) for f in bold.STATEMENTS if (f(D) or {}).get("id") == fn_or_id), None)
+    st = bold.safe(fn_or_id, D) if callable(fn_or_id) else next((s for s in (bold.safe(f, D) for f in bold.STATEMENTS) if (s or {}).get("id") == fn_or_id), None)
     if not st:
         return None
     return ribbon(bold.draw_card(st, D.today, W, H), label, y=SAFE_TOP - 74), st["id"]
@@ -304,7 +304,7 @@ def main():
     # 3: rotation (a big move overrides)
     ch = day_change(D)
     used = {pick}
-    myths = [f for f in (bold.s_rate_hikes, bold.s_midterm, bold.s_no_bell) if (f(D) or {}).get("id") not in used]
+    myths = [f for f in (bold.s_rate_hikes, bold.s_midterm, bold.s_no_bell) if (bold.safe(f, D) or {}).get("id") not in used]
     s3 = None
     if ch is not None and abs(ch) >= BIG_MOVE:
         s3 = (move(D, ch), "big-move", TELEGRAM, "Zone alerts")
@@ -314,7 +314,7 @@ def main():
             1: lambda: next((r for r in (bold_frame(D, f, "MYTH VS DATA") for f in myths) if r), None),
             2: lambda: (chart(D), "chart"),
             3: lambda: (site(D), "site"),
-            4: lambda: bold_frame(D, bold.s_fear, "CROWD VS CHAIN") if bold.s_fear(D) and pick != "fear" else None,
+            4: lambda: bold_frame(D, bold.s_fear, "CROWD VS CHAIN") if bold.safe(bold.s_fear, D) and pick != "fear" else None,
             5: lambda: (question(D), "question"),
             6: lambda: (week(D), "week"),
         }
