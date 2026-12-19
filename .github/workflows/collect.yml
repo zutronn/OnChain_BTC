@@ -1,0 +1,64 @@
+name: collect
+
+# Daily records that are not part of the 10-minute scan. Each one is append-only and lives on the "record" branch:
+#   reserves/     Bitcoin in the wallets exchanges have published (one row per exchange per UTC day)
+#   stablecoins/  USDT and USDC supply from the issuers' own figures
+#   prices/       Bitstamp BTC/USD daily closes, used by the backtest page
+# Nothing here touches the website, the data branch or Telegram. A failed step keeps the other records going.
+on:
+  schedule:
+    - cron: "17 0 * * *"     # 00:17 UTC, after the UTC day has closed
+    - cron: "17 6 * * *"     # second try the same day; rows already written are never rewritten
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Open the record branch
+        run: |
+          if git ls-remote --exit-code --heads origin record >/dev/null 2>&1; then
+            git fetch --depth 1 origin record
+            git worktree add rec FETCH_HEAD
+          else
+            git worktree add --detach rec
+            git -C rec checkout --orphan record
+            git -C rec rm -rf -q .
+          fi
+
+      - name: Exchange closing prices
+        continue-on-error: true
+        run: python pipeline/prices.py rec/prices
+
+      - name: Stablecoin supply
+        continue-on-error: true
+        run: python pipeline/stablecoins.py rec/stablecoins
+
+      - name: Exchange reserves
+        continue-on-error: true
+        run: python pipeline/exchanges.py pipeline/exchange_sources.json rec/reserves
+
+      - name: Save
+        run: |
+          cd rec
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "record $(date -u +%F)"
+          for i in 1 2 3; do git push origin HEAD:record && exit 0; sleep 20; done
+          exit 1
