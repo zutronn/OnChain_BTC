@@ -1,13 +1,13 @@
 """Extra post templates that rotate with the bold statements (Matt, 16 Dec 2026).
 
-python pipeline/posts.py DATA_DIR OUT_DIR --kind signal|chart [--video]
+python pipeline/posts.py DATA_DIR OUT_DIR --kind signal|chart
 
 signal  The on-chain signal in one word: STRONG BUY / BUY (or SELL / STRONG SELL), big, with the rule count,
         the history behind it and the price. Only when a BUY or SELL zone is on (Watch is not posted).
 chart   BTC price (log) since 2017 with every day of 15+ bottom rules shaded green, so people see the zones work.
 
 Writes <kind>-1080x1350.png (feed), <kind>-1080x1920.png (vertical, story-safe), story-1.png (vertical + NEW POST),
-<kind>-short.mp4 (with --video) and post.json {id, kind, headline, lines, note, captions, numbers}.
+post.json {id, kind, headline, lines, note, captions, numbers}.
 Exit code 3 and post.json {"id": null, "why": ...} when the template's condition does not hold today.
 Same rules as bold.py: every number from the data branch, no disclaimer, no price or date promises.
 """
@@ -238,8 +238,6 @@ def main():
     for W, H in ((1080, 1350), (1080, 1920)):
         draw(st, D, W, H).save(os.path.join(out, f"{kind}-{W}x{H}.png"))
     ribbon(Image.open(os.path.join(out, f"{kind}-1080x1920.png")).convert("RGB"), "NEW POST").save(os.path.join(out, "story-1.png"))
-    if "--video" in a:
-        bold.short_video(os.path.join(out, f"{kind}-1080x1920.png"), os.path.join(out, f"{kind}-short.mp4"))
     res = {"id": st["id"], "kind": kind, "headline": st["headline"], "lines": [t for t, _ in st["lines"]],
            "note": st["note"], "captions": captions(st), "numbers": st["numbers"]}
     json.dump(res, open(os.path.join(out, "post.json"), "w"), indent=1, default=str)

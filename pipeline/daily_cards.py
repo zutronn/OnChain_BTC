@@ -2,12 +2,14 @@
 
 Usage: daily_cards.py DATA_DIR OUT_DIR [--state STATE_JSON] [--day YYYY-MM-DD]
 
+No video here, ever (Matt, 21 Dec 2026: a still card posted as a "video" is a fake reel that
+wastes tokens and hurts the post). Real videos are only the narrated reels in pipeline/reel/.
+
 Template of the day rotates signal -> chart -> bold (day 0 = 2026-12-16). When the signal
 template has no BUY/SELL zone on, it falls back to bold.
 Writes into OUT_DIR:
   post-1080x1350.jpg  feed image (Facebook, Instagram, Threads, X)
   post-1080x1920.png  vertical card
-  post-short.mp4      8 s vertical short (TikTok, YouTube)
   story-1..3.jpg      Instagram / Facebook stories
   manifest.json       {day, kind, id, headline, captions{...}, stories[...], files{...}}
 """
@@ -42,7 +44,7 @@ def main():
     os.makedirs(tmp, exist_ok=True)
 
     # bold always runs: it gives the pick for the story rotation and is the fallback post
-    bargs = [os.path.join(HERE, "bold.py"), data, os.path.join(tmp, "bold"), "--video"]
+    bargs = [os.path.join(HERE, "bold.py"), data, os.path.join(tmp, "bold")]
     if state:
         bargs += ["--state", state]
     run(bargs)
@@ -51,19 +53,19 @@ def main():
 
     post = None
     if kind in ("signal", "chart"):
-        rc = run([os.path.join(HERE, "posts.py"), data, os.path.join(tmp, kind), "--kind", kind, "--video"])
+        rc = run([os.path.join(HERE, "posts.py"), data, os.path.join(tmp, kind), "--kind", kind])
         if rc == 0:
             p = json.load(open(os.path.join(tmp, kind, "post.json")))
             d = os.path.join(tmp, kind)
             post = {"kind": kind, "id": p["id"], "headline": p["headline"], "captions": p["captions"],
                     "feed": os.path.join(d, f"{kind}-1080x1350.png"), "tall": os.path.join(d, f"{kind}-1080x1920.png"),
-                    "mp4": os.path.join(d, f"{kind}-short.mp4"), "story1": os.path.join(d, "story-1.png")}
+                    "story1": os.path.join(d, "story-1.png")}
     if post is None and pick:
         st = next(s for s in bres["statements"] if s["id"] == pick)
         d = os.path.join(tmp, "bold")
         post = {"kind": "bold", "id": pick, "headline": st["headline"], "captions": st["captions"],
                 "feed": os.path.join(d, f"{pick}-1080x1350.png"), "tall": os.path.join(d, f"{pick}-1080x1920.png"),
-                "mp4": os.path.join(d, f"{pick}-short.mp4"), "story1": None}
+                "story1": None}
 
     # stories (story.py makes slot 1 from the bold pick; signal/chart replace it with their own NEW POST frame)
     sargs = [os.path.join(HERE, "story.py"), data, os.path.join(tmp, "story")]
@@ -84,10 +86,8 @@ def main():
     if post:
         jpg(post["feed"], os.path.join(out, "post-1080x1350.jpg"))
         Image.open(post["tall"]).save(os.path.join(out, "post-1080x1920.png"))
-        if os.path.exists(post["mp4"]):
-            os.replace(post["mp4"], os.path.join(out, "post-short.mp4"))
         man.update({"id": post["id"], "headline": post["headline"], "captions": post["captions"],
-                    "files": {"feed": "post-1080x1350.jpg", "tall": "post-1080x1920.png", "short": "post-short.mp4"}})
+                    "files": {"feed": "post-1080x1350.jpg", "tall": "post-1080x1920.png"}})
     json.dump(man, open(os.path.join(out, "manifest.json"), "w"), indent=1, default=str)
     subprocess.run(["rm", "-rf", tmp])
     print(json.dumps({"day": man["day"], "kind": man["kind"], "id": man.get("id")}))

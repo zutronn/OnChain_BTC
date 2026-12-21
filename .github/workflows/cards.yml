@@ -1,4 +1,4 @@
-# Renders the day's social cards (feed image, short video, 3 stories, captions) from the latest
+# Renders the day's social cards (feed image, 3 stories, captions; no video) from the latest
 # data snapshot and publishes them to the "cards" branch, so the 22:00 HKT poster can hand
 # public URLs to the Meta Graph API:
 #   https://raw.githubusercontent.com/zutronn/OnChain_BTC/cards/<YYYY-MM-DD>/manifest.json

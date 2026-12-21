@@ -1,11 +1,10 @@
 """Daily social content for On-chain Zones.
 
-python pipeline/social.py INDICATORS_JSON HISTORY_CSV OUT_DIR [--video]
+python pipeline/social.py INDICATORS_JSON HISTORY_CSV OUT_DIR
 
 Writes to OUT_DIR:
   reading-1080x1350.png   feed image (X, Threads, Facebook, Instagram feed)
   reading-1080x1920.png   vertical still (Stories)
-  reading-1080x1920.mp4   10 s vertical video (YouTube Shorts, TikTok, Reels)  [--video]
   captions.json           one caption per platform, plus the facts used
 
 Statistics only: no buy/sell instruction. No disclaimer on cards or captions (Matt, 11 Dec 2026); the website keeps it.
@@ -199,21 +198,6 @@ def captions(f):
     }
 
 
-def video(f, hist, out, fps=30, sec=10):
-    W, H = 1080, 1920
-    tmp = tempfile.mkdtemp()
-    n = fps * sec
-    for i in range(n):
-        t = i / fps
-        prog = min(1, t / 2.0)                 # numbers count up over 2 s
-        reveal = min(1, max(0, (t - 2.0) / 3.0))  # chart draws from 2 s to 5 s
-        card(f, hist, W, H, progress=prog, chart_reveal=max(reveal, 0.001)).save(os.path.join(tmp, f"f{i:04d}.png"))
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%04d.png"),
-                    "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", out], check=True)
-
-
 def main():
     ind = json.load(open(sys.argv[1]))
     hist = pd.read_csv(sys.argv[2], index_col=0, parse_dates=True)
@@ -228,8 +212,6 @@ def main():
     f = facts(ind, hist)
     card(f, hist, 1080, 1350).save(os.path.join(out, "reading-1080x1350.png"))
     card(f, hist, 1080, 1920).save(os.path.join(out, "reading-1080x1920.png"))
-    if "--video" in sys.argv:
-        video(f, hist, os.path.join(out, "reading-1080x1920.mp4"))
     json.dump(dict(facts=f, captions=captions(f)), open(os.path.join(out, "captions.json"), "w"), indent=1, ensure_ascii=False)
     print(json.dumps(f))
 
