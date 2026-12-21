@@ -1,0 +1,59 @@
+{
+ "day": "2026-12-21",
+ "kind": "bold",
+ "stories": [
+  {
+   "slot": 1,
+   "kind": "post:lth-underwater",
+   "link": null,
+   "time_hkt": "21:45",
+   "file": "story-1.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 2,
+   "kind": "reading+telegram",
+   "link": "https://t.me/onchainzones",
+   "sticker": "Free BTC zone alerts",
+   "time_hkt": "23:30",
+   "file": "story-2.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 3,
+   "kind": "clock",
+   "link": null,
+   "sticker": null,
+   "time_hkt": "01:30",
+   "file": "story-3.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  }
+ ],
+ "price": 45146.19,
+ "undervalued_on": 17,
+ "id": "lth-underwater",
+ "headline": "Even the diamond hands are underwater now.",
+ "captions": {
+  "x": "Even the diamond hands are underwater now.\n\nBTC $45,146 is below what long-term holders paid on average.\nDay 2 below their cost.\nPast times this happened: higher a year later 4 of 4.",
+  "threads": "Even the diamond hands are underwater now.\n\nBTC $45,146 is below what long-term holders paid on average.\nDay 2 below their cost.\nPast times this happened: higher a year later 4 of 4.\n\nLive data: onchainzones.com",
+  "facebook": "Even the diamond hands are underwater now.\n\nBTC $45,146 is below what long-term holders paid on average.\nDay 2 below their cost.\nPast times this happened: higher a year later 4 of 4.\n\nLive data: onchainzones.com",
+  "instagram": "Even the diamond hands are underwater now.\n\nBTC $45,146 is below what long-term holders paid on average.\nDay 2 below their cost.\nPast times this happened: higher a year later 4 of 4.\n\nLive data: onchainzones.com\n\n#Bitcoin #BTC #OnChain",
+  "tiktok": "Long-term holders just went underwater. Even the diamond hands are underwater now. #Bitcoin #BTC #OnChain",
+  "youtube_title": "Even the diamond hands are underwater now.",
+  "youtube_description": "Even the diamond hands are underwater now.\n\nBTC $45,146 is below what long-term holders paid on average.\nDay 2 below their cost.\nPast times this happened: higher a year later 4 of 4.\n\nLive data: onchainzones.com"
+ },
+ "files": {
+  "feed": "post-1080x1350.jpg",
+  "tall": "post-1080x1920.png",
+  "short": "post-short.mp4"
+ }
+}
