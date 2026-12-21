@@ -135,6 +135,25 @@ jobs:
               --data-urlencode "text=⚠️ BTC on-chain zones: scan run failed. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
           fi
 
+      # Cards backup: GitHub's own cards cron (21:31 HKT) has been firing about 4.5 h late (19 and 20 Dec it
+      # ran at ~02:00 HKT, after the 22:00 HKT poster had given up), so no video went out. The scan relay
+      # runs every 10 minutes on time, so it starts the cards render itself: from 21:24 to 23:00 HKT, if
+      # today's cards folder is missing and no cards run is queued or running, start one.
+      - name: Start today's cards render if GitHub's schedule missed it
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          hm=$(TZ=Asia/Hong_Kong date +%H%M); day=$(TZ=Asia/Hong_Kong date +%F)
+          if [ "$((10#$hm))" -lt 2124 ] || [ "$((10#$hm))" -gt 2300 ]; then echo "outside 21:24-23:00 HKT"; exit 0; fi
+          if gh api "repos/${{ github.repository }}/contents/$day/manifest.json?ref=cards" --silent 2>/dev/null; then
+            echo "cards $day already published"; exit 0
+          fi
+          busy=$(gh run list -R "${{ github.repository }}" --workflow cards.yml --limit 10 --json status \
+            --jq '[.[] | select(.status == "queued" or .status == "in_progress" or .status == "waiting" or .status == "pending")] | length')
+          if [ "${busy:-0}" -gt 0 ]; then echo "a cards run is already queued or running"; exit 0; fi
+          gh workflow run cards.yml -R "${{ github.repository }}" --ref main && echo "cards render started for $day"
+
       # Relay: GitHub's own 10-minute schedule often skips runs, so each run waits until the next
       # 10-minute slot (:04, :14, ...) and starts the next run itself. A run started with the
       # built-in token may start workflow_dispatch runs. The cron above stays as a restart if the relay stops.
