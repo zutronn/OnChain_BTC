@@ -9,3 +9,7 @@ grep -q 'name="data-base"' dist/index.html
 cp site/_headers dist/_headers
 cp site/privacy.html dist/privacy.html
 cp site/terms.html dist/terms.html
+cp site/backtest.html dist/backtest.html
+cp site/exchanges.html dist/exchanges.html
+cp site/robots.txt dist/robots.txt
+cp site/sitemap.xml dist/sitemap.xml

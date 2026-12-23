@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin on-chain backtest: buy and sell by indicator count | On-chain Zones</title>
+<meta name="description" content="Test a simple rule on 15 years of Bitcoin data: buy when enough on-chain indicators are undervalued, sell when enough are overheated. Your amount, your lines, every trade listed.">
+<link rel="canonical" href="https://onchainzones.com/backtest">
+<meta property="og:title" content="Bitcoin on-chain backtest: buy and sell by indicator count | On-chain Zones">
+<meta property="og:description" content="Test a simple rule on 15 years of Bitcoin data: buy when enough on-chain indicators are undervalued, sell when enough are overheated. Your amount, your lines, every trade listed.">
+<meta property="og:url" content="https://onchainzones.com/backtest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z' fill='%230b1220' stroke='%23f4f6fa' stroke-width='4.5'/%3E%3Crect x='21' y='19' width='22' height='7' rx='2' fill='%23F7931A'/%3E%3Crect x='21' y='29.5' width='22' height='7' rx='2' fill='%23f4f6fa'/%3E%3Crect x='25' y='40' width='14' height='7' rx='2' fill='%23f4f6fa'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+/* Plan: one working instrument, same world as onchainzones.com (navy). Rule controls on top, the money answer next, then the chart, then the evidence tables. Teal = buy side, orange = sell side, ink = your rule, slate = the benchmark. */
+:root{--bg:#0b1220;--surface:#111a2c;--raise:#16223a;--ink:#f4f6fa;--ink2:#a9b3c4;--line:#1f2a40;--axis:#3a4763;--cool:#4fc3b8;--warm:#f7931a;--cool-t:rgba(79,195,184,.2);--warm-t:rgba(247,147,26,.22);--bench:#7f8ba3;--display:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--body);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h2{font-size:17px;font-weight:600}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:20px clamp(16px,2.4vw,28px) 48px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.sub{color:var(--ink2);font-size:13.5px;margin-top:3px;max-width:72ch}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:500;color:var(--ink2);text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px}
+td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+tr:last-child td{border-bottom:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.site-h{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+.site-in{max-width:1240px;margin:0 auto;padding:0 clamp(16px,2.4vw,28px);display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:56px}
+.brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font:700 18px/1 var(--display);letter-spacing:-.01em}
+.brand svg{width:28px;height:28px;margin-right:9px}
+.tabs{display:flex;gap:4px}
+.tabs a{color:var(--ink2);text-decoration:none;font-weight:500;font-size:14px;padding:7px 11px;border-radius:8px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current]{color:var(--ink);background:var(--raise)}
+.pv{margin-left:auto;text-decoration:none;font-size:12px;font-weight:600;color:var(--ink2);border:1px solid var(--axis);border-radius:999px;padding:4px 10px}
+</style>
+<header class="site-h">
+  <div class="site-in">
+    <a class="brand" href="/" aria-label="On-chain Zones"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><rect x="21" y="19" width="22" height="7" rx="2" fill="#F7931A"/><rect x="21" y="29.5" width="22" height="7" rx="2" fill="currentColor"/><rect x="25" y="40" width="14" height="7" rx="2" fill="currentColor"/></svg>On-chain Zones</a>
+    <nav class="tabs" aria-label="Pages"><a href="/">Dashboard</a><a href="/#cycles">Cycles</a><a href="/backtest" aria-current="page">Backtest</a><a href="/exchanges">Exchanges</a></nav>
+    <a class="pv" id="acct" href="/?login=1&amp;next=/backtest">Log in</a>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+<style>
+.head h1{font-size:clamp(24px,3.2vw,34px);font-weight:700;letter-spacing:-.015em;line-height:1.15}
+.today{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:12px;font-size:13.5px}
+.today span{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;color:var(--ink2)}
+.today b{color:var(--ink);font-weight:600}
+.today .u b{color:var(--cool)}
+.today .o b{color:var(--warm)}
+</style>
+<header class="head">
+  <h1>Test the rule on your own money</h1>
+  <p class="sub">Choose how many indicators must agree before you buy, and how many before you sell. The page replays every day since 2011 and shows what your money would be worth now.</p>
+  <p class="today" id="today" aria-live="polite"></p>
+</header>
+
+<style>
+.rule{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px 22px}
+.f{grid-column:span 3;display:flex;flex-direction:column;gap:7px;min-width:0}
+.f.w{grid-column:span 6}
+.f>label,.f>.lab{font-size:13px;color:var(--ink2);font-weight:500}
+.f output{color:var(--ink);font-weight:600;font-family:var(--display);font-size:16px}
+.box{display:flex;align-items:center;gap:6px;border:1px solid var(--axis);border-radius:8px;background:var(--bg);padding:0 11px;height:40px}
+.box span{color:var(--ink2)}
+.box input,.box select{flex:1;min-width:0;border:0;background:transparent;height:100%;outline-offset:4px;font-weight:600;font-size:15.5px}
+.box select{font-weight:500}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--cool)}
+#sellN{accent-color:var(--warm)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--axis);background:transparent;border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--ink2);cursor:pointer}
+.chip:hover{color:var(--ink);border-color:var(--ink2)}
+.chip[aria-pressed=true]{color:var(--bg);background:var(--cool);border-color:var(--cool);font-weight:600}
+.sell .chip[aria-pressed=true]{background:var(--warm);border-color:var(--warm)}
+.ck{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink);cursor:pointer}
+.ck input{width:16px;height:16px;accent-color:var(--cool);margin:0}
+.dca{grid-column:span 6;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.dca .box{width:130px}
+.dca .box.sel{width:150px}
+.dca.off .box{opacity:.45}
+.off-note{font-size:12.5px;color:var(--ink2)}
+@media (max-width:900px){.f{grid-column:span 6}.f.w,.dca{grid-column:span 12}}
+@media (max-width:480px){.f{grid-column:span 12}}
+</style>
+<style>
+.lock{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;border:1px dashed var(--axis);border-radius:10px;padding:12px 16px;background:var(--surface);font-size:14.5px}
+.lock b{font-weight:600}
+.btn{display:inline-block;border:1px solid var(--cool);background:var(--cool);color:var(--bg);font:600 14px/1 var(--body);border-radius:8px;padding:10px 14px;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--cool)}
+.btn:focus-visible,.lnk:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+.lnk{background:none;border:0;color:var(--cool);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+.al-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+#alList{margin:12px 0 0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+#alMsg{font-size:13.5px;color:var(--ink2);margin-top:8px;min-height:1em}
+</style>
+<div class="lock" id="lock" hidden><span>🔒 <b>Run it with your own numbers.</b> Register or log in free with email or a crypto wallet. The result below uses the default rule.</span><a class="btn" href="/?login=1&amp;next=/backtest">Log in free</a></div>
+<section class="card" aria-label="Your rule">
+  <div class="rule">
+    <div class="f">
+      <label for="amt">Starting amount</label>
+      <div class="box"><span>$</span><input id="amt" type="number" inputmode="decimal" min="0" step="100" value="10000"></div>
+    </div>
+    <div class="f">
+      <label for="start">Start on 1 January</label>
+      <div class="box"><select id="start"></select></div>
+    </div>
+    <div class="dca" id="dcaRow">
+      <label class="ck"><input type="checkbox" id="dcaOn"> Add money regularly (DCA)</label>
+      <div class="box"><span>$</span><input id="dcaAmt" type="number" inputmode="decimal" min="0" step="10" value="200" aria-label="Amount added each time"></div>
+      <div class="box sel"><select id="dcaFreq" aria-label="How often"><option value="w">every week</option><option value="m">every month</option></select></div>
+    </div>
+    <div class="f w">
+      <label for="buyN">Buy when <output id="buyOut" for="buyN">15</output> of 28 undervalued rules are on</label>
+      <input id="buyN" type="range" min="1" max="24" step="1" value="15">
+      <div class="chips" id="buyChips"><button class="chip" type="button" data-v="12">Watch 12</button><button class="chip" type="button" data-v="15">Buy zone 15</button><button class="chip" type="button" data-v="18">Strong buy zone 18</button><span class="off-note">Highest ever: 24</span></div>
+    </div>
+    <div class="f w sell">
+      <label for="sellN">Sell when <output id="sellOut" for="sellN">3</output> of 21 overheated rules are on</label>
+      <input id="sellN" type="range" min="1" max="17" step="1" value="3">
+      <div class="chips" id="sellChips"><button class="chip" type="button" data-v="2">Watch 2</button><button class="chip" type="button" data-v="3">Sell zone 3</button><button class="chip" type="button" data-v="6">Strong sell zone 6</button><label class="ck"><input type="checkbox" id="sellOff"> Never sell</label></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.verdict{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:500}
+.pill{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 11px;background:var(--axis);color:var(--ink);white-space:nowrap}
+.verdict.win{border-color:var(--cool)}
+.verdict.win .pill{background:var(--cool);color:var(--bg)}
+.verdict.lose{border-color:var(--warm)}
+.verdict.lose .pill{background:var(--warm);color:var(--bg)}
+.tiles{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.tile .k{font-size:13px;color:var(--ink2)}
+.tile .v{font:700 26px/1.2 var(--display);margin-top:4px;overflow-wrap:anywhere}
+.tile .s{font-size:13px;color:var(--ink2);margin-top:3px}
+.tile.main{background:var(--raise);border-color:var(--axis)}
+.tile.main .v{font-size:clamp(30px,3.6vw,40px)}
+@media (max-width:900px){.tiles{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.tiles{grid-template-columns:1fr}}
+</style>
+<section aria-label="Result" style="display:flex;flex-direction:column;gap:12px">
+  <div class="verdict" id="verdict" aria-live="polite"><span class="pill" id="vPill"></span><span id="vText"></span></div>
+  <div class="tiles">
+    <div class="tile main"><div class="k" id="t1k"></div><div class="v" id="t1v"></div><div class="s" id="t1s"></div></div>
+    <div class="tile"><div class="k" id="t2k"></div><div class="v" id="t2v"></div><div class="s" id="t2s"></div></div>
+    <div class="tile"><div class="k" id="t3k"></div><div class="v" id="t3v"></div><div class="s" id="t3s"></div></div>
+    <div class="tile"><div class="k" id="t4k"></div><div class="v" id="t4v"></div><div class="s" id="t4s"></div></div>
+  </div>
+</section>
+
+<style>
+.ch-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 16px;margin-bottom:8px}
+.seg{display:inline-flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:5px 12px;font-size:13px;color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lk{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink)}
+.lk.b{border-color:var(--bench)}
+.lk.p{border-top:1.5px dashed var(--ink2)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--cool-t);border:1px solid var(--cool)}
+.sw.o{background:var(--warm-t);border-color:var(--warm)}
+#chart{position:relative;width:100%;touch-action:pan-y}
+#chart svg{display:block;width:100%;height:auto;overflow:visible}
+#chart text{font-family:var(--body);font-size:11.5px;fill:var(--ink2)}
+#chart text.end{font-size:12px;font-weight:600;fill:var(--ink)}
+#chart text.end.b{fill:var(--ink2);font-weight:500}
+#tip{position:absolute;top:0;left:0;pointer-events:none;background:var(--raise);border:1px solid var(--axis);border-radius:8px;padding:9px 11px;font-size:12.5px;min-width:190px;box-shadow:0 6px 22px rgba(0,0,0,.4);z-index:3}
+#tip[hidden]{display:none}
+#tip .d{font-weight:600;margin-bottom:5px}
+#tip .r{display:flex;justify-content:space-between;gap:14px;color:var(--ink2)}
+#tip .r b{color:var(--ink);font-weight:600}
+#tip .r i{display:inline-block;width:12px;border-top:2px solid var(--ink);margin-right:6px;vertical-align:middle}
+#tip .r i.b{border-color:var(--bench)}
+#tip .z{margin-top:5px;padding-top:5px;border-top:1px solid var(--line);color:var(--ink2)}
+</style>
+<section class="card" aria-label="Value over time">
+  <div class="ch-top">
+    <div><h2>Value over time</h2><p class="sub" id="chSub"></p></div>
+    <div class="seg" role="group" aria-label="Scale"><button type="button" id="sLog" aria-pressed="true">Log</button><button type="button" id="sLin" aria-pressed="false">Linear</button></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div id="chart" tabindex="0" role="img" aria-label="Line chart of your rule against the benchmark. Use the left and right arrow keys to read values."><div id="tip" hidden></div></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}
+.card h2+.sub{margin-bottom:10px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;border:1px solid var(--axis);color:var(--ink2)}
+.tag.buy{border-color:var(--cool);color:var(--cool)}
+.tag.sell{border-color:var(--warm);color:var(--warm)}
+.tag.win{background:var(--cool);border-color:var(--cool);color:var(--bg)}
+.tag.lose{background:transparent;border-color:var(--warm);color:var(--warm)}
+.ht{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.copy{border:1px solid var(--axis);background:transparent;border-radius:8px;padding:5px 11px;font-size:12.5px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.copy:hover{color:var(--ink);border-color:var(--ink2)}
+.muted{color:var(--ink2)}
+.empty{color:var(--ink2);font-size:14px;padding:8px 0}
+tr.cur td{background:color-mix(in srgb,var(--raise) 70%,transparent)}
+</style>
+<div class="two">
+  <section class="card" aria-label="Trades">
+    <div class="ht"><div><h2>Every trade the rule made</h2><p class="sub" id="trSub"></p></div><button class="copy" type="button" id="copyBtn">Copy as CSV</button></div>
+    <div class="tw"><table id="trades"><thead></thead><tbody></tbody></table></div>
+    <p class="empty" id="trEmpty" hidden></p>
+  </section>
+  <section class="card" aria-label="Results by start year">
+    <h2>Same rule, every start year</h2>
+    <p class="sub" id="yrSub"></p>
+    <div class="tw"><table id="years"><thead></thead><tbody></tbody></table></div>
+  </section>
+</div>
+
+<style>
+.note{font-size:13.5px;color:var(--ink2);max-width:92ch}
+.note b{color:var(--ink);font-weight:600}
+.notes{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+h3{font:600 15px/1.3 var(--display);margin:22px 0 0}
+.sm{font-size:12.5px}
+#cycles td,#est td{vertical-align:top}
+#est th:nth-child(2),#est td:nth-child(2),#est th:last-child,#est td:last-child{text-align:left}
+#est td:first-child,#est td:nth-child(2),#est td:last-child{white-space:normal;min-width:190px}
+#est td:first-child{font-weight:600}
+#est td:last-child{padding-left:10px}
+#cycles th:nth-child(-n+5),#cycles td:nth-child(-n+5){text-align:left}
+tr.down td{color:var(--ink2)}
+</style>
+<section class="card" id="alertCard" aria-label="Alerts for your rule" hidden>
+  <h2>Get a message when your line comes on</h2>
+  <p class="sub">Save the rule set above. A private Telegram message reaches you when its buy line or sell line comes on or goes off. The engine reads the counts every 10 minutes and waits for two readings in a row. Private alerts are part of Pro and free while in beta. You can keep 3 rules.</p>
+  <div class="al-row"><button class="btn" id="alSave" type="button">Save this rule and alert me</button><a class="btn ghost" id="alTg" target="_blank" rel="noopener" hidden>Connect Telegram</a><a class="btn" id="alLogin" href="/?login=1&amp;next=/backtest" hidden>Log in free to save it</a></div>
+  <p id="alTgState" class="note" style="margin-top:10px"></p>
+  <ul id="alList"></ul>
+  <p id="alMsg" role="status"></p>
+</section>
+<section class="card" aria-label="Next cycle estimate">
+  <h2 id="nxH">The next cycle</h2>
+  <p class="sub" id="nxSub"></p>
+  <div class="tw" style="margin-top:10px"><table id="est"><thead></thead><tbody></tbody></table></div>
+  <div class="notes" id="nxNotes"></div>
+  <h3>Past cycles: the market’s low and high, and what your rule caught</h3>
+  <p class="sub" id="cySub"></p>
+  <div class="tw" style="margin-top:10px"><table id="cycles"><thead></thead><tbody></tbody></table></div>
+  <div class="notes" id="cyNotes"></div>
+</section>
+
+<section class="card" aria-label="Days like today">
+  <h2 id="anH">What happened after days like today</h2>
+  <p class="sub" id="anSub"></p>
+  <div class="tw"><table id="analog"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<style>
+.method ul{margin:10px 0 0;padding-left:18px;color:var(--ink2);font-size:13.5px;display:flex;flex-direction:column;gap:5px;max-width:92ch}
+.method li b{color:var(--ink);font-weight:600}
+.foot{color:var(--ink2);font-size:12.5px;padding:4px 2px}
+</style>
+<section class="card method" aria-label="Method and limits">
+  <h2>How this is calculated, and its limits</h2>
+  <ul id="method"></ul>
+</section>
+<p class="foot">Statistics only, not financial advice. Past results do not predict future results. Preview page: the data is built in and ends at the latest close shown above.</p>
+
+</main>
+
+<script type="application/json" id="data">{"start":"2011-01-01","liveFrom":"2026-12-17","px":{"source":"Bitstamp BTC/USD daily close (UTC)","from":"2012-01-01","fallback":3},"p":[0.3,0.3,0.3,0.3,0.3,0.3,0.32,0.32,0.32,0.33,0.33,0.32,0.32,0.4,0.39,0.39,0.35,0.31,0.31,0.39,0.42,0.44,0.44,0.42,0.41,0.42,0.42,0.44,0.44,0.48,0.55,0.71,0.72,0.7,0.81,0.92,0.9,0.89,0.92,1.09,0.98,1.07,1.08,1.05,1.07,1.05,1.05,1.04,0.9,0.95,0.87,0.83,0.9,0.9,1,0.98,0.96,0.89,0.87,0.92,0.94,0.94,0.9,0.91,0.9,0.89,0.87,0.86,0.93,0.88,0.92,0.89,0.89,0.87,0.86,0.83,0.82,0.77,0.75,0.76,0.81,0.85,0.88,0.88,0.86,0.82,0.8,0.79,0.79,0.78,0.77,0.78,0.78,0.69,0.75,0.74,0.75,0.75,0.73,0.74,0.77,0.86,0.94,1,0.99,1.05,1.13,1.16,1.2,1.14,1.21,1.41,1.62,1.63,1.59,1.79,1.9,2.22,2.83,3.5,3.04,3.2,3.41,3.41,3.33,3.45,3.64,3.82,3.8,5.8,5.55,6.3,8.19,7.2,6.99,7.9,7.19,6.7,6.97,5.59,6.15,6.76,7.06,7.5,8.57,8.8,8.5,8.3,8.35,8.75,8.74,9.62,10.89,14.25,18.71,16.7,18.26,23.82,29.85,28.92,23.95,14.89,18.73,19.2,19.28,19.49,17.75,15.8,16.95,17.51,17.51,17.51,17.51,17.51,17.51,17.51,16.34,16.75,16.91,16.85,16.2,15.35,15.4,15.44,13.87,12.77,14.76,14.91,14.29,14.38,14.59,14.2,14.01,13.95,14.02,13.8,13.72,13.16,13.76,13.86,13.72,13.62,13.7,13.69,14,14.05,13.88,13.9,13.44,13.52,13.54,13.38,12.99,12.24,9.32,10.75,9.63,6.2,7.45,7.8,9.35,10.1,9.49,9.46,10.25,10.75,11.12,10.92,10.94,10.83,11.66,11.47,11.31,10.82,10.91,10.85,9.5,8.15,8.57,9.05,8.97,8.79,8.2,8.3,8.65,8.43,8.18,7.61,6.87,7.18,6.53,5.1,4.77,5.79,6.01,5.82,5.57,4.79,4.82,4.77,5.25,5.51,6.11,5.69,5.48,5.57,5.47,5.34,4.87,4.92,4.77,4.79,5.13,5.03,5,5.02,4.96,4.88,4.74,4.27,4.01,4.1,4.06,4.03,4.18,4.05,3.99,3.85,3.61,2.65,2.39,2.24,2.36,2.57,3.25,3.18,2.54,2.77,2.79,2.99,3.17,3.6,3.26,3.25,3.15,3.25,3.15,3.14,2.97,2.98,3.01,3.03,2.93,2.85,3.04,3.01,2.99,2.19,2.31,2.54,2.3,2.15,2.2,2.2,2.29,2.32,2.33,2.46,2.5,2.47,2.47,2.54,2.78,2.97,3.08,3.11,2.8,2.83,2.87,3.03,2.99,2.99,2.95,3.07,3.24,3.21,3.25,3.16,3.21,3.2,3.2,3.19,3.54,4,3.87,3.9,3.93,3.95,4.22,3.98,4.09,4.19,4.18,4.25,4.72,5,5,5.29,5.57,6.65,6,6.8,7,6.3,7.14,7,6.51,6.6,6.3,7.15,7.1,6,7.1,6.22,6.95,6.77,6.79,6.52,6.55,6.31,5.5,5.88,4.91,5.5,5.58,5.3,5.88,6.28,6.3,5.94,5.6,5.6,5.69,5.87,5.89,5.88,5.5,5.67,5.79,4.89,4.69,4.51,4.67,4.23,4.38,4.44,4.58,4.51,5.22,4.95,5,4.98,5.04,4.88,4.99,5,4.79,4.65,4.81,5.06,4.98,4.93,5.01,4.93,4.94,5,4.99,5.3,5.27,5.39,5.26,5.42,5.25,4.83,4.79,4.96,4.91,4.78,4.83,4.54,4.73,4.84,4.93,4.84,4.88,4.9,4.89,5.04,4.99,5.01,5,4.99,4.7,4.76,4.75,4.8,4.92,4.93,4.93,4.96,4.99,4.98,4.98,5.16,5.13,5.38,5.24,5.17,5,5.08,5.14,4.98,5.04,4.91,4.91,5,4.97,5.06,5.1,5.07,5.04,5.08,5.05,5.02,5.02,4.87,4.95,4.91,4.94,4.93,4.95,5.04,5.02,5.07,5.07,5.03,5.08,5.03,5.1,5.12,5.08,5.07,5.07,5.07,5.11,5.14,5.17,5.22,5.19,5.19,5.22,5.37,5.41,5.53,5.61,5.48,5.42,5.52,5.71,5.86,5.9,6.42,6.41,6.19,6.06,6.46,6.64,6.64,6.59,6.45,6.4,6.26,6.41,6.49,6.5,6.52,6.61,6.52,6.61,6.44,6.44,6.6,6.59,6.79,6.73,6.94,7.08,7.14,7.59,7.59,7.55,7.57,8.3,8.55,9,8.76,8.44,8.74,8.42,8.59,8.61,8.64,8.75,8.83,8.88,8.71,9,9.28,9.45,10.44,10.79,10.51,10.71,10.84,10.75,10.99,11,11.32,11.38,11.49,11.89,12.25,13.01,13.42,12.5,11.54,8.06,10.05,10.18,9.96,10.02,10.37,10.57,10.31,10.78,11,10.78,10.65,10.16,9.91,10.18,10.55,10.36,10.99,11.02,11.03,10.97,10.98,10.95,11.04,11.14,11.3,11.5,11.63,11.75,11.85,11.91,12.32,12.28,12.19,11.97,11.99,11.9,11.75,12.2,12.22,12.28,12.28,12.22,12.14,12.64,12.9,12.57,12.5,12.39,11.71,11.62,11.99,12.24,12.09,11.9,11.85,11.79,11.66,11.92,11.88,11.8,11.67,11.6,11.32,11.49,11.58,11.4,10.55,10,10.43,10.54,10.8,10.8,11,10.85,10.67,10.66,10.64,10.78,10.74,10.8,10.81,10.8,10.81,10.82,10.87,10.87,10.97,11.05,11.46,11.57,11.51,11.65,11.65,11.67,11.88,12.16,12.25,12.31,12.2,12.07,12.22,12.37,12.43,12.34,12.42,12.6,12.59,13.2,13.45,13.37,13.36,13.29,13.3,13.35,13.49,13.52,13.51,13.38,13.27,13.2,13.13,13.4,13.35,13.2,13.2,13.14,13.23,13.24,13.18,13.2,13.18,13.22,13.2,13.24,13.22,13.09,13.19,13.19,13.15,13.15,13.2,13.5,13.58,14,14,13.89,13.64,14.1,14.2,14.53,15.36,15.57,15.38,15.5,16.52,17.35,17.5,17.29,17.49,17.49,17.6,18.67,19.35,19.45,20.46,20.35,19.82,20.29,20.3,20.5,20.91,21.71,22.4,23.14,23.7,23.94,25.47,25,27.4,27,27.5,26.98,26.92,29.39,30,30,30.4,29.54,29.78,30.43,31.1,31.31,33.53,34.55,34.16,34.33,36.52,40.75,42.32,41.68,43.76,46,45.29,48.25,44.84,46.99,46.95,46.9,46.74,47.24,50.35,59.41,64.2,72.23,69.9,63.9,70.22,75.11,79.81,89.3,88.52,90,92.11,96.15,104.7,116,133.78,135,141.8,141,164.97,185.6,229,162,83.4,109.9,91.64,91.11,74,68.09,89.98,109.3,117.71,126.55,118.81,123.74,137.29,149,141.9,137.3,128.8,135.28,143.31,139.88,116.75,106.81,98.08,112.62,116.57,112.71,110,113.16,111.96,117.9,115.04,114.5,115.99,107,108.95,113.35,116.73,118.49,116.38,116.55,117.5,119.11,123.84,128.7,128.97,129.5,126.25,125.92,130.35,126.81,127.91,128.77,123,123.22,120.57,121.2,118.78,110.18,109.11,100.17,104.22,107.36,106.56,102,99.01,99.42,99.37,100,104.5,105.24,102.61,101.8,100,100.41,99.47,97.87,98.77,96.31,89.96,88.98,89.53,84.5,88,77.01,79.4,66.93,66.34,73.96,74.4,75.01,86.19,87.13,90.17,91.67,90.03,93.78,91.55,90.97,85.28,86.51,85.04,85.93,85.6,86.98,88.42,90.16,89.95,88.16,92.71,93.39,96.57,98.28,96.62,95.85,95.55,96.38,97.81,97.69,97.09,94.27,92.27,93.51,94.09,95.35,98.15,99.19,98.08,98.25,99.71,99.3,102.85,104.87,110.43,109.12,107.65,109.15,113.12,111.9,117.75,117.91,118.5,124.86,128,130.66,130.15,129.18,122.81,122.5,117.67,119.93,118.34,121.68,122.07,127.55,126.38,127.71,124.49,125.36,126.27,126.92,127,124.18,122.91,123.39,123.27,122.63,123.86,123.25,124.84,126.95,126.54,127.01,126.25,127.33,103.85,117.63,121.94,121.2,122.49,123.5,124.13,125.9,126.8,127.38,127.98,132.82,135.42,142.76,137.56,143.94,152.89,166,166.59,180.13,189.75,203.96,193.87,186.6,179.56,194,196.62,204.69,197.54,203.54,202.15,204.86,210,226.83,242.9,263.24,291,334,341.24,323,343.91,354.96,393.5,416.95,412,434.53,477.38,669.01,536.01,599,720,795,829.15,800.05,817.88,916.3,963.98,1012.98,1131.99,1119.52,955,1047.47,1055,1132.01,1023.87,814.91,693.3,787,899.9,979.23,879.04,871.22,885.98,850.78,862,691,673.62,520,685,610,595.03,612.66,654.76,652.99,679.01,747,721.08,715,728,736.51,732,754.9,784.19,809.4,828.79,905,919.24,785,823.45,824.76,852.61,896.59,844.05,823,815.99,841.14,814.4,797.2,810,842.07,826.02,824.89,819.2,812,780,806.8,814.75,751.95,788,794.21,799.99,803,813.23,814.99,808.5,802.99,782.33,763.99,705.01,680.49,687.37,687.81,675.1,651.99,604.11,669,655.83,621,633.66,627.7,623.01,561.86,581.35,610.88,610.09,535.49,535,585.24,583,551.89,567.48,566.24,677.69,673,669.99,669.57,632.79,620,640,629.39,632.1,634.95,641.01,630.42,637.24,634.99,621.11,612,611.2,587.98,570,565.31,561,585.99,583.77,581.49,475,502.01,491.99,460,454.83,478.98,439,451.03,452.2,464.8,456.27,447.11,453.57,441.69,363.12,423,423.42,416.3,458.5,521,530,500.09,483.11,503.8,500,496.74,490,492,502.2,466.52,459,430,442.9,448,448.85,460.97,454.5,439,438.04,433,428.01,440,437.69,452.37,455.39,440,442.5,439.12,446,446,447.31,449.06,446.91,448.34,489,493.98,529.99,523.77,528.44,573.9,581.88,572.7,580.66,572.37,621,627.8,630.99,661.22,670.14,640.59,661.48,647.16,657.13,658,648.83,648.55,620.5,569.1,592,566.58,588.55,586.91,606.48,607,593.4,588.02,591.29,600.34,588.22,572.62,560.4,579.99,599.99,589.56,599.89,641.11,638.25,650.5,645.99,629,630,630.57,622.09,623.98,621.97,616.87,635,638.1,630.88,621.17,622.9,616.86,622.2,632.6,628.63,627,622.73,618.26,621,601.66,602.93,596.23,590.3,586.53,585.95,563.84,582.04,598.2,589.59,588.91,588.5,581.76,581.16,585.84,588.02,587.97,590.96,573.98,566.69,548.81,507.99,500.25,521.97,496.86,475.22,491.98,516.39,519.28,514.65,497,507.85,503.82,512.18,511.87,506,509.3,500.85,479.04,474.54,474.5,474.89,487.43,477.65,479.78,475.43,468.33,473.2,476.57,475.9,474.62,477.98,475.49,469.47,462.02,452.09,425,395.86,408.76,399.55,400.07,438.97,423.68,408.76,403.57,401.77,375.35,374.2,391.09,384.86,374.68,358.74,326.21,323.52,328.59,334.8,355.73,364.01,360.89,362,378.11,392.6,403.38,394.52,383.95,383.65,390.58,387.53,381.21,385.81,382.04,357.18,358.86,348.69,355.18,350,356.96,335.7,346.14,337.99,324.7,324.36,325.5,330.22,338.38,349.99,342.16,345.39,364.77,366.43,370.65,426.63,420.93,399.98,376.99,389.86,387.69,374.88,379.03,356.47,351.2,353.12,367.17,375.99,377.37,368.5,369.98,376.86,375.49,377.01,376.53,379.52,375.33,369.16,376,374.38,377.26,361.3,352.03,345.21,348.9,352.24,351.67,356.52,349,329.05,322,312.67,318.33,331.79,320.01,331.56,336.92,323.06,319.86,328.27,316.47,317.64,313.01,311.07,321,313.81,315.42,282,264,276.8,288.53,298.06,285.26,293.97,275.59,266.39,267.42,227,171.41,210.98,208.03,199.69,211.85,216.34,210.65,227.16,234.08,233.64,249.19,255.31,274.8,263.98,236.07,235.79,228.98,216.9,226.93,238.47,227.99,227,216.81,223.37,228.3,223.88,220.9,220.42,219.55,223,237,256.99,235.63,234.7,244.7,237.37,240.59,245.48,245.41,236.5,239.65,239.55,237.97,236.84,252.78,253.47,258.34,274.93,281,270.78,273.09,272.68,276.71,275,287.12,290,296.54,295.31,283.25,282.01,286.75,289.27,282.8,256.45,261.81,261.96,260,267.74,265.94,245,246.94,249.23,247.94,252.87,242,247.95,244.24,246.69,253.28,254.19,253.7,260.54,255.58,253.72,244.58,243.43,235.99,236.15,236.5,223.15,215.8,222.88,227.5,222.6,223.4,222.54,224.3,235.74,233.45,235.98,230.24,226.12,219.52,227.23,225.16,225.48,236.2,231,233.83,239,238.34,235.12,228.49,236.87,243.2,241.96,239.13,241.3,241.03,235.97,237.13,237.37,235.66,235.97,232.87,231.4,234.43,235,238.99,237.76,239.22,235.59,235.71,235.17,236.46,236.03,232.11,228.91,223.51,225.18,224.27,222.99,224.4,224.99,222.7,228.17,228.7,227.8,229.03,229.4,231.64,232.09,235.92,250.09,247.76,248.4,243.7,244.76,243.64,246,243.74,240.19,241.98,242.98,251.21,248.62,256.04,262.5,257.62,254.54,255.92,260.2,271.5,268.51,265.51,270.63,268.92,285.23,291.64,310.55,292.68,287.55,285.67,277.89,279.43,276.79,275.47,278.96,276.76,277.68,276.61,289.01,288.78,293.19,294.29,294.01,289.85,288.01,284.33,280.19,282.32,280.43,285,281.13,277.48,279.63,262.19,265.05,264.33,271.15,267.73,264.48,265.4,261.46,256.11,256.47,224.8,226.92,235.54,233.49,231,228.89,209.72,222.38,225.8,225.09,231.65,230.54,229,229.86,227.96,229.18,227.28,230.52,235.6,240.28,240.19,244.21,238.35,238.66,240,234.79,229.66,229.71,230.03,228.34,232.17,233.12,230,230.16,226.15,230.42,229.42,233.86,235.22,233.81,232.41,239.14,236.94,236.2,237.15,237.77,238.95,238.6,240.84,246.57,243.2,242.9,244.48,245.71,248.05,245.81,249.73,252.47,254.49,263.09,270.07,261.05,263.66,270.64,267.89,275.21,278.6,282.84,283.96,286.9,295.54,305.67,314.82,328.65,310.18,325.78,361.26,404.06,408,385.5,374.47,383.53,372.65,377.9,336.8,309.91,337.17,336.99,333,319.28,330.83,336.08,335.65,326.02,322.04,326.5,324.2,323.48,319.7,328.9,353.21,357.14,356.95,371.48,376.71,363.06,358.89,361.42,363.62,388,388.24,395.57,417.89,416.98,415.57,453.04,436.19,433.07,443.36,464.53,455.87,456.17,462.46,461.8,442.54,438.07,435.48,442.56,455,455.51,417.39,421.76,421.46,431.82,425.84,430.89,433.82,433.55,431.04,434.17,432.43,429.56,457,452.7,448.84,448.79,448,434.85,432.64,429.55,360,386.91,380.16,385.49,376.76,416.32,409.59,382.55,386.4,402.16,390.9,391.77,394.95,379.75,378.22,375.64,368.49,371.81,373.05,368.38,387.82,385,375.39,375,370.91,373.2,379.66,377.98,383.27,390.99,405,399.28,407.51,415.54,421.18,419.54,434.63,438.5,438.27,419.1,423.78,423.51,432,431.07,431.68,435.23,432.5,423.45,420.29,408.01,399.83,406.23,414.01,411.75,413,416,419.13,410.9,413.04,414.99,415.85,416.57,418.49,407.91,409.04,411.28,411.67,416.64,417.62,415.17,415.7,416.96,424.77,422.87,415.95,413.74,414.66,416.31,419,419.11,418.75,422.71,421.03,420,417.75,418.24,420.04,422.69,425.54,423.93,424.86,429.45,430.69,427.42,428.14,435.63,442.13,451,447.7,451.92,460.02,462.33,467.42,445.38,449.14,456.53,448.37,453,444.06,450.61,446.63,448.5,458.48,458.07,458.21,460.82,451.62,452.91,455.2,455.91,455.57,457.56,454,453.08,452.92,436.3,442.72,443.31,438.8,442.99,443.97,448.7,452.07,472.05,519.41,517.84,527.64,531.84,536.95,538,569.94,573.8,573.91,584.5,577.54,583.03,575.01,578.01,610,672.13,704.49,685.25,695,766.62,745.22,754.83,761.44,730.85,667.54,601.3,624.91,661.71,659.86,630.16,657.5,646.08,634.11,667.95,674.86,702.48,658.27,680.35,668.94,674.7,638.19,663,647.78,648.76,649.32,663.52,655.06,659.1,664.6,662.45,679.54,672.1,673.48,667.03,663.99,649.95,655.52,661.47,654.96,651.24,653.48,653.07,654.61,654.67,623.83,606.35,540,563.42,576.13,572.5,589.48,592.47,591.88,582.75,590.27,585.22,585.91,583.52,568.76,565.55,574.99,570.91,571.49,572.91,577.88,577.55,582.78,580.23,577.58,575.71,578.78,568.31,573.2,571.5,575.91,570.75,571.05,572,595.01,603.72,603.48,608.16,615.16,625.67,622.01,621.65,606.32,608.04,607.46,608.5,606.71,605.69,604.1,608,608.72,600.94,595.46,595.41,601.42,599.33,598.98,606.47,604.26,603.95,605.6,608.23,612.98,608.6,611.16,607.19,608.49,610.25,614.88,614.34,613.06,616,639,634.5,634.02,638.2,635.96,638.97,636.91,635.95,627.98,628.89,629,654.52,648.74,648.6,651.97,675.11,684.71,685.91,711.13,697.23,697.01,726.6,742,685.22,702.7,703.46,709.93,702.86,709.31,721.5,714.47,716.39,702.28,700.38,703.82,711.06,739.71,735.24,748.98,750.75,727.09,736.76,749.22,740.18,735.63,737.07,729.91,727.32,729.54,730.76,742.06,751.54,769.99,760.75,762,750.24,758.98,763.99,766.84,769.57,772.28,768.97,776.9,775.35,777.09,775.89,781.32,788.52,788.67,791,798.65,832.75,859.96,914,892.61,890.67,897.1,930.34,976.47,969.58,959.54,966.3,997.75,1012.54,1035.24,1114.92,1004.74,893.89,906.2,909.75,896.23,905.05,778.62,807.47,825.86,818.27,821.86,831.81,905.99,887.7,901.01,895.8,921.98,923.76,913.52,885.47,893.43,914.83,918.02,918.6,912.01,919.99,963.99,983.67,1009.17,1016.99,1033.18,1011.07,1023.99,1052.48,1050.4,986,996.08,1012.4,1000.73,1000.79,1008.88,1011.53,1032.7,1055.46,1056.4,1051.8,1084,1124.62,1130.01,1188.11,1180.14,1152.2,1179.05,1194.64,1191.21,1226.39,1257.6,1285.33,1260,1273,1278.49,1233.05,1150.05,1190.89,1116.97,1176.55,1226.62,1242.46,1245.86,1257.32,1172.62,1071.02,969.4,1017.97,1035.96,1114.39,1037.56,1029.65,929.06,956.02,960,1039.92,1043.99,1035.96,1033.7,1070.31,1083.94,1078.01,1144.77,1143,1134.58,1190.85,1190.66,1184.03,1206.2,1209.25,1218.99,1212.17,1172.91,1170.34,1173.45,1162.31,1176.54,1202.58,1203.98,1234.19,1243.61,1233.2,1241.99,1253.58,1269,1287.99,1331.53,1330.7,1333,1350.21,1390.86,1447.75,1503.22,1537.23,1514.9,1558.02,1554.01,1649.54,1720.28,1772.58,1828.45,1691.51,1776.89,1784,1705.48,1700.01,1782.99,1878.99,1958,2013.99,2017.55,2099.97,2264.23,2420.29,2292.53,2279.82,2042,2178.81,2292.1,2203.51,2298.01,2413.63,2488.94,2540.94,2530.27,2698,2880.74,2683.03,2806,2822.32,2899.99,2954.22,2667.06,2703.02,2450,2424.91,2484.68,2630,2516.98,2598,2740,2657.04,2713.48,2685.05,2557.66,2502.03,2421.22,2565,2559.9,2541.59,2465.49,2412.41,2504.37,2550.47,2596.12,2602.9,2600.39,2501.46,2550.07,2502.28,2323.45,2305.98,2388,2339.99,2213.37,1970.51,1917.63,2226,2303.71,2265.21,2875.03,2670,2832.71,2749.02,2759.98,2564.82,2524.99,2666.33,2777.01,2680.56,2742.37,2855.81,2731,2703.51,2793.37,2855,3263.62,3222.75,3387.55,3412.41,3342.99,3413.03,3645.06,3855.1,4053.87,4306.23,4155.67,4378.84,4276.5,4100,4099.55,4058.68,3987.52,4085,4108.12,4300.34,4355.98,4333.38,4337.68,4379.99,4578.82,4573.2,4734.26,4921.7,4599.9,4606.26,4277,4396.52,4605.8,4615,4312,4308.72,4226.22,4207.31,4172.56,3865.34,3227.79,3700.01,3678.93,3662.99,4101.6,3888.8,3874.46,3617.05,3612.18,3779.17,3664.22,3918,3888.03,4199.29,4184.84,4164.82,4326.09,4377.22,4391.48,4315.83,4219.53,4301.09,4362.95,4423.3,4597.98,4764.7,4749.29,4822.01,5445,5653.6,5801.29,5679.7,5745.72,5597.31,5582.05,5698.69,5977.29,6013.46,5969,5871.17,5523.4,5735.88,5890,5771.89,5730.69,6137.37,6119.99,6434.21,6741.59,7030,7146.82,7388.83,7372.72,6967.68,7130.28,7450.32,7148,6588.18,6355.13,5870.37,6525.17,6609,7294,7846.96,7674.99,7771.03,8016.58,8226.17,8095.23,8214.69,7989,8199.19,8717.99,9271.06,9708.07,9868.82,9824.68,9947.67,10840.45,10872,11250,11613.07,11677,13623.5,16599.99,15800,14607.49,14691,16470,16650.01,16250,16404.99,17471.5,19187.78,18953,18940.57,17700,16466.98,15600.01,14009.79,14619,14157.87,13911.28,15764.44,15364.93,14470.07,14340,12640,13880,13443.41,14678.94,15155.62,15143.67,16928,17149.67,16124.02,14999.99,14403.51,14890.02,13243.83,13781.41,14197.78,13647.99,13607.04,11386.34,11191.35,11247.57,11552,12775.99,11558.87,10808.99,10851.82,11400.96,11155.54,11092.95,11446.54,11685.58,11162.62,9971,10149,8998.99,8838.83,9225.86,8191,6874.27,7737.37,7588.01,8259.76,8693.98,8560,8067,8899,8522.99,9490.98,10018,10196,11101,10421.06,11173,11233.41,10449.4,9843.34,10166.1,9689.99,9590.04,10324.7,10566.3,10314.9,10903.13,11029.99,11445,11463.27,11419.24,10723.76,9913.03,9285.32,9230,8791.47,9535.04,9120.75,9142.32,8196.69,8265.05,8258.54,7860.83,8188.24,8596.93,8904.02,8893.79,8704.67,8920.79,8547,8453.9,8149.66,7791.7,7932.41,7088.38,6850,6928.62,6813.52,7052.76,7416.27,6799.95,6771.69,6618.33,6904.9,7027.26,6780.1,6835.67,6940.94,7923.78,7896.92,8000.41,8354.22,8048.15,7890.87,8172.84,8271.31,8861,8920.71,8789.96,8946.95,9648,8864.99,9274.48,8921.43,9345.11,9393.99,9242.17,9066.9,9222,9732.43,9696.57,9823.28,9623.54,9359.52,9167.69,9308.49,9020.99,8411.42,8481.6,8696.58,8674.36,8474.99,8346.59,8067.03,8248.87,8231.2,8518.48,8391.76,7984.08,7502.89,7586.88,7471.18,7335.99,7347.39,7112.5,7469.45,7375.73,7492.28,7511.6,7642,7703.67,7488.26,7617.98,7658.57,7689.28,7618.11,7492.7,6781.17,6880.61,6557.67,6307.4,6646.1,6390.6,6487.92,6453.41,6707.5,6736.52,6756.58,6718.33,6050.45,6177.38,6153.4,6253.61,6068,6135.64,5848.33,6204.24,6385.71,6349.99,6612.98,6507.99,6584.25,6533.69,6596.53,6759.99,6706.6,6666.75,6299.46,6380,6243.88,6215.59,6243.98,6349.3,6721.04,7310.71,7374.88,7471.42,7330.84,7409.92,7396.6,7719.62,8403.83,8174.06,7926,8183.05,8237.74,8216.74,8160.21,7725.43,7602.01,7536.37,7416.98,7009.99,7032.61,6936.11,6717.68,6283.59,6543.76,6139.99,6239.98,6310.82,6252.63,6193.62,6272.3,6313.51,6580.15,6399.28,6481.99,6260.82,6479.27,6355.76,6525.01,6692.94,6732.4,6700.46,6904.51,7080.94,7032.96,6984.01,7017.35,7185.01,7290.31,7258.99,7361,6679.3,6493.09,6400,6178.31,6236.04,6301.99,6279.99,6322.45,6485.7,6476.51,6520.15,6499.98,6254.52,6332.34,6388.4,6492.98,6749.45,6710.01,6702.22,6581.52,6428.99,6461.51,6681.62,6610.76,6579.38,6597.81,6571.2,6500,6456.77,6547.56,6582.12,6544.08,6577.63,6604.75,6588.8,6517.55,6152.76,6185.15,6199.69,6183,6441.74,6461.2,6437.29,6396.18,6383.46,6412.86,6413.38,6406.06,6393.41,6411.96,6393.53,6406.1,6407.66,6405.57,6266.52,6269.46,6303.27,6340.99,6350.43,6335,6421.76,6403.2,6447.5,6501,6405.49,6325,6349.32,6357.54,6318,6260.91,5595.91,5585,5508.71,5503.36,5559.26,4735.44,4352,4538.01,4275.23,4288.26,3785.65,3938.89,3727.34,3771.01,4220.16,4249.8,3971.06,4140.39,4102.05,3834.34,3903.52,3696.69,3437.26,3380.68,3398.8,3529.75,3408,3353.42,3430.18,3262.73,3195.75,3179.54,3193.78,3496.73,3667.16,3684.5,4073.77,3841.08,3980.9,3943.83,4036,3779.99,3810.01,3591.69,3884.97,3725.48,3835.79,3693.3,3823.44,3885.87,3787.81,3817.71,3791.84,4040.71,4005.45,3994.9,4002.13,3627.51,3632.02,3617.13,3515.95,3664.28,3576.93,3605.91,3638.01,3609.21,3681,3536.72,3531.51,3576.81,3552.32,3570.73,3560,3555.56,3533.23,3429.5,3390.5,3437.35,3413.11,3434.83,3462.82,3414.82,3410.87,3431.39,3364.62,3359.33,3622.94,3622.62,3650.37,3588.7,3585.94,3574.93,3560.46,3566.29,3579.92,3625.6,3869.8,3888.46,3936.53,3900.4,3939.82,4113.53,3730.68,3820.71,3795.06,3798.47,3791.36,3807.05,3810.46,3789.52,3698.66,3844.07,3851.55,3856.64,3844.64,3916.43,3897.92,3849.25,3859.74,3848.48,3854.77,3901.21,3990,3965.5,3969.59,3998.13,4031.59,3974.21,3982.07,3982.52,3969.99,3910.51,3922.58,4025.5,4012.23,4090,4094.92,4096.08,4136.32,4899.63,4978.23,4907.94,5039.73,5041.39,5190.85,5287.88,5192.6,5323.47,5040.2,5076.35,5063.63,5162.72,5027.31,5202.43,5233.72,5281.58,5289.91,5318.89,5295.65,5386.8,5531.32,5440.95,5132.55,5155.19,5168.91,5160.98,5149.11,5269,5318.42,5385,5658.22,5764.65,5709.32,5685.46,5751.54,5940.89,6156.7,6342.84,7217.47,6974.35,7810.05,7986,8208.69,7880,7351.71,7260.12,8200,8005.64,7955.16,7624.95,7880.22,7999.02,8064.64,8733.26,8770.73,8717.96,8663.41,8277.76,8547.2,8556.27,8734.49,8103.64,7665.53,7785.94,7806.07,8001.25,7932.27,7632.99,8021.1,7919.1,8176.27,8238,8697.54,8857.19,8974.19,9333.48,9078.84,9278.27,9534.99,10222.12,10661.3,10831.95,11029.63,11751.01,12920.54,11153.74,12354.43,11858.62,10760.1,10577.43,10828.9,11967.43,11146.34,10997.84,11240,11469.96,12286.14,12567.23,12098.95,11349.24,11808.91,11378.79,10191.87,10850,9412.81,9699.35,10648.6,10535.43,10750.11,10600.24,10328.83,9847.02,9763.67,9883.96,9846.94,9481.37,9533.19,9495.39,9593.62,10085.34,10407.71,10529.51,10821.52,10986.96,11800,11470,11971.57,11983.43,11859.32,11273.2,11528.73,11385.11,10862.28,10022.99,10301.44,10354.34,10210.89,10318.99,10927.3,10772.22,10134.75,10112.01,10401.6,10149.7,10136.75,10360.97,10167.29,9711.78,9490,9579.75,9594.15,9767.53,10384.48,10617.61,10586.26,10573.66,10311.09,10484.39,10400.18,10307.45,10096,10154.46,10420.34,10368.65,10355.37,10305.74,10269.98,10195.73,10152.09,10271.53,10169.02,9985.28,10020.58,9682.19,8536.82,8432.16,8055.03,8187.72,8218.07,8047.6,8298.45,8319.01,8373.42,8239.92,8152.07,8145.17,7854.12,8205.53,8178.54,8586.34,8582.11,8265.55,8303.43,8282.96,8362.99,8155.13,7995.89,8073.32,7955.08,7960.49,8235.74,8213.65,8025.9,7470.77,7435,8662.66,9252.75,9557.08,9216.44,9426.94,9159.94,9150.07,9250.45,9304.75,9207,9410.76,9320.14,9344.78,9199.36,8767.37,8812.21,9024.49,8720.36,8813.91,8755.24,8636.9,8463.49,8484.63,8499.31,8170.65,8121.63,8088.44,7611.51,7285.85,7320.39,6908.36,7122.14,7159.22,7527.84,7436.72,7753.69,7550.67,7412.66,7309.64,7300.43,7197.78,7390.42,7541.79,7502.65,7524.26,7340.52,7216.07,7207.42,7188.42,7257.47,7059.03,7115.08,6882.19,6612.3,7286.91,7149.57,7194.11,7147.4,7509.7,7316.17,7251.52,7195.79,7188.3,7246,7296.24,7385.54,7220.24,7168.36,7178.68,6950.56,7338.91,7344.48,7356.7,7762.74,8159.01,8044.44,7806.78,8200,8016.22,8180.76,8105.01,8813.04,8809.17,8710.15,8892.63,8908.53,8696.6,8625.17,8717.89,8655.93,8378.44,8422.13,8329.5,8590.48,8894.54,9400,9289.18,9500,9327.85,9377.17,9329.39,9288.09,9159.37,9618.42,9754.63,9803.42,9902,10173.97,9850.01,10268.98,10348.78,10228.67,10364.04,9899.78,9912.89,9697.15,10185.17,9595.72,9612.76,9696.13,9668.13,9965.21,9652.58,9305.4,8779.36,8816.5,8703.84,8527.74,8528.95,8917.34,8755.45,8753.28,9066.65,9153.79,8893.93,8033.7,7936.25,7885.92,7934.57,4841.67,5622.74,5169.37,5343.64,5033.42,5324.99,5406.92,6181.18,6210.14,6187.78,5813.15,6493.51,6768.64,6692.22,6760.72,6376.03,6253.08,5870.9,6407.77,6421.14,6652.07,6801.99,6742.57,6879.61,6775.2,7352.43,7202.73,7367.36,7293.93,6877.03,6883.18,6908.24,6864.22,6879.75,6619,7111.67,7024.19,7262.26,7126.4,6841,6854.98,7137.79,7484.58,7505.53,7547.56,7701.73,7786.41,7767.79,8790.32,8627.32,8832.44,8983.79,8915.98,8882.87,9034.85,9154.32,10000,9801.35,9546.56,8731.17,8571.98,8825.46,9315.5,9793.5,9306.21,9389.07,9665.7,9721.91,9787.65,9516.51,9062.47,9171.96,9183.46,8718.77,8903.56,8840.91,9210,9577.38,9421.04,9705.1,9446.19,10203.64,9525.73,9668.99,9791.92,9619.99,9669.85,9750.04,9783,9776.84,9894.32,9264.26,9463.07,9473.46,9329.99,9435.15,9530.3,9461.29,9374.78,9304.32,9355.46,9283.03,9683.12,9622.81,9286.06,9239.48,9158.26,9009.3,9118.01,9188.88,9132.96,9233.38,9092.92,9063.08,9138.52,9076.82,9348.22,9257.16,9437.16,9234.9,9283.53,9238.3,9306.17,9233.1,9251.59,9190.07,9132.87,9156.5,9177.43,9211.99,9162.43,9391.25,9539.51,9617.2,9547.91,9710.98,9944.65,11046.19,10939.27,11111.17,11112.12,11356.74,11817.49,11071.66,11236.39,11192.42,11755.24,11770.08,11600.85,11776.9,11683.03,11895.12,11392.64,11565.35,11793.26,11779.77,11852.2,11914.02,12298.38,11958.1,11757.55,11859.37,11531.74,11667.7,11644.65,11761.8,11328.88,11469.3,11330,11536.58,11471.71,11708.97,11655,11923.96,11398.44,10160,10456.32,10167.19,10260.17,10377.14,10123.96,10232.8,10342.59,10393.04,10443.33,10334.78,10675.15,10783.83,10951.54,10940.47,10931.2,11077.22,10923.5,10411.29,10534.31,10233.42,10744.02,10689.81,10729.09,10780.66,10689.48,10836.42,10778.22,10622.71,10578.54,10553.66,10669.63,10795,10606.33,10669.14,10925.2,11052,11301.2,11372.93,11535.98,11427.98,11428.84,11511.11,11321.86,11365.8,11519.97,11764.14,11921.11,12802.67,12983.26,12941.59,13122.73,13039.09,13066.73,13647.9,13274.73,13468.44,13562.13,13816.08,13762,13563.72,14041.58,14160.59,15605.04,15598.09,14838.97,15489.15,15332.04,15313.65,15707.89,16300,16335.58,16086.34,15975.49,16724.62,17680.63,17785.95,17825.47,18687.65,18725,18435.2,18383.35,19160.85,18732.43,17160.09,17154.39,17741.79,18192.03,19700.19,18771.43,19226.55,19448.4,18673.76,19162.16,19380.58,19173.5,18316.43,18556.64,18250.3,18040.02,18815.63,19162.36,19274.33,19434.87,21365.7,22814.24,23136.14,23842.99,23470.85,22732.01,23835.1,23247.71,23726.28,24705.15,26466.28,26259.6,27037.91,27370,28881.3,28992.79,29402.64,32216.53,33097.83,32005.88,34039.05,36849.94,39510.49,40667.07,40239.06,38173.73,35455.58,34035.02,37393.49,39134.35,36756.57,36000,35819.25,36616.95,35917.62,35496.91,30818.18,32992.06,32117.49,32288.83,32261.22,32504.53,30424.62,33484.87,34249.64,34323,33141.38,33532.74,35522.16,37691.63,36996.32,38320,39282.1,38858.39,46416.45,46505.2,44854.63,47981.48,47395.84,47228.48,48662.5,47942.57,49166.53,52174.28,51579.54,55988.58,55936.04,57492.91,54173.65,48887.93,49754,47088.58,46314.83,46109.98,45240.96,49629.33,48516.35,50379.68,48360.5,48739.21,48904.63,50967.3,52427.8,54929.02,55852.29,57772.09,57271.04,61165.19,59016.39,55644.37,56908.34,58901.8,57648.05,58072,58138.39,57381.79,54070.92,54361.57,52287.52,51326.11,55081.37,55839.42,55790.92,57600.1,58760.59,58782.58,58728.53,59003.6,57064.42,58212.18,59125,58018.3,55932.83,58096.6,58109.56,59766.93,59979.26,59831.66,63564.48,62986.09,63239.19,61436.24,60032.29,56280.6,55694.55,56503.19,53806.24,51683.95,51176.65,50118.94,49128.43,54073.41,55091.39,54901.97,53593.97,57775.27,57851.91,56622.66,57222.37,53236.84,57509.93,56447.39,57381.73,58984.75,58305.24,55880.72,56763.7,49386.56,49694.96,49880.43,46708.89,46444.75,43593.39,42877.75,36780.43,40640.9,37335.16,37500.54,34706.79,38839.86,38397.72,39309.56,38503.47,35692.46,34632.08,35677.72,37341.41,36693.3,37589.36,39219.88,36887.32,35532.14,35808.85,33582.62,33411.69,37400,36707.54,37341.11,35542.76,39013.76,40532.79,40171.47,38353.99,38097.68,35840,35507.06,35589.77,31634.16,32545.26,33652.28,34649.32,31597.75,32269.38,34699.5,34487.11,35907.93,35037.23,33564.21,33811.56,34688.3,35289.21,33704.21,34244.09,33882.47,32898.79,33826.43,33517.6,34258.53,33105,32728,32823.55,31848.65,31388.17,31529.68,31776.65,30829.29,29786.58,32138.45,32300.88,33684.17,34301.78,35428.28,37291.24,39475.41,40036.32,40037.51,42234.89,41490.13,39839,39165.55,38177.07,39741.12,40894.67,42856.59,44612.94,43858.42,46292.89,45609.7,45539.85,44444.45,47860.58,47119.73,47028.3,45930.51,44694.35,44721.13,46764.3,49356,48884.34,49301.86,49561.37,47731.33,49011.75,46856.29,49100.49,48935.36,48808.72,47003.44,47156.09,48853.49,49274.79,50025.04,49943.16,51809.28,52708.2,46866.82,46091.94,46392.81,44857.38,45176.66,46035,44974.34,47103.18,48150.94,47760.64,47305.18,48326.74,47245.25,43035.99,40596.54,43589.53,44903.5,42848.5,42722.19,43204.73,42189.81,41049,41542.9,43834.43,48171.86,47685.8,48235.93,49242.14,51501.19,55345.79,53787.6,53957.21,54976.92,54714.95,57485.2,55995.49,57374.55,57371.58,61657.35,60870.26,61538.97,62034.65,64241.61,65990.31,62219.44,60702.68,61338.76,60910.16,63101.43,60328.22,58465.9,60592.76,62301.59,61932.3,61359.44,60922.85,63260,62930.72,61457.25,61031.91,61542.44,63300,67559,66945.72,64921.43,64821.33,64158.41,64417.52,65509.87,63606.09,60142.31,60373.65,56917.66,58128.55,59768.54,58678.47,56294.11,57579.99,57185.06,58990.14,53789.35,54774.66,57338.55,57845.12,56974.12,57251.59,56547.96,53743.69,49234.97,49463.22,50555,50627.32,50543.3,47593.12,47142.42,49400.54,50124.38,46725.02,48389.96,48876.84,47663.42,46210.92,46881.87,46704.67,46915,48929.86,48618.99,50850,50841.48,50442.22,50791.21,50718.11,47543.3,46483.36,47150.71,46214.37,47777.42,47350.22,46439.89,45820,43435.8,43097.6,41535.66,41690.77,41875.81,41845.42,42736,43933.5,42571.94,43102.35,43102.01,43107.7,42255.07,42377.4,41683.21,40736.05,36495.46,35091.11,36293.62,36724.99,36975.91,36829.32,37208.36,37748.36,38192.65,37941.82,38491.92,38733.04,36923.5,37320.11,41579.57,41427.72,42420.24,43869.04,44091.56,44426.84,43524.6,42406.19,42241.11,42077.74,42540.3,44582.48,43901.48,40556.11,39996.99,40109.02,38373.9,37076.6,38269.94,37274.18,38376.88,39231.64,39146.66,37712.68,43178.98,44443.96,43936.72,42476.26,39175.56,39416.79,38438.89,38016.47,38753.65,41960.02,39444.45,38729.79,38822.02,37790.54,39665.71,39302.7,41142.76,40963.22,41794.37,42235.31,41242.14,41043.14,42393.41,42925.41,44025.99,44320.6,44535.65,46864.39,47152.38,47459.03,47068.08,45517.27,46307.81,45820.28,46401.57,46598.2,45502.73,43191.59,43454.53,42290.11,42767.89,42133.85,39524.86,40097.46,41147.74,39961.53,40563.18,40395.67,39691.27,40814.6,41505.77,41375.85,40470.76,39726.03,39421.59,39467.4,40441.11,38137.67,39256.05,39754.2,38593.42,37639.8,38488.34,38521.01,37729.95,39685.23,36533.93,36019.22,35463.46,34025.5,30082,30999.97,29000,28896.19,29238.81,30033.96,31295.03,29832.45,30425.36,28681.26,30290.33,29176.7,29421.05,30264.66,29081.76,29632.15,29510.15,29183.06,28589.48,29010.82,29448.94,31731.22,31762.76,29787.4,30437.18,29669.39,29853.51,29888.98,31351.21,31115.82,30185.58,30089.03,29065.66,28390.94,26585.1,22450.43,22097.3,22555.27,20382.88,20440.7,18956.8,20552.82,20555.44,20712.29,19963.68,21093.42,21215.42,21486.8,21028.69,20699.72,20261.34,20093.18,19924.89,19239.47,19228.25,19294.46,20209.53,20168.63,20547.45,21643.56,21584.14,21588.35,20856.08,19949.71,19321.14,20232.35,20577.23,20835.39,21195.49,20801.85,22435.04,23405.02,23208.53,23163.34,22682.26,22468.69,22595.81,21306.56,21259.78,22969.04,23853.11,23785.31,23644.58,23322.53,23282.92,23001.52,22835.88,22615.24,23326.4,22956.61,23187.62,23821.68,23164.78,23964,23959,24407,24456,24320,24110,23867,23340,23201,20841,21146,21514,21411,21520,21372,21571,20250,20045,19557,20302,19819,20059,20128,19959,19840,20007,19794,18789,19276,19322,21371,21672,21835,22401,20177,20233,19691,19802,20114,19419,19538,18878,18466,19403,19294,18921,18810,19226,19075,19413,19592,19425,19312,19051,19636,20343,20162,19951,19532,19420,19445,19131,19059,19157,19377,19181,19066,19264,19547,19334,19126,19043,19165,19206,19574,19332,20087,20775,20296,20599,20821,20628,20498,20480,20154,20209,21153,21301,20907,20590,18550,15877,17551,17007,16788,16310,16589,16874,16654,16686,16683,16690,16256,15766,16197,16603,16591,16508,16454,16424,16210,16434,17170,16977,17095,16886,17114,16968,17087,16836,17229,17128,17128,17091,17209,17772,17803,17362,16633,16781,16749,16446,16898,16824,16821,16779,16839,16828,16917,16700,16540,16628,16603,16528,16615,16673,16670,16849,16826,16950,16945,17119,17179,17446,17930,18853,19931,20960,20885,21189,21134,20670,21086,22678,22783,22717,22922,22637,23054,23010,23083,23033,23746,22831,23127,23735,23498,23434,23330,22937,22763,23252,22961,21802,21639,21868,21789,21790,22211,24332,23521,24580,24640,24296,24843,24450,24188,23939,23189,23161,23562,23493,23136,23634,23466,22359,22347,22428,22407,22200,21704,20367,20220,20618,22183,24209,24750,24368,25050,27466,26980,28054,27815,28192,27320,28343,27493,27499,28004,27142,27272,28353,28039,28476,28469,28186,27816,28178,28183,28051,27931,27969,28340,29652,30246,29903,30410,30498,30332,30330,29448,30395,28827,28238,27254,27817,27596,27512,28300,28428,29485,29333,29247,29235,28079,28680,29033,28851,29547,28911,28472,27690,27650,27618,26991,26811,26789,26933,27166,27037,27404,26818,26893,27115,26750,26856,27226,26325,26478,26718,26872,28072,27749,27706,27219,26826,27251,27076,27125,25739,27236,26348,26510,26484,25857,25941,25906,25934,25127,25573,26333,26507,26340,26842,28315,30009,29889,30716,30548,30477,30274,30696,30079,30444,30469,30592,30616,31158,30771,30501,29912,30348,30293,30167,30421,30621,30382,31471,30331,30301,30253,30154,29868,29919,29806,29908,29789,30085,29177,29224,29354,29219,29317,29360,29279,29231,29696,29164,29176,29077,29049,29042,29181,29764,29565,29423,29398,29415,29284,29408,29172,28701,26642,26051,26097,26192,26125,26042,26431,26168,26048,26008,26090,26103,27726,27300,25932,25798,25870,25970,25819,25783,25748,26245,25908,25899,25836,25155,25844,26226,26529,26607,26571,26535,26770,27214,27128,26563,26581,26583,26248,26297,26208,26361,27026,26911,26966,27995,27507,27435,27790,27417,27948,27971,27933,27594,27395,26874,26756,26867,26855,27174,28518,28408,28328,28733,29688,29927,30002,33074,33917,34498,34165,33906,34091,34538,34495,34661,35440,34937,34727,35086,35045,35042,35414,35640,36693,37319,37152,37086,36485,35564,37877,36165,36625,36590,37426,37480,35758,37424,37301,37746,37809,37460,37240,37839,37863,37719,38707,39474,39989,41985,44075,43764,43291,44193,43712,43786,41242,41458,42888,43031,41925,42246,41345,42650,42258,43665,43873,44002,43733,43033,43591,42510,43473,42583,42072,42148,42258,44187,44970,42865,44186,44184,43999,43944,46995,46124,46681,46360,42778,42843,41715,42493,43131,42738,41283,41628,41673,41560,39528,39868,40074,39916,41818,42124,42026,43305,42946,42558,43071,43183,42994,42570,42659,43092,44346,45300,47161,47770,48313,49937,49720,51844,51942,52161,51664,52130,51789,52275,51843,51253,50743,51562,51722,54524,57068,62512,61161,62444,62042,63142,68359,63796,66120,66941,68285,68463,69026,72118,71473,73121,71371,69516,65248,68352,67613,61897,67872,65485,63807,64001,67188,69898,69997,69421,70803,69903,69613,71285,69699,65469,65988,68538,67857,68917,69358,71613,69135,70630,70015,67150,64054,65749,63438,63830,61278,63515,63821,64990,64950,66855,66421,64259,64493,63745,63429,63098,63832,60632,58256,59099,62915,63899,64021,63164,62320,61181,63075,60793,60816,61462,62934,61543,66242,65252,67053,66930,66275,71401,70136,69118,67945,68548,69275,68489,69392,68327,67564,68338,67477,67723,67752,68801,70564,71119,70775,69326,69306,69640,69501,67306,68243,66733,65996,66182,66622,66475,65145,64946,64845,64102,64233,63154,60252,61789,60807,61622,60315,60879,62676,62829,62033,60142,57045,56632,58251,55829,56710,58033,57733,57348,57889,59226,60823,64769,65081,64091,63964,66705,67155,68158,67562,65944,65376,65796,67921,67892,68264,66780,66171,64612,65293,61421,60672,58142,54014,56053,55136,61699,60860,60952,58725,59362,60620,58697,57557,58883,59487,58430,59497,59012,61159,60383,64085,64174,64262,62852,59427,59033,59365,59113,58967,57310,59133,57493,57956,56158,53955,54147,54866,57059,57659,57342,58139,60545,60012,59130,58212,60316,61757,62940,63211,63364,63563,63325,64260,63147,65175,65781,65876,65601,63302,60807,60634,60745,62081,62063,62814,62212,62133,60582,60278,62452,63194,62849,66070,67061,67622,67392,68420,68359,69011,67340,67382,66601,68155,66578,67003,67938,69918,72729,72331,70231,69490,69330,68738,67818,69386,75637,75921,76561,76722,80425,88770,88031,90521,87333,91070,90608,89861,90512,92424,94373,98451,99013,97775,98007,93035,91928,95978,95661,97512,96441,97291,95859,95926,98773,97057,99898,99929,101204,97468,96648,101201,100068,101435,101382,104427,106073,106187,100153,97375,97760,97211,95098,94750,98596,99374,95687,94168,95139,93557,92628,93381,94388,96907,98133,98209,98327,102280,96946,95065,92542,94702,94568,94497,94505,96523,100512,99975,104119,104436,101237,102141,106149,103632,103933,104855,104738,102573,102090,101292,103747,104738,102412,100638,97675,101457,97786,96614,96573,96535,96472,96477,97469,95754,97882,96627,97520,97591,96132,95772,95612,96642,98337,96131,96572,96262,91554,88576,84071,84639,84321,86033,94273,86160,87240,90611,89918,86759,86192,80708,78561,82869,83620,81079,83975,84347,82555,84058,82715,86868,84158,84061,83823,86084,87512,87436,86913,87219,84379,82608,82359,82538,85170,82502,83132,83851,83507,78342,79127,76244,82595,79543,83384,85274,83712,84583,83686,84046,84954,84468,85069,85198,87505,93481,93730,94010,94726,94662,93769,95041,94285,94181,96535,96925,95916,94316,94725,96814,97054,103261,102991,104809,104129,102796,104135,103531,103793,103506,103153,106520,105622,106855,109682,111743,107329,107799,109068,109468,108980,107811,105578,104034,104646,105705,105905,105454,104745,101559,104393,105619,105792,110307,110292,108678,105731,106118,105464,105617,106829,104584,104922,104688,103316,102139,101015,105464,106131,107418,107004,107100,107348,108384,107179,105709,108885,109648,108033,108240,109233,108287,108947,111287,116031,117579,117464,119135,119879,117769,118718,119275,118022,117916,117339,117437,120011,118813,118347,117653,117962,119469,118051,117926,117834,115750,113243,112522,114226,115051,114133,115030,117515,116675,116495,119310,118712,120107,123360,118394,117446,117460,117490,116265,112870,114263,112472,116891,115392,113478,110136,111788,111273,112581,108362,108827,108269,109244,111238,111759,110747,110669,110223,111144,112098,111531,113988,115533,116108,115981,115342,115387,116837,116477,117125,115702,115759,115292,112741,112025,113339,109021,109696,109679,112203,114379,114065,118668,120612,122308,122441,123519,124728,121395,123345,121695,112996,110764,115090,115265,113078,110804,108206,106476,107220,108684,110580,108372,107595,110111,111039,111668,114551,114101,112925,110038,108306,109554,110047,110530,106548,101466,103865,101284,103275,102286,104705,105972,103015,101635,99618,94509,95539,94187,92102,92911,91474,86527,85060,84679,86803,88277,87331,90477,91325,90913,90832,90382,86291,91300,93472,92103,89348,89249,90405,90649,92695,92036,92531,90275,90264,88164,86412,87843,86215,85460,88095,88324,88636,88539,87423,87605,87172,87296,87810,87870,87119,88390,87496,88728,89952,90590,91501,93876,93712,91273,91031,90510,90382,90872,91195,95366,96942,95577,95521,95113,93636,92560,88316,89374,89464,89493,89089,86567,88247,89135,89168,84530,84130,78635,76888,78666,75662,73000,62795,70531,69246,70283,70094,68802,67053,66207,68812,69791,68792,68867,67468,66425,66973,67992,67966,67612,64630,64059,67994,67488,65868,66985,65771,68821,68336,72691,70896,68114,67269,65975,68453,69963,70196,70529,70949,71218,72831,74876,73928,71259,69921,70502,68910,67860,70883,70519,71301,68779,66359,66321,65954,66731,68215,68102,66890,66944,67290,68999,68857,71940,71110,71812,72980,73071,70746,74447,74184,74818,75178,77108,75737,73825,75870,76345,78208,78269,77466,77639,78660,77373,76323,75745,76310,78232,78690,78565,79844,80913,81447,80017,80199,80665,82193,81736,80491,79284,81075,79062,78118,77412,76949,76757,77470.5,77554,75451.01,76655.99,76974.88,77254.92,75820.94,74330.48,73519.16,73373.29,73762.15,73567.99,71313.86,66668.6,64045.64,63814.8,61042.14,60858.64,63315.72,63061.78,61685.44,61456.49,63558.21,63531.04,64440,65712.5,66282.05,65612.86,64443.27,62889.92,63487.34,64245.72,63237.18,63948.96,62651.43,60987,59696.26,60019.38,59940.07,59473.29,60163.86,58526.17,59963.46,61479.1,62522.46,63086.18,63587.06,64000.1,63311.3,62237.84,63185.92,64114.25,63780.01,63743.46,62256.81,64975.72,64713.83,63788.02,63891.98,64792.35,64681.58,65212.6,66518.68,66082.49,65050.48,64086.59,64307.9,65338.88,63697.72,63850.53,63894.39,64716.76,62817.96,62759.82,63499.99,63460.01,64056.48,64600.22,64255.55,64877.77,64908.72,64857.27,63911.16,63542.82,63406.33,63418.04,62975.97,63025.94,62831.66,64484.76,64686.09,69297.78,73007.7,78325.11,77065.64,77716.48,78986.06,78534.93,79022.66,80278.98,77835.18,78235.02,77701.7,78571.17,77397.43,77301.83,81265,79676.6,79830.42,80338.98,79090.41,78449,78281.65,76528.75,77212.48,77269.22,76808.69,78185.01,75577.29,76138.6,76354.94,80878.77,81235.14,81151.65,86586.52,86201.35,84384.54,84383.03,84089.54,84433.05,84457.2,83461.65,83629.41,83562.58,84852.65,84500.84,84746.87,86510.16,85756.06,85553.52,83274.86,81676.02,82562.2,82922.78,83679.01,81745.86,83093.57,81574.32,82131.1,81501.1,81384.63,82001.58,81840.01,82946.03,84023.24,81315.35,81076.46,80771.95,80048.21,80005.52,80811,81250.12,77792.67,77187.27,77429.98,78233.25,76674.25,77345,80434.13,75971.22,75746.53,75747.4,74742.52,75266.85,73697.92,73915.03,71374.07,68225.9,64113.69,65312.48,64821.9,64877.24,62976.18,61914.05,58813.83,60078.34,61169.55,61209.32,59743.5,60382.11,60492.37,59872.5,59317.99,59942.1,59539.14,59625.05,58862.98,52758.53,45413.76,43025.04,46405.63,47408.34,47287.13,50430.51,46872.81,46933.54,47605.73,47577.02,45693.17,44240.93,43976.27,44770.96,45700,47043.62,46406.22,44988.9,47965.23],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,2,1,2,6,3,3,3,3,3,3,3,2,2,3,1,1,1,1,1,1,1,2,2,2,4,4,3,4,4,4,4,4,4,4,4,4,5,9,9,8,8,8,8,9,9,9,8,8,5,8,8,8,8,8,8,8,11,8,8,8,8,8,8,8,11,11,11,11,11,12,9,12,11,11,11,14,14,14,14,14,13,13,14,14,14,12,11,10,13,11,12,10,13,12,14,14,14,13,13,14,13,15,15,15,15,13,15,15,13,15,13,13,15,13,13,13,13,13,13,13,12,14,14,13,13,13,14,12,13,13,11,12,12,12,14,14,13,14,10,7,8,7,7,7,7,7,8,8,8,8,8,5,5,3,3,2,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,8,3,3,4,3,3,3,3,3,3,3,3,3,3,2,2,2,6,6,6,6,10,8,8,8,8,5,8,8,8,5,7,8,5,8,10,8,5,8,8,5,8,8,5,5,4,3,2,2,2,2,8,8,8,8,8,8,8,8,8,8,8,5,5,5,4,4,4,4,3,8,7,7,7,3,3,2,2,4,3,2,2,2,2,2,2,3,3,3,3,3,6,3,4,4,4,4,4,4,4,4,4,4,3,5,4,4,4,4,4,4,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3,2,3,3,3,3,3,3,3,5,4,4,3,3,4,3,5,4,5,4,4,4,4,3,4,3,3,4,3,3,3,3,3,3,5,3,3,3,4,4,3,2,0,1,1,1,1,1,2,2,2,2,2,1,1,2,2,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,0,0,0,0,0,0,0,0,1,1,1,0,0,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,3,3,2,2,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,2,2,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,1,1,1,1,1,0,1,1,1,2,2,2,2,2,2,2,3,2,3,3,3,4,4,4,4,3,3,2,1,1,1,1,1,2,3,3,3,3,3,3,3,2,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,1,1,1,1,1,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,2,2,2,2,2,2,2,2,3,4,4,5,5,5,4,4,3,3,3,3,4,4,4,3,3,5,5,5,5,5,5,5,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,2,3,3,3,3,3,4,3,3,3,2,7,7,7,8,8,4,6,8,8,8,9,9,8,8,9,10,13,13,13,14,8,7,7,7,7,6,5,6,7,7,6,6,7,7,7,9,9,10,10,9,9,13,10,10,14,14,14,14,11,7,8,6,5,5,6,3,2,5,5,5,6,6,6,8,9,8,6,6,6,7,7,8,7,7,7,7,8,9,7,6,6,8,8,10,8,8,8,6,9,9,13,16,14,11,13,10,10,9,12,10,13,13,13,13,10,13,13,17,17,17,17,17,17,17,17,16,18,20,24,21,21,21,21,20,21,20,20,20,18,18,16,15,20,21,21,20,21,21,21,20,21,20,19,20,20,20,20,20,18,13,19,17,16,17,15,14,15,17,15,15,15,15,13,13,14,12,12,12,12,12,11,11,11,11,10,10,10,10,11,11,11,15,14,14,14,13,13,16,16,16,16,16,16,16,16,17,16,15,15,12,14,15,16,16,16,16,17,18,20,19,18,19,18,18,18,16,17,17,18,17,18,18,17,18,15,16,15,15,16,15,17,15,12,15,15,15,15,15,15,15,15,15,16,16,16,16,15,16,12,15,15,16,15,15,16,16,17,16,16,17,17,17,17,16,16,16,16,16,16,16,13,13,13,13,13,13,13,12,12,14,14,12,12,12,12,10,10,10,11,11,11,11,10,10,11,11,7,7,8,8,8,11,11,12,11,11,11,11,11,9,8,8,7,7,8,9,10,11,11,12,12,12,12,12,12,12,11,11,11,11,12,14,14,14,15,16,16,16,16,16,13,16,15,15,15,15,15,15,15,15,15,15,12,12,12,13,16,16,14,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,14,16,16,14,14,13,13,13,12,13,14,13,12,12,13,13,13,13,13,11,12,12,10,11,10,7,7,6,6,6,6,6,5,4,4,4,4,4,4,3,3,3,3,3,4,5,5,5,5,5,4,4,4,4,5,4,4,5,5,4,4,4,4,4,4,5,5,4,5,3,3,4,4,4,3,2,2,2,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,2,2,3,2,2,2,3,4,4,4,4,4,4,4,4,3,3,3,3,4,4,4,4,4,4,4,3,3,4,4,4,6,5,5,4,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,2,2,2,2,2,2,2,2,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,4,4,4,4,4,4,4,3,3,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,2,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,2,2,2,3,3,3,3,3,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,1,1,1,0,0,0,0,1,1,1,2,1,2,2,4,3,3,2,2,3,2,2,2,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,2,2,3,3,3,3,3,3,2,2,3,3,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,4,4,4,4,4,4,4,3,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,1,1,1,3,2,2,1,1,2,4,4,4,4,4,4,4,4,4,4,3,3,3,3,3,3,3,3,5,5,6,6,6,6,6,6,6,6,6,5,5,6,6,6,6,6,6,6,6,6,5,5,5,5,5,5,5,5,6,5,6,6,6,5,5,4,4,3,3,2,2,2,2,2,2,2,1,2,2,2,2,2,3,3,3,3,3,4,4,4,4,4,4,4,4,5,4,5,3,4,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,3,4,4,4,3,3,4,4,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,8,8,8,8,5,10,8,15,15,17,18,19,20,18,17,17,18,16,17,17,15,18,19,19,20,19,20,21,20,21,23,21,21,21,21,19,15,18,15,15,13,17,18,18,15,16,17,18,18,15,19,18,18,16,16,16,15,20,19,21,21,19,21,18,17,18,17,18,17,19,18,17,18,17,18,19,20,19,18,18,18,19,18,18,19,19,17,17,17,17,18,17,17,18,17,17,15,14,13,14,13,13,15,15,15,15,15,15,15,17,17,15,14,14,15,13,13,14,14,14,14,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,7,6,6,6,6,7,7,7,7,7,7,7,8,8,7,7,7,7,7,7,7,6,6,6,7,7,7,7,7,6,6,6,6,6,5,5,4,4,3,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,2,2,2,2,2,2,2,4,5,5,4,4,5,4,4,3,2,2,2,2,2,2,3,3,6,7,5,1,1,1,1,1,1,0,0,0,0,1,1,1,2,2,1,2,2,1,1,1,2,2,2,2,3,5,6,6,6,7,7,6,6,5,5,6,6,6,6,6,7,7,7,7,7,7,8,7,8,7,9,10,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,7,7,7,5,5,5,5,5,5,5,5,4,4,4,3,3,4,4,3,3,3,3,3,4,4,3,3,3,3,3,2,1,1,1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1,1,1,1,2,2,3,3,3,3,3,2,3,3,4,4,4,4,4,4,14,12,16,15,18,16,16,9,9,10,11,9,6,9,6,9,10,12,10,9,8,7,7,7,7,6,6,5,5,7,7,8,7,7,8,7,7,6,7,7,7,7,5,5,6,6,6,5,4,4,4,3,3,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,4,4,5,5,5,5,6,4,5,5,4,4,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,3,3,3,3,3,3,3,3,3,3,4,3,4,4,4,4,4,4,4,4,4,4,4,5,4,4,4,4,5,4,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,2,2,2,1,1,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,1,1,1,2,2,3,2,2,2,0,2,3,3,3,4,3,3,3,3,2,1,2,2,2,5,5,5,6,6,5,5,5,5,5,5,4,5,5,5,5,4,5,5,5,5,5,5,5,4,5,5,5,5,4,4,5,5,6,4,5,5,5,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,3,3,3,2,3,2,2,2,3,4,5,3,3,3,3,3,3,3,3,3,3,3,4,6,6,6,6,6,6,6,5,5,5,5,2,4,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,4,4,4,4,4,3,3,4,0,0,0,1,3,3,4,4,4,1,3,3,3,4,3,3,1,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,3,3,2,1,1,1,1,1,2,1,1,1,1,1,2,3,3,3,3,3,5,4,5,6,5,5,5,5,7,7,8,8,9,8,7,6,6,7,7,6,7,9,7,10,9,9,9,10,9,9,8,7,8,7,9,8,9,7,7,8,8,8,9,9,15,16,15,17,17,20,17,17,17,16,16,16,15,16,17,18,17,19,18,17,17,17,17,17,16,16,16,15,19,19,19,18,18,18,17,17,11,10,9,11,12,10,15,15,9,9,9,10,10,10,10,10,12,10,10,10,9,10,9,9,9,9,9,9,9,9,9,16,16,16,16,16,16,16,18,18,17,16,17,16,17,17,17,16,16,20,18,18,15,12,12,11,16,17,16,17,16,16,17,18,19,17,17,18,19,16,19,16,17,16,16,18,16,16,16,16,16,16,16,18,18,19,16,16,18,16,16,16,18,18,16,16,16,16,17,15,15,15,15,15,15,15,15,15,10,9,14,15,18,22,19,21,18,19,19,18,18,19,19,17,17,19,18,18,18,19,19,19,19,19,16,16,17,17,15,16,16,16,15,15,15,15,16,15,15,16,18,16,16,18,16,16,16,16,17,16,16,19,18,18,18,18,18,16,16,16,16,16,16,16,16,16,16,16,11,9,9,9,9,9,9,9,8,8,8,8,8,8,9,7,8,8,8,8,8,8,7,7,8,8,8,8,8,8,9,9,8,8,8,8,8,8,8,8,7,7,7,8,7,7,8,8,8,8,8,7,8,9,9,10,10,10,9,10,9,8,8,6,6,5,4,3,3,3,3,3,3,3,3,3,6,6,6,6,5,5,4,3,5,4,4,4,4,4,4,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,3,3,3,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,3,4,3,3,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,5,4,6,5,5,4,4,4,4,3,4,4,5,5,5,5,5,7,8,7,7,7,7,7,7,7,7,8,8,6,7,8,8,8,9,9,8,8,8,8,9,8,8,9,9,8,7,7,7,7,6,7,7,7,7,6,7,7,7,7,6,6,5,6,6,5,6,5,4,4,5,5,5,5,6,5,5,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,2,1,1,1,1,1,1,1,1,1,1,2,1,1,2,1,2,2,2,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,4,3,3,3,3,3,3,3,3,4,4,4,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,3,4,4,4,4,4,4,3,3,3,3,3,3,4,4,4,4,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,3,3,3,3,3,3,3,3,2,2,3,2,3,4,4,4,4,4,4,3,2,3,3,3,3,3,3,3,3,3,3,3,2,3,3,3,3,3,3,2,1,1,1,1,1,1,1,1,1,0,0,0,0,1,1,1,1,0,1,1,1,1,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,1,1,2,2,2,2,2,2,2,2,2,3,3,1,2,3,2,3,3,3,3,3,3,3,2,2,2,2,2,2,3,3,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,1,0,0,1,1,1,1,0,0,1,2,2,1,2,2,2,1,2,2,2,1,2,1,1,1,1,0,0,0,0,1,1,1,1,1,2,2,2,2,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,2,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,4,3,3,3,5,5,4,3,2,3,2,2,2,2,2,4,3,3,2,3,3,3,3,3,2,2,2,2,3,4,3,4,4,3,3,3,3,5,5,5,5,5,5,5,5,5,5,5,5,6,5,5,5,5,6,6,5,5,4,4,4,3,3,3,3,4,4,4,5,5,5,5,5,5,6,6,8,8,8,8,9,9,10,11,10,10,11,10,11,11,11,11,10,11,11,11,11,11,11,11,11,10,10,10,10,10,11,10,10,10,11,11,11,12,10,10,9,9,9,9,9,9,9,9,9,9,8,9,8,8,9,9,8,10,10,9,10,9,10,9,8,8,7,7,6,6,6,7,7,7,7,7,6,7,7,8,7,7,7,7,7,6,6,6,7,6,6,6,4,4,4,4,4,4,4,5,5,5,5,5,5,5,4,5,6,6,6,6,6,6,6,6,7,8,8,8,8,8,8,8,10,11,12,8,11,12,13,8,8,8,8,8,8,8,10,8,9,7,8,10,12,12,12,11,12,12,12,11,11,8,8,8,8,8,9,8,8,8,8,11,8,8,8,8,8,8,8,7,8,8,8,6,6,6,7,7,7,8,9,9,8,8,8,7,7,7,7,7,7,8,8,8,9,11,8,8,7,6,5,5,5,4,3,4,4,4,5,5,6,6,5,5,6,5,5,5,5,5,5,5,5,4,4,4,4,4,5,6,6,5,5,5,5,4,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,5,4,4,6,5,5,6,6,6,6,6,6,6,6,7,10,9,9,8,10,11,10,10,10,10,10,10,10,10,11,10,10,10,10,14,19,19,19,18,19,18,19,19,18,18,19,19,19,19,19,16,17,18,13],"o":[2,2,2,2,2,2,2,2,2,2,2,0,0,4,3,3,2,0,0,3,4,4,4,3,3,3,2,2,2,3,4,5,5,5,5,5,5,5,5,6,5,5,5,5,5,5,5,5,3,3,2,1,2,2,5,4,4,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,3,3,2,3,4,5,5,5,5,5,6,7,7,7,7,7,7,4,4,6,6,6,8,8,8,8,6,6,8,6,4,4,2,4,4,4,6,7,7,4,4,4,6,4,6,7,8,8,8,8,8,8,8,6,2,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,2,2,0,2,0,0,2,2,2,2,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,2,2,2,2,2,2,2,3,3,3,1,3,3,3,4,1,3,3,3,1,3,4,5,7,9,8,4,7,7,7,8,8,8,8,8,9,11,12,12,11,12,15,15,15,9,5,4,4,3,2,2,4,4,4,5,5,5,5,7,5,5,4,5,5,5,3,3,2,3,3,3,3,2,2,2,3,2,2,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,2,2,2,2,2,2,2,2,0,0,2,2,2,2,2,2,2,2,2,2,3,4,7,6,6,7,8,8,10,9,11,12,14,14,14,15,15,15,15,15,15,15,15,15,15,12,14,14,15,12,8,7,7,8,10,7,7,7,7,8,9,9,6,9,8,6,6,6,6,8,9,7,6,6,6,7,7,5,5,6,7,7,7,7,6,6,6,6,5,5,5,4,4,4,5,4,4,4,3,3,4,4,3,4,4,2,2,2,2,2,2,3,4,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,2,2,2,0,2,2,0,0,2,2,2,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,0,0,2,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,2,0,2,2,2,2,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,2,2,0,2,2,2,2,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,0,3,2,2,2,3,2,3,3,3,3,3,3,3,1,1,1,1,1,1,1,1,3,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,3,1,3,2,2,0,0,0,2,0,0,2,1,1,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,2,4,4,2,2,4,4,4,4,4,4,4,4,3,4,1,3,1,3,3,3,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,4,2,1,1,1,1,3,3,3,3,3,3,4,4,4,4,3,3,3,4,4,4,4,1,3,3,3,3,4,4,4,4,5,5,5,5,5,5,5,3,1,1,1,1,1,4,5,5,5,5,5,5,5,5,5,5,5,7,6,7,6,9,10,10,11,11,13,15,16,14,16,16,16,14,13,16,16,16,17,14,13,9,9,9,9,8,8,9,7,7,8,8,8,8,8,8,11,11,9,7,8,8,6,6,6,6,6,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,2,0,0,0,0,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,0,2,2,2,2,2,2,2,2,2,2,3,2,2,3,3,2,2,2,3,2,3,2,3,3,2,3,3,3,2,3,2,1,3,3,3,4,4,3,3,3,3,3,1,0,1,0,3,3,3,3,3,3,3,3,3,3,2,3,2,3,4,3,4,4,5,5,5,5,6,5,6,6,7,7,7,6,5,1,5,5,2,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,2,2,2,3,2,4,5,4,5,5,5,5,5,5,6,6,8,8,8,6,2,1,0,0,0,0,3,0,3,0,0,0,3,3,3,3,4,3,6,5,3,3,3,3,3,3,3,0,0,0,0,0,2,0,3,3,3,3,3,2,2,3,2,0,2,2,2,2,2,4,4,3,2,2,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,2,2,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,3,1,3,2,2,2,2,2,2,2,2,2,2,2,2,0,1,1,3,3,3,1,3,2,0,0,0,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,3,2,2,2,2,2,3,3,3,3,3,1,3,1,1,3,1,1,1,1,3,3,3,3,3,1,3,3,1,1,1,1,3,3,3,1,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,2,0,2,0,0,0,0,0,0,0,2,2,2,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,1,1,1,1,1,1,3,3,3,3,0,0,1,1,3,3,3,3,3,2,2,2,2,2,2,2,3,2,3,2,2,3,3,2,0,0,2,2,2,2,2,0,2,2,0,2,2,2,0,0,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,0,2,2,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,2,2,2,0,0,0,2,2,2,2,2,2,2,0,0,2,0,0,0,0,1,1,1,3,3,3,3,2,2,2,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,2,2,2,0,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,3,3,3,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1]}</script>
+
+<script id="engine">
+/* Pure calculation. No DOM. On the live site, swap the built-in data for the archive branch's daily/summary.csv. */
+function makeEngine(data){
+  const P=data.p,U=data.u,O=data.o,N=P.length,FEE=0.001,DAY=864e5;
+  const t0=Date.UTC(+data.start.slice(0,4),+data.start.slice(5,7)-1,+data.start.slice(8,10));
+  const dateAt=i=>new Date(t0+i*DAY);
+  const idxOf=(y,m,d)=>Math.max(0,Math.min(N-1,Math.round((Date.UTC(y,m-1,d)-t0)/DAY)));
+  const first=new Uint8Array(N);
+  for(let i=0;i<N;i++) if(dateAt(i).getUTCDate()===1) first[i]=1;
+
+  /* Signal is read at the close of day i. The order fills at the close of day i+1.
+     Buy line on: all cash goes to BTC. Sell line on: all BTC goes to cash.
+     Benchmark: starting amount bought on day one, every top-up bought the day it arrives. */
+  function simulate(o){
+    const s=o.s,n=N-s,eq=new Float64Array(n),bench=new Float64Array(n),paid=new Float64Array(n),inb=new Uint8Array(n),trades=[];
+    let cash=o.cap,btc=0,contrib=o.cap,hb=o.cap>0?o.cap*(1-FEE)/P[s]:0,pend=null;
+    for(let i=s;i<N;i++){
+      if(i>s&&o.dca>0&&(o.freq==='m'?first[i]===1:(i-s)%7===0)){cash+=o.dca;contrib+=o.dca;hb+=o.dca*(1-FEE)/P[i]}
+      if(pend==='buy'&&cash>0){const q=cash*(1-FEE)/P[i];btc+=q;trades.push({i,type:'buy',price:P[i],usd:cash,btc:q});cash=0}
+      else if(pend==='sell'&&btc>0){const usd=btc*P[i]*(1-FEE);trades.push({i,type:'sell',price:P[i],usd,btc});cash+=usd;btc=0}
+      pend=null;
+      if(o.sellOn&&O[i]>=o.sellN){if(btc>0)pend='sell'}
+      else if(U[i]>=o.buyN&&cash>0)pend='buy';
+      const j=i-s;eq[j]=cash+btc*P[i];bench[j]=hb*P[i];paid[j]=contrib;inb[j]=btc>0?1:0;
+    }
+    const dd=a=>{let pk=0,m=0;for(let j=0;j<a.length;j++){if(a[j]>pk)pk=a[j];if(pk>0){const x=a[j]/pk-1;if(x<m)m=x}}return m};
+    return {s,eq,bench,paid,inb,trades,final:eq[n-1],benchFinal:bench[n-1],contrib,mdd:dd(eq),benchMdd:dd(bench),btc,cash,pend};
+  }
+
+  /* Consecutive fills of the same kind become one row (DCA buys many times inside one zone). */
+  function groups(trades){
+    const g=[];
+    for(const t of trades){
+      const l=g[g.length-1];
+      if(l&&l.type===t.type){l.i1=t.i;l.count++;l.usd+=t.usd;l.btc+=t.btc}
+      else g.push({type:t.type,i0:t.i,i1:t.i,count:1,usd:t.usd,btc:t.btc});
+    }
+    /* price of the row: the fill price, or the average fill price of a run of buys */
+    for(const x of g)x.price=x.count===1?P[x.i0]:x.type==='buy'?x.usd/x.btc*(1-FEE):x.usd/x.btc/(1-FEE);
+    return g;
+  }
+
+  /* Completed buy-to-sell cycles of the all-in / all-out rule over the whole record. */
+  function roundTrips(buyN,sellN){
+    const t=simulate({s:0,cap:1,dca:0,freq:'w',buyN,sellN,sellOn:true}).trades,trips=[];
+    let open=null;
+    for(const x of t){
+      if(x.type==='buy')open=x;
+      else if(open){trips.push({bi:open.i,bp:open.price,si:x.i,sp:x.price,mult:x.price/open.price,days:x.i-open.i});open=null}
+    }
+    let maxO=0;
+    if(open)for(let i=open.i;i<N;i++)if(O[i]>maxO)maxO=O[i];
+    return {trips,open:open?{bi:open.i,bp:open.price,maxO}:null};
+  }
+
+  /* Forward returns after every day that meets a condition. */
+  function forward(cond,h){
+    const xs=[];
+    for(let i=0;i<N-h;i++)if(cond(i))xs.push(P[i+h]/P[i]-1);
+    if(!xs.length)return null;
+    xs.sort((a,b)=>a-b);
+    const n=xs.length,med=n%2?xs[(n-1)/2]:(xs[n/2-1]+xs[n/2])/2;
+    let up=0;for(const x of xs)if(x>0)up++;
+    return {n,med,worst:xs[0],best:xs[n-1],up:up/n};
+  }
+  function episodes(cond){
+    let days=0,ep=0,last=-999;
+    for(let i=0;i<N;i++)if(cond(i)){days++;if(i-last>30)ep++;last=i}
+    return {days,ep};
+  }
+  /* Market cycles: the lowest and the highest daily close inside fixed calendar windows. */
+  const WIN=[['2011-06-10','2012-06-30','2013-01-01','2014-06-30'],['2014-07-01','2015-12-31','2017-01-01','2018-06-30'],['2018-07-01','2019-06-30','2021-01-01','2022-03-31'],['2022-04-01','2023-06-30','2024-06-01','2026-03-31']];
+  const ix=s=>idxOf(+s.slice(0,4),+s.slice(5,7),+s.slice(8,10));
+  const extreme=(a,b,sign)=>{let k=a;for(let i=a+1;i<=b;i++)if(sign*(P[i]-P[k])>0)k=i;return k};
+  const market=WIN.map(w=>({lo:extreme(ix(w[0]),ix(w[1]),-1),hi:extreme(ix(w[2]),ix(w[3]),1)}));
+  const lastHi=market[market.length-1].hi,curLo=extreme(lastHi,N-1,-1);
+
+  /* What the all-in / all-out rule did inside each market cycle. A round trip belongs to the cycle its buy falls in:
+     after the previous cycle's high, up to and including this cycle's high. */
+  function cycleView(buyN,sellN,sellOn){
+    const t=simulate({s:0,cap:1,dca:0,freq:'w',buyN,sellN,sellOn}).trades,trips=[];
+    let open=null;
+    for(const x of t){if(x.type==='buy')open={bi:x.i,bp:x.price};else if(open){trips.push({bi:open.bi,bp:open.bp,si:x.i,sp:x.price});open=null}}
+    const rows=market.map((m,k)=>{
+      const a=k?market[k-1].hi:-1,b=m.hi,mine=trips.filter(x=>x.bi>a&&x.bi<=b);
+      return {lo:m.lo,hi:m.hi,mult:P[m.hi]/P[m.lo],trips:mine,open:open&&open.bi>a&&open.bi<=b?open:null,gain:mine.reduce((g,x)=>g*x.sp/x.bp,1)};
+    });
+    return {rows,cur:{lo:curLo,trips:trips.filter(x=>x.bi>lastHi),open:open&&open.bi>lastHi?open:null},carried:open&&open.bi<=lastHi?open:null,lastHi};
+  }
+
+  /* Scenarios for the cycle now starting. Every figure is a ratio from past cycles applied to a starting price. */
+  function estimate(view){
+    const R=view.rows,L=R[R.length-1],K=R[R.length-2];
+    /* where the rule's last sale of a cycle stood against that cycle's low; none if it never sold or is still holding */
+    const exit=r=>{const t=r.trips;if(t.length!==1||r.open)return null;const s=t[0];return {x:s.sp/P[r.lo],days:s.si-r.lo,sale:s,n:t.length,row:r}};
+    const e4=exit(L),e3=exit(K);
+    const base=view.cur.open?{i:view.cur.open.bi,p:view.cur.open.bp,bought:true}:{i:N-1,p:P[N-1],bought:false};
+    const m4=R[R.length-1].mult,m3=R[R.length-2].mult,lowP=P[curLo];
+    const spans=R.slice(-3).map(r=>r.hi-r.lo).sort((a,b)=>a-b);
+    const out={base,lowI:curLo,lowP,highDays:spans[1],highDaysMin:spans[0],highDaysMax:spans[2],rule:[],hold:[],why:e4?null:L.open?'holding':L.trips.length>1?'many':'none',lowerCut:!!(e4&&e3&&e4.x<e3.x&&e4.x*e4.x/e3.x<1),maxO:Math.max(...O.slice(L.lo,L.hi+1))};
+    if(e4){
+      out.rule.push({key:'same',x:e4.x,price:lowP*e4.x,mult:lowP*e4.x/base.p,days:e4.days,from:e4});
+      if(e3&&e4.x<e3.x&&e4.x*e4.x/e3.x>=1){const x=e4.x*e4.x/e3.x;out.rule.push({key:'lower',x,price:lowP*x,mult:lowP*x/base.p,from:e4,prev:e3})}
+    }
+    out.hold.push({key:'repeat',marketMult:m4,price:lowP*m4,mult:lowP*m4/base.p});
+    out.hold.push({key:'shrink',marketMult:m4*m4/m3,price:lowP*m4*m4/m3,mult:lowP*m4*m4/m3/base.p});
+    const drop=P[R[R.length-1].lo]/P[R[R.length-2].hi]-1;
+    const dp=P[lastHi]*(1+drop);
+    out.down={drop,price:dp,mult:dp/base.p,soFar:lowP/P[lastHi]-1,then:e4?{price:dp*e4.x,mult:dp*e4.x/base.p}:null};
+    return out;
+  }
+  return {P,U,O,N,FEE,dateAt,idxOf,simulate,groups,roundTrips,forward,episodes,cycleView,estimate,liveFrom:data.liveFrom,px:data.px};
+}
+if(typeof module!=='undefined')module.exports={makeEngine};
+</script>
+
+<script>
+function boot(DATA){
+const $=id=>document.getElementById(id);
+const E=makeEngine(DATA);
+const {P,U,O,N}=E;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fDate=i=>{const d=E.dateAt(i);return d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear()};
+const fISO=i=>E.dateAt(i).toISOString().slice(0,10);
+const grp=(v,d)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function fUSD(v){
+  if(!isFinite(v))return '–';
+  const a=Math.abs(v),sg=v<0?'−':'';
+  if(a>=1e9)return sg+'$'+grp(a/1e9,2)+'B';
+  if(a>=1e7)return sg+'$'+grp(a/1e6,1)+'M';
+  if(a>=1e6)return sg+'$'+grp(a/1e6,2)+'M';
+  if(a>=100)return sg+'$'+grp(a,0);
+  return sg+'$'+grp(a,2);
+}
+function fAxis(v){
+  if(v>=1e9)return '$'+(+(v/1e9).toPrecision(2))+'B';
+  if(v>=1e6)return '$'+(+(v/1e6).toPrecision(2))+'M';
+  if(v>=1e3)return '$'+(+(v/1e3).toPrecision(2))+'k';
+  return '$'+(+v.toPrecision(2));
+}
+const fX=m=>!isFinite(m)?'–':'×'+(m>=100?grp(m,0):m>=10?grp(m,1):grp(m,2));
+const fPct=(x,sign)=>!isFinite(x)?'–':(x<0?'−':sign?'+':'')+grp(Math.abs(x)*100,0)+'%';
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+function fillTable(id,head,rows){
+  const t=$(id),th=t.tHead,tb=t.tBodies[0];th.textContent='';tb.textContent='';
+  const hr=th.insertRow();for(const h of head){const c=document.createElement('th');c.scope='col';c.textContent=h;hr.appendChild(c)}
+  for(const r of rows){const tr=tb.insertRow();if(r.cls)tr.className=r.cls;for(const c of r.cells){const td=tr.insertCell();if(c instanceof Node)td.appendChild(c);else td.textContent=c}}
+}
+
+/* Start years */
+const y0=+E.dateAt(0).getUTCFullYear(),yLast=E.dateAt(N-1).getUTCFullYear()-1;
+for(let y=y0;y<=yLast;y++){const o=el('option',null,String(y));o.value=y;if(y===2018)o.selected=true;$('start').appendChild(o)}
+
+let logScale=true,sim=null,st=null,G=[];
+
+function state(){
+  const amt=Math.max(0,+$('amt').value||0),dcaOn=$('dcaOn').checked;
+  return {amt,y:+$('start').value,buyN:+$('buyN').value,sellN:+$('sellN').value,sellOn:!$('sellOff').checked,dca:dcaOn?Math.max(0,+$('dcaAmt').value||0):0,freq:$('dcaFreq').value};
+}
+const run=(s,y)=>E.simulate({s:E.idxOf(y,1,1),cap:s.amt,dca:s.dca,freq:s.freq,buyN:s.buyN,sellN:s.sellN,sellOn:s.sellOn});
+
+function render(){
+  st=state();
+  $('buyOut').textContent=st.buyN;$('sellOut').textContent=st.sellN;
+  for(const b of $('buyChips').querySelectorAll('.chip'))b.setAttribute('aria-pressed',+b.dataset.v===st.buyN);
+  for(const b of $('sellChips').querySelectorAll('.chip'))b.setAttribute('aria-pressed',st.sellOn&&+b.dataset.v===st.sellN);
+  $('sellN').disabled=!st.sellOn;
+  $('dcaRow').classList.toggle('off',!$('dcaOn').checked);
+  const isDca=st.dca>0,benchName=isDca?'Plain DCA':'Buy and hold',benchLow=isDca?'plain DCA':'buy and hold';
+  sim=run(st,st.y);G=E.groups(sim.trades);
+  const has=sim.contrib>0,mult=has?sim.final/sim.contrib:NaN,bmult=has?sim.benchFinal/sim.contrib:NaN;
+
+  /* verdict */
+  const v=$('verdict');v.className='verdict';
+  if(!has){$('vPill').textContent='No money in';$('vText').textContent='Enter a starting amount or a regular top-up.'}
+  else if(!sim.trades.length){$('vPill').textContent='Never bought';$('vText').textContent='The buy line was not reached after 1 January '+st.y+'. The money stayed in cash.'}
+  else{
+    const r=sim.final/sim.benchFinal;
+    const times=x=>fX(x).slice(1)+' times';
+    if(r>=1.05){v.classList.add('win');$('vPill').textContent='Rule ahead';$('vText').textContent='Your rule ends with '+times(r)+' the money of '+benchLow+' from the same start.'}
+    else if(r<=0.95){v.classList.add('lose');$('vPill').textContent=benchName+' ahead';$('vText').textContent=benchName+' ends with '+times(1/r)+' the money of your rule from the same start.'}
+    else{$('vPill').textContent='About level';$('vText').textContent='Your rule and '+benchLow+' end within 5% of each other.'}
+  }
+
+  /* tiles */
+  const lastG=G[G.length-1];
+  $('t1k').textContent=isDca?'Your rule, value today':'Your '+fUSD(st.amt)+' with this rule is now';
+  $('t1v').textContent=has?fUSD(sim.final):'–';
+  $('t1s').textContent=has?fX(mult)+' of money in · '+(sim.btc>0?'in BTC since '+fDate(lastG.i0):lastG?'in cash since '+fDate(lastG.i0):'in cash, waiting for the buy line'):'';
+  $('t2k').textContent=isDca?'Plain DCA, value today':'Buy and hold from the same day';
+  $('t2v').textContent=has?fUSD(sim.benchFinal):'–';
+  $('t2s').textContent=has?fX(bmult)+' of money in':'';
+  if(isDca){$('t3k').textContent='Money paid in';$('t3v').textContent=fUSD(sim.contrib);$('t3s').textContent=fUSD(st.amt)+' at the start + '+fUSD(st.dca)+(st.freq==='m'?' a month':' a week')}
+  else{$('t3k').textContent='Deepest drop along the way';$('t3v').textContent=has?fPct(sim.mdd):'–';$('t3s').textContent='Buy and hold: '+(has?fPct(sim.benchMdd):'–')}
+  const nb=G.filter(g=>g.type==='buy').length,ns=G.filter(g=>g.type==='sell').length;
+  $('t4k').textContent='Trades';
+  $('t4v').textContent=nb+(nb===1?' buy':' buys')+' · '+ns+(ns===1?' sell':' sells');
+  $('t4s').textContent=sim.pend==='buy'?'Buy line is on at the latest close':sim.pend==='sell'?'Sell line is on at the latest close':sim.btc>0?'Holding '+grp(sim.btc,sim.btc>=10?2:4)+' BTC':'Holding cash';
+
+  /* chart */
+  $('chSub').textContent='From 1 January '+st.y+' to '+fDate(N-1)+'. Shaded days are the days your buy line or sell line was on.';
+  const lg=$('legend');lg.textContent='';
+  const li=(c,t)=>{const s=el('span');s.appendChild(el('i',c));s.appendChild(document.createTextNode(t));lg.appendChild(s)};
+  li('lk','Your rule');li('lk b',benchName);if(isDca)li('lk p','Money paid in');
+  li('sw','Buy line on ('+st.buyN+'+)');if(st.sellOn)li('sw o','Sell line on ('+st.sellN+'+)');
+  const mk=el('span',null,'▲ buy   ▼ sell');lg.appendChild(mk);
+  draw();
+
+  /* trades */
+  $('trSub').textContent=isDca?'Top-ups bought inside one buy period are shown as one row, at the average price.':'One row per order. Each order fills at the daily close after the signal.';
+  const rows=[];let lastBuy=null;
+  G.forEach((g,k)=>{
+    const tag=el('span','tag '+g.type,g.type==='buy'?'Buy':'Sell');
+    let res='';
+    if(g.type==='buy')lastBuy=g;else if(lastBuy){res=fX(g.price/lastBuy.price)+' in '+grp(g.i0-lastBuy.i0,0)+' days'}
+    const when=g.count>1?fDate(g.i0)+' to '+fDate(g.i1)+' ('+g.count+' buys)':fDate(g.i0);
+    rows.push({cells:[when,tag,fUSD(g.price),fUSD(g.usd),res||(g.type==='buy'&&k===G.length-1?'Open':'')]});
+  });
+  fillTable('trades',['Date','Order','BTC price','Amount','Result'],rows);
+  $('trEmpty').hidden=rows.length>0;$('trades').hidden=!rows.length;
+  $('trEmpty').textContent='No orders. The buy line of '+st.buyN+' was not reached in this period.';
+
+  /* by start year */
+  $('yrSub').textContent='Money today for each start date, as a multiple of money paid in. The row for your start year is marked.';
+  const yr=[];
+  for(let y=y0;y<=yLast;y++){
+    const r=run(st,y);if(!(r.contrib>0)){continue}
+    const a=r.final/r.contrib,b=r.benchFinal/r.contrib,ratio=r.final/r.benchFinal;
+    const tag=ratio>=1.05?el('span','tag win','Rule'):ratio<=0.95?el('span','tag lose',isDca?'DCA':'Hold'):el('span','tag','Level');
+    const cells=[String(y),fX(a),fX(b)];
+    if(!isDca){cells.push(fPct(r.mdd),fPct(r.benchMdd))}
+    cells.push(tag);
+    yr.push({cls:y===st.y?'cur':'',cells});
+  }
+  fillTable('years',isDca?['Start','Your rule',benchName,'Ahead']:['Start','Your rule',benchName,'Rule drop','Hold drop','Ahead'],yr);
+
+  nextCycle();
+}
+
+/* ---------- next cycle ---------- */
+function nextCycle(){
+  const amt=st.amt>0?st.amt:10000,V=E.cycleView(st.buyN,st.sellN,st.sellOn),S=E.estimate(V);
+  const yr=i=>E.dateAt(i).getUTCFullYear(),DAY=864e5;
+  const after=(i,days)=>{const d=new Date(E.dateAt(i).getTime()+days*DAY);return MON[d.getUTCMonth()]+' '+d.getUTCFullYear()};
+  const span=r=>yr(r.lo)+' to '+yr(r.hi);
+  const two=(a,b)=>{const d=el('div');d.appendChild(el('div',null,a));if(b)d.appendChild(el('div','muted sm',b));return d};
+  const rel=(p,low)=>{const x=p/low-1;return Math.abs(x)<0.005?'At the low':x>0?fPct(x)+' above the low':fPct(-x)+' below the low'};
+  const noteIn=(box,parts)=>{const p=el('p','note');for(const part of parts){if(typeof part==='string')p.appendChild(document.createTextNode(part));else p.appendChild(el('b',null,part.b))}$(box).appendChild(p)};
+  $('nxNotes').textContent='';$('cyNotes').textContent='';
+
+  /* estimate */
+  $('nxH').textContent='The next cycle: '+yr(S.lowI)+' to '+new Date(E.dateAt(S.lowI).getTime()+S.highDays*DAY).getUTCFullYear();
+  $('nxSub').textContent='Each row takes one ratio from past cycles and applies it to the lowest close so far, '+fUSD(S.lowP)+' on '+fDate(S.lowI)+'. That gives a BTC price. Your result is that price divided by your starting price: '+(S.base.bought?'your rule’s buy on '+fDate(S.base.i)+' at '+fUSD(S.base.p):'the latest close of '+fUSD(S.base.p)+'. Your rule has not bought in this cycle, so that is a what-if, not a position it holds')+'. These are scenarios, not forecasts.';
+  const rows=[],hiWhen='About '+after(S.lowI,S.highDays);
+  for(const x of S.rule){
+    const f=x.from,s=f.sale;
+    if(x.key==='same')rows.push({cells:['The low is in, and your rule sells as high above it as last cycle','In '+span(f.row)+' it sold at '+fUSD(s.sp)+', '+fX(f.x)+' the low of '+fUSD(P[f.row.lo]),fX(x.mult),fUSD(x.price),fUSD(amt*x.mult),x.days>0?'About '+after(S.lowI,x.days)+', '+grp(x.days,0)+' days after the low as last cycle':'–']});
+    else rows.push({cells:['The low is in, and your rule sells lower again','It sold at '+fX(x.prev.x)+' the low, then '+fX(f.x)+'. The same step once more gives '+fX(x.x),fX(x.mult),fUSD(x.price),fUSD(amt*x.mult),'–']});
+  }
+  rows.push({cells:['Held to the high, market repeats '+span(V.rows[V.rows.length-1]),'Low to high was '+fX(S.hold[0].marketMult)+', applied to the low so far of '+fUSD(S.lowP),fX(S.hold[0].mult),fUSD(S.hold[0].price),fUSD(amt*S.hold[0].mult),hiWhen]});
+  rows.push({cells:['Held to the high, market gain shrinks again','Low to high was '+fX(V.rows[V.rows.length-2].mult)+', then '+fX(V.rows[V.rows.length-1].mult)+'. The same step once more gives '+fX(S.hold[1].marketMult),fX(S.hold[1].mult),fUSD(S.hold[1].price),fUSD(amt*S.hold[1].mult),hiWhen]});
+  rows.push({cls:'down',cells:['The low is not in yet','A fall as deep as '+yr(V.rows[V.rows.length-2].hi)+' to '+yr(V.rows[V.rows.length-1].lo)+', '+fPct(S.down.drop)+' from the high. So far '+fPct(S.down.soFar),fX(S.down.mult),fUSD(S.down.price),fUSD(amt*S.down.mult),'–']});
+  if(S.down.then)rows.push({cls:'down',cells:['The low falls that far first, then your rule sells as high above it as last cycle',fX(S.rule[0].x)+' a low of '+fUSD(S.down.price),fX(S.down.then.mult),fUSD(S.down.then.price),fUSD(amt*S.down.then.mult),'–']});
+  fillTable('est',['Scenario','Based on','BTC price','Your money',fUSD(amt)+' becomes','When'],rows.map(r=>({cls:r.cls,cells:[r.cells[0],r.cells[1],r.cells[3],r.cells[2],r.cells[4],r.cells[5]]})));
+  noteIn('nxNotes',[{b:'Timing.'},' The last three highs came '+grp(S.highDaysMin,0)+' to '+grp(S.highDaysMax,0)+' days after the low. Counted from '+fDate(S.lowI)+', the lowest close so far, that points to about '+after(S.lowI,S.highDays)+'. The next halving is expected around April 2028.']);
+  noteIn('nxNotes',[{b:'Shrinking gains.'},' The market’s low-to-high gain fell every cycle: '+V.rows.map(r=>fX(r.mult)).join(', ')+'.'+(V.rows.some(r=>r.trips.length)?' Your rule’s gain per cycle, from its buy to its sale: '+V.rows.filter(r=>r.trips.length).map(r=>fX(r.gain)).join(', ')+'.':'')]);
+  if(S.rule.length&&S.rule[0].price>S.hold[1].price)noteIn('nxNotes',[{b:'The rows can conflict.'},' If the high comes in near '+fUSD(S.hold[1].price)+', it stays below your rule’s projected sale of '+fUSD(S.rule[0].price)+', and the sell line may never come on. That happened to sell lines of '+(S.maxO+1)+' and above in '+span(V.rows[V.rows.length-1])+'.']);
+  noteIn('nxNotes',[{b:'Ceiling.'},' The two “held to the high” rows assume a sale on the exact day of the high. No rule does that, so read them as an upper limit.']);
+  if(!st.sellOn)noteIn('nxNotes',['Your rule never sells, so only the hold rows apply.']);
+  else if(S.why==='holding'){const o=V.rows[V.rows.length-1].open;noteIn('nxNotes',[{b:'No sale to project.'},' Your sell line of '+st.sellN+' was not reached in '+span(V.rows[V.rows.length-1])+'. The rule is still holding the BTC it bought on '+fDate(o.bi)+' at '+fUSD(o.bp)+', so only the hold rows apply.'])}
+  else if(S.why==='none')noteIn('nxNotes',[{b:'No sale to project.'},' Your rule did not complete a buy and a sale in '+span(V.rows[V.rows.length-1])+', so only the hold rows apply.']);
+  else if(S.why==='many'){const r=V.rows[V.rows.length-1];noteIn('nxNotes',[{b:'No single sale to project.'},' Your rule made '+r.trips.length+' round trips in '+span(r)+' and turned $1 into '+fUSD(r.gain)+' over them. With several trades there is no one sale to project, so only the hold rows apply.'])}
+  if(S.lowerCut)noteIn('nxNotes',['A “sells lower again” step would put the sale below the low so far, so that row is not shown.']);
+  const early=V.rows.filter(r=>(r.trips[0]||r.open)).map(r=>{const f=r.trips[0]||r.open;return {before:f.bi<r.lo,up:f.bp/P[r.lo]-1}});
+  if(S.rule.length&&S.base.bought&&early.length&&early.every(e=>e.before)){const ups=early.map(e=>e.up).sort((a,b)=>a-b);noteIn('nxNotes',[{b:'The low may not be in.'},' The first rows assume '+fDate(S.lowI)+' was the low. In '+(early.length===V.rows.length?'all '+early.length:early.length+' of '+V.rows.length)+' past cycles your rule bought before the low, '+fPct(ups[0])+' to '+fPct(ups[ups.length-1])+' above it. If that repeats, the low is not in yet and the last row is the closer guide.'])}
+  const uT=U[N-1];
+  noteIn('nxNotes',[uT>=st.buyN?'Your buy line is on today: ':'Your buy line is not on today: ',{b:uT+' of 28'},' undervalued rules, line at '+st.buyN+'.']);
+
+  /* past cycles */
+  $('cySub').textContent='Lows and highs are daily closes. The rule columns show the single-amount rule, bought at the first close after the buy line came on and sold at the first close after the sell line came on.';
+  let onAtLow=0;
+  const cyc=V.rows.map(r=>{
+    const t=r.trips,first=t[0]||r.open,lastT=t[t.length-1],on=U[r.lo]>=st.buyN;if(on)onAtLow++;
+    return {cells:[span(r),
+      two(fDate(r.lo)+' · '+fUSD(P[r.lo]),'Count '+U[r.lo]+' of 28, buy line '+(on?'on':'off')),
+      first?two(fDate(first.bi)+' · '+fUSD(first.bp),(t.length>1?'First of '+t.length+' buys. ':'')+rel(first.bp,P[r.lo])):two('Did not buy'),
+      r.open?two('Not sold','Still holding'):lastT?two(fDate(lastT.si)+' · '+fUSD(lastT.sp),fPct(lastT.sp/P[r.hi])+' of the high'):two('–'),
+      two(fDate(r.hi)+' · '+fUSD(P[r.hi])),fX(r.mult),t.length?fX(r.gain)+(r.open?', then holding':''):r.open?'Holding':'–']};
+  });
+  const c=V.cur,cf=c.trips[0]||c.open,cl=c.trips[c.trips.length-1],onNow=U[c.lo]>=st.buyN;
+  cyc.push({cls:'cur',cells:[yr(c.lo)+' to now',
+    two(fDate(c.lo)+' · '+fUSD(P[c.lo]),'Lowest close so far. Count '+U[c.lo]+' of 28, buy line '+(onNow?'on':'off')),
+    cf?two(fDate(cf.bi)+' · '+fUSD(cf.bp),rel(cf.bp,P[c.lo])+' so far'):two('Not yet'),
+    c.open?two('Not yet','Holding'):cl?two(fDate(cl.si)+' · '+fUSD(cl.sp)):two('–'),
+    two('Not yet'),'–',c.open?fX(P[N-1]/c.open.bp)+' so far':cl?fX(c.trips.reduce((g,x)=>g*x.sp/x.bp,1)):'–']});
+  fillTable('cycles',['Cycle','Market low','Your rule bought','Your rule sold','Market high','Low to high','Your rule'],cyc);
+  noteIn('cyNotes',['Your buy line was on at ',{b:onAtLow+' of the '+V.rows.length+' past lows'},'. A single amount buys once, on the first day the line is on, which is usually before the low. With regular top-ups the rule keeps buying on every top-up day while the line is on, so it also buys near the low.']);
+  if(V.carried)noteIn('cyNotes',['Your rule is still holding from ',{b:fDate(V.carried.bi)},' at '+fUSD(V.carried.bp)+'. Its sell line of '+st.sellN+' has not been reached since.']);
+}
+
+/* ---------- days like today ---------- */
+function analog(){
+  const uT=U[N-1],oT=O[N-1],useO=oT>=2&&uT<8,thr=useO?oT:uT;
+  const cond=useO?(i=>O[i]>=thr):(i=>U[i]>=thr);
+  if(thr<1){$('anSub').textContent='Today no rule is on, on either side. There is no comparable set of days to show.';$('analog').hidden=true;return}
+  const ep=E.episodes(cond);
+  $('anSub').textContent='Today '+thr+' of '+(useO?'21 overheated':'28 undervalued')+' rules are on. The count has been at '+thr+' or more on '+grp(ep.days,0)+' days, in '+ep.ep+' separate periods, the current one included. Each row uses the days that are old enough to measure, next to all days since 2011.';
+  const rows=[];
+  for(const h of [30,90,180,365]){
+    const a=E.forward(cond,h),b=E.forward(()=>true,h);
+    if(!a){rows.push({cells:[h+' days later','0','–','–','–','–',fPct(b.med,1),fPct(b.up)]});continue}
+    rows.push({cells:[h+' days later',grp(a.n,0),fPct(a.med,1),fPct(a.worst,1),fPct(a.best,1),fPct(a.up),fPct(b.med,1),fPct(b.up)]});
+  }
+  fillTable('analog',['After','Days measured','Median','Worst','Best','Share higher','All days: median','All days: share higher'],rows);
+}
+
+/* ---------- chart ---------- */
+let geo=null,hoverI=null;
+function draw(){
+  const box=$('chart'),W=Math.max(300,Math.floor(box.clientWidth)),small=W<620,H=small?290:380;
+  const L=50,R=small?12:128,T=12,B=26,s=sim.s,n=N-s,isDca=st.dca>0;
+  const series=[sim.eq,sim.bench];if(isDca)series.push(sim.paid);
+  let lo=Infinity,hi=0;
+  for(const a of series)for(let j=0;j<n;j++){const v=a[j];if(v>0){if(v<lo)lo=v;if(v>hi)hi=v}}
+  if(!isFinite(lo)){lo=1;hi=10}
+  if(hi<=lo)hi=lo*1.5;
+  let Y,ticks=[];
+  if(logScale){
+    lo/=1.18;hi*=1.18;const a=Math.log(lo),b=Math.log(hi);
+    Y=v=>T+(1-(Math.log(Math.max(v,lo))-a)/(b-a))*(H-T-B);
+    const all=[],dec=[];
+    for(let k=Math.floor(Math.log10(lo));k<=Math.ceil(Math.log10(hi));k++)for(const m of [1,2,5]){const v=m*Math.pow(10,k);if(v>=lo&&v<=hi){all.push(v);if(m===1)dec.push(v)}}
+    ticks=all.length<=7?all:dec.length<=7?dec:dec.filter((_,k)=>k%2===0);
+  }else{
+    hi*=1.06;Y=v=>T+(1-v/hi)*(H-T-B);
+    const raw=hi/5,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p,step=(f<1.5?1:f<3.5?2:f<7.5?5:10)*p;
+    for(let v=0;v<=hi;v+=step)ticks.push(v);
+  }
+  const X=i=>L+(i-s)/Math.max(1,N-1-s)*(W-L-R);
+  const out=[];
+  out.push('<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true">');
+  /* zone bands */
+  const band=(arr,thr,fill)=>{let a=-1;for(let i=s;i<=N;i++){const on=i<N&&arr[i]>=thr;if(on&&a<0)a=i;if(!on&&a>=0){const x0=X(a),x1=Math.max(X(Math.min(i,N-1)),x0+1);out.push('<rect x="'+x0.toFixed(1)+'" y="'+T+'" width="'+(x1-x0).toFixed(1)+'" height="'+(H-T-B)+'" fill="'+fill+'"/>');a=-1}}};
+  band(U,st.buyN,'var(--cool-t)');if(st.sellOn)band(O,st.sellN,'var(--warm-t)');
+  /* grid + y labels */
+  for(const v of ticks){const y=Y(v).toFixed(1);out.push('<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-8)+'" y="'+y+'" text-anchor="end" dominant-baseline="middle">'+fAxis(v)+'</text>')}
+  /* x labels */
+  const ys=E.dateAt(s).getUTCFullYear(),ye=E.dateAt(N-1).getUTCFullYear(),maxLab=Math.max(2,Math.floor((W-L-R)/56)),stepY=Math.max(1,Math.ceil((ye-ys+1)/maxLab));
+  for(let y=ys;y<=ye;y++){const i=E.idxOf(y,1,1);if(i<s||(y-ys)%stepY)continue;const x=X(i).toFixed(1);out.push('<line x1="'+x+'" x2="'+x+'" y1="'+(H-B)+'" y2="'+(H-B+4)+'" stroke="var(--axis)"/><text x="'+x+'" y="'+(H-8)+'" text-anchor="middle">'+y+'</text>')}
+  out.push('<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="var(--axis)"/>');
+  /* lines */
+  const stride=Math.max(1,Math.floor(n/((W-L-R)*1.6)));
+  const path=a=>{let d='',pen=false;const pt=j=>{const v=a[j];if(!(v>0)&&logScale){pen=false;return}d+=(pen?'L':'M')+X(s+j).toFixed(1)+' '+Y(v).toFixed(1);pen=true};for(let j=0;j<n-1;j+=stride)pt(j);pt(n-1);return d};
+  if(isDca)out.push('<path d="'+path(sim.paid)+'" fill="none" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/>');
+  out.push('<path d="'+path(sim.bench)+'" fill="none" stroke="var(--bench)" stroke-width="1.75" stroke-linejoin="round"/>');
+  out.push('<path d="'+path(sim.eq)+'" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>');
+  /* trade markers */
+  for(const g of G){const x=X(g.i0),y=Y(sim.eq[g.i0-s]),k=6.5;
+    out.push(g.type==='buy'?'<path d="M'+x.toFixed(1)+' '+(y-k).toFixed(1)+'l'+k+' '+(k*1.7)+'h-'+(2*k)+'z" fill="var(--cool)" stroke="var(--surface)" stroke-width="2"/>':'<path d="M'+x.toFixed(1)+' '+(y+k).toFixed(1)+'l'+k+' -'+(k*1.7)+'h-'+(2*k)+'z" fill="var(--warm)" stroke="var(--surface)" stroke-width="2"/>')}
+  /* end points + labels */
+  const yE=Y(sim.eq[n-1]),yB=Y(sim.bench[n-1]),xe=X(N-1);
+  out.push('<circle cx="'+xe.toFixed(1)+'" cy="'+yB.toFixed(1)+'" r="3.5" fill="var(--bench)" stroke="var(--surface)" stroke-width="2"/><circle cx="'+xe.toFixed(1)+'" cy="'+yE.toFixed(1)+'" r="4" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/>');
+  if(!small){let a=yE,b=yB;if(Math.abs(a-b)<30){const mid=(a+b)/2,up=a<=b;a=mid+(up?-15:15);b=mid+(up?15:-15)}
+    const lab=(y,c,t1,t2)=>out.push('<text class="end'+c+'" x="'+(xe+10)+'" y="'+(y-1).toFixed(1)+'">'+t1+'</text><text x="'+(xe+10)+'" y="'+(y+13).toFixed(1)+'">'+t2+'</text>');
+    lab(a,'','Your rule',fUSD(sim.final));lab(b,' b',isDca?'Plain DCA':'Buy and hold',fUSD(sim.benchFinal))}
+  out.push('<g id="cross" visibility="hidden"><line id="cx" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--ink2)" stroke-width="1" stroke-dasharray="3 3"/><circle id="cb" r="4" fill="var(--bench)" stroke="var(--surface)" stroke-width="2"/><circle id="ce" r="4.5" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/></g>');
+  out.push('</svg>');
+  const old=box.querySelector('svg');if(old)old.remove();
+  box.insertAdjacentHTML('afterbegin',out.join(''));
+  geo={W,H,L,R,T,B,s,X,Y};
+  if(hoverI!=null&&hoverI>=s)show(hoverI);else hide();
+}
+function show(i){
+  if(!geo)return;hoverI=i;const {s,X,Y,W,R,L}=geo,j=i-s,x=X(i),box=$('chart');
+  const g=box.querySelector('#cross');if(!g)return;
+  g.setAttribute('visibility','visible');
+  const cx=box.querySelector('#cx');cx.setAttribute('x1',x);cx.setAttribute('x2',x);
+  const ce=box.querySelector('#ce'),cb=box.querySelector('#cb');
+  ce.setAttribute('cx',x);ce.setAttribute('cy',Y(sim.eq[j]));cb.setAttribute('cx',x);cb.setAttribute('cy',Y(sim.bench[j]));
+  const tip=$('tip');tip.textContent='';
+  tip.appendChild(el('div','d',fDate(i)));
+  const row=(k,label,val)=>{const r=el('div','r'),a=el('span');if(k)a.appendChild(el('i',k==='b'?'b':''));a.appendChild(document.createTextNode(label));r.appendChild(a);r.appendChild(el('b',null,val));tip.appendChild(r)};
+  row('e','Your rule',fUSD(sim.eq[j]));
+  row('b',st.dca>0?'Plain DCA':'Buy and hold',fUSD(sim.bench[j]));
+  if(st.dca>0)row('','Money paid in',fUSD(sim.paid[j]));
+  row('','BTC price',fUSD(P[i]));
+  tip.appendChild(el('div','z','Undervalued '+U[i]+' of 28 · Overheated '+O[i]+' of 21 · '+(sim.inb[j]?'holding BTC':'holding cash')));
+  tip.hidden=false;
+  const tw=tip.offsetWidth,left=x+14+tw>W-4?x-14-tw:x+14;
+  tip.style.transform='translate('+Math.max(4,left).toFixed(0)+'px,14px)';
+}
+function hide(){hoverI=null;const g=$('chart').querySelector('#cross');if(g)g.setAttribute('visibility','hidden');$('tip').hidden=true}
+function iAt(clientX){const r=$('chart').getBoundingClientRect(),{s,L,R,W}=geo,px=(clientX-r.left)*(W/r.width);return Math.max(s,Math.min(N-1,Math.round(s+(px-L)/(W-L-R)*(N-1-s))))}
+const ch=$('chart');
+ch.addEventListener('pointermove',e=>{if(geo)show(iAt(e.clientX))});
+ch.addEventListener('pointerdown',e=>{if(geo)show(iAt(e.clientX))});
+ch.addEventListener('pointerleave',hide);
+ch.addEventListener('blur',hide);
+ch.addEventListener('keydown',e=>{
+  if(!geo||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;e.preventDefault();
+  const stepK=Math.max(1,Math.round((N-geo.s)/120)),cur=hoverI==null?N-1:hoverI;
+  show(Math.max(geo.s,Math.min(N-1,cur+(e.key==='ArrowLeft'?-stepK:stepK))));
+});
+if(window.ResizeObserver){let w=0;new ResizeObserver(()=>{const nw=Math.floor(ch.clientWidth);if(sim&&Math.abs(nw-w)>1){w=nw;draw()}}).observe(ch)}
+
+/* ---------- controls ---------- */
+for(const id of ['amt','start','buyN','sellN','sellOff','dcaOn','dcaAmt','dcaFreq']){$(id).addEventListener('input',render);$(id).addEventListener('change',render)}
+const preset=(wrap,input)=>$(wrap).addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(input==='sellN'&&$('sellOff').checked){$('sellOff').checked=false;$('sellOff').dispatchEvent(new Event('input',{bubbles:true}))}$(input).value=b.dataset.v;$(input).dispatchEvent(new Event('input',{bubbles:true}))});
+preset('buyChips','buyN');preset('sellChips','sellN');
+$('sLog').addEventListener('click',()=>{logScale=true;$('sLog').setAttribute('aria-pressed','true');$('sLin').setAttribute('aria-pressed','false');draw()});
+$('sLin').addEventListener('click',()=>{logScale=false;$('sLin').setAttribute('aria-pressed','true');$('sLog').setAttribute('aria-pressed','false');draw()});
+$('copyBtn').addEventListener('click',()=>{
+  const lines=['first_fill,last_fill,order,fills,btc_price,amount_usd'];
+  for(const g of G)lines.push([fISO(g.i0),fISO(g.i1),g.type,g.count,g.price.toFixed(2),g.usd.toFixed(2)].join(','));
+  const b=$('copyBtn'),done=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Copy as CSV'},1800)};
+  try{navigator.clipboard.writeText(lines.join('\n')).then(()=>done('Copied'),()=>done('Copy blocked here'))}catch(e){done('Copy blocked here')}
+});
+
+/* ---------- static parts ---------- */
+(function(){
+  const t=$('today'),add=(c,label,val)=>{const s=el('span',c);s.appendChild(document.createTextNode(label+' '));s.appendChild(el('b',null,val));t.appendChild(s)};
+  add('','Latest close',fDate(N-1));add('','BTC',fUSD(P[N-1]));add('u','Undervalued',U[N-1]+' of 28');add('o','Overheated',O[N-1]+' of 21');
+  const live=N-E.idxOf(+E.liveFrom.slice(0,4),+E.liveFrom.slice(5,7),+E.liveFrom.slice(8,10));
+  const items=[
+    [{b:'Orders.'},' The count is read at each daily close (UTC). The order fills at the next daily close. Each trade pays a 0.1% fee. Cash earns nothing.'],
+    [{b:'The rule.'},' When your buy line is on, all cash goes into BTC. When your sell line is on, all BTC goes back to cash. With regular top-ups, new money waits in cash until the buy line is on. Plain DCA buys on the day the money arrives.'],
+    [{b:'The rules were chosen with this history in view.'},' Every count before '+fDate(N-live)+' is recalculated with the rules as they stand in December 2026, and the sell levels were set after the 2025 top. Treat those years as a description, not a test.'],
+    [{b:'Live record.'},' From '+fDate(N-live)+' each daily close is written down once and never edited. Live days so far: '+live+'. This is the part that counts as a track record, and it grows by one row a day.'],
+    [{b:'Few cycles.'},' Bitcoin has had four full cycles in this record. Days inside one buy period are not independent of each other.'],
+    [{b:'Early years.'},' Fewer rules had data at the start: 12 of 28 undervalued rules in 2011, all 28 from 2019. High counts were harder to reach then.'],
+    [{b:'Prices.'},' '+E.px.source+' from '+fDate(E.idxOf(+E.px.from.slice(0,4),+E.px.from.slice(5,7),+E.px.from.slice(8,10)))+'. Before that, and on '+E.px.fallback+' later days when that market did not trade, the price in the On-chain Zones record. Every buy, sell and value on this page uses these prices.'],
+    [{b:'Counts.'},' Daily record of 31 on-chain indicators from the On-chain Zones archive, '+fDate(0)+' to '+fDate(N-1)+'.']
+  ];
+  for(const it of items){const li=el('li');for(const part of it){if(typeof part==='string')li.appendChild(document.createTextNode(part));else li.appendChild(el('b',null,part.b))}$('method').appendChild(li)}
+})();
+analog();
+render();
+window.OZBT={state};
+document.dispatchEvent(new Event('oz-ready'));
+}
+/* Data: the copy built into the page, extended with the days recorded since (daily record + exchange closes). */
+(function(){
+  const base=JSON.parse(document.getElementById('data').textContent),RAW='https://raw.githubusercontent.com/zutronn/onchain_btc/';
+  const csv=t=>{const L=t.trim().split(/\r?\n/),h=L[0].split(',');return L.slice(1).map(l=>{const c=l.split(','),o={};h.forEach((k,i)=>o[k]=c[i]);return o})};
+  const get=u=>fetch(RAW+u,{cache:'no-store'}).then(r=>r.ok?r.text():null).catch(()=>null);
+  const iso=ms=>new Date(ms).toISOString().slice(0,10),ms=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));
+  const live=Promise.all([get('archive/daily/summary.csv'),get('record/prices/closes.csv')]).then(([s,c])=>{
+    if(!s)return base;
+    const closes={};if(c)for(const r of csv(c))if(+r.volume>0)closes[r.day]=+r.close;
+    const d=JSON.parse(JSON.stringify(base));let next=iso(ms(base.start)+base.p.length*864e5);
+    for(const r of csv(s)){
+      if(r.day<next)continue;
+      if(r.day!==next||!isFinite(+r.price)||!isFinite(+r.undervalued_on)||!isFinite(+r.overheated_on))break;
+      const px=closes[r.day];if(px==null)d.px.fallback++;
+      d.p.push(px!=null?px:+r.price);d.u.push(+r.undervalued_on);d.o.push(+r.overheated_on);next=iso(ms(r.day)+864e5);
+    }
+    return d;
+  });
+  let done=false;const go=d=>{if(done)return;done=true;try{boot(d)}catch(e){if(d!==base)boot(base);else throw e}};
+  Promise.race([live,new Promise(r=>setTimeout(()=>r(base),3500))]).then(go,()=>go(base));
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script>
+/* sign-in state shared with the dashboard (same browser storage) */
+(function(){
+  const $=id=>document.getElementById(id);let has=false;
+  try{has=!!localStorage.getItem('sb-hpmsfedygdbuihzhjrbk-auth-token')}catch(e){}
+  window.OZP={has,sb:null};
+  try{window.OZP.sb=window.supabase.createClient('https://hpmsfedygdbuihzhjrbk.supabase.co','sb_publishable_kD3ept03_El7QiGlHsxjTw_IS-9dGWB',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){}
+  const a=$('acct');if(has&&a){a.textContent='Account';a.href='/'}
+  const l=$('lock');if(l)l.hidden=has;
+})();
+</script>
+<script>
+/* inputs stay locked until sign-in; saved rules and Telegram link */
+document.addEventListener('oz-ready',function(){
+  const $=id=>document.getElementById(id),P=window.OZP,sb=P.sb;
+  if(!P.has)for(const i of ['amt','start','buyN','sellN','sellOff','dcaOn','dcaAmt','dcaFreq']){const e=$(i);if(e)e.disabled=true}
+  if(!sb)return;
+  const say=t=>{$('alMsg').textContent=t||''};
+  const label=r=>'Buy line '+r.buy_n+(r.sell_n==null?', never sell':', sell line '+r.sell_n);
+  async function tgLink(){const {data,error}=await sb.rpc('telegram_link_start');if(!error&&data){$('alTg').href='https://t.me/onchain_indicator_btc_app?start='+data;$('alTg').hidden=false}}
+  function show(a){
+    const L=$('alList');L.textContent='';
+    for(const r of a.rules){
+      const li=document.createElement('li');
+      li.appendChild(document.createTextNode(label(r)+(r.state?': buy line '+(r.state.buy?'on':'off')+(r.sell_n==null?'':', sell line '+(r.state.sell?'on':'off')):': first check within 10 minutes')+'. '));
+      const x=document.createElement('button');x.type='button';x.className='lnk';x.textContent='Remove';
+      x.addEventListener('click',async()=>{const {data,error}=await sb.rpc('delete_alert_rule',{p_id:r.id});if(error)say(error.message);else{say('Removed.');show(data)}});
+      li.appendChild(x);L.appendChild(li);
+    }
+    const tg=a.telegram&&a.telegram.linked;
+    $('alTgState').textContent=tg?'Telegram is connected'+(a.telegram.username?' (@'+a.telegram.username+')':'')+'.':a.rules.length?'Connect Telegram to receive the messages. Press Start in the chat that opens.':'';
+    if(tg)$('alTg').hidden=true;else if(a.rules.length)tgLink();
+  }
+  sb.rpc('my_alerts').then(({data,error})=>{
+    if(error&&(error.code==='PGRST202'||/could not find the function/i.test(error.message||'')))return;   /* alerts not switched on yet */
+    $('alertCard').hidden=false;
+    if(error||!data){$('alSave').hidden=true;$('alLogin').hidden=false;return}
+    show(data);
+    $('alSave').addEventListener('click',async()=>{
+      const s=window.OZBT.state();say('Saving…');
+      const {data:d,error:e}=await sb.rpc('save_alert_rule',{p_buy:s.buyN,p_sell:s.sellOn?s.sellN:null});
+      if(e)say(e.message);else{say('Saved.');show(d)}
+    });
+  });
+});
+</script>
+</body>
+</html>

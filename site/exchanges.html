@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin held by exchanges: published reserve wallets | On-chain Zones</title>
+<meta name="description" content="How much Bitcoin sits in the wallets that exchanges have published, checked against the public chain every day, with each exchange’s share of supply.">
+<link rel="canonical" href="https://onchainzones.com/exchanges">
+<meta property="og:title" content="Bitcoin held by exchanges: published reserve wallets | On-chain Zones">
+<meta property="og:description" content="How much Bitcoin sits in the wallets that exchanges have published, checked against the public chain every day, with each exchange’s share of supply.">
+<meta property="og:url" content="https://onchainzones.com/exchanges">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z' fill='%230b1220' stroke='%23f4f6fa' stroke-width='4.5'/%3E%3Crect x='21' y='19' width='22' height='7' rx='2' fill='%23F7931A'/%3E%3Crect x='21' y='29.5' width='22' height='7' rx='2' fill='%23f4f6fa'/%3E%3Crect x='25' y='40' width='14' height='7' rx='2' fill='%23f4f6fa'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+/* Plan: same instrument family as the backtest page. One ranked bar table is the whole chart. Teal = coins counted, slate = context, orange only for the "needs a source check" state. */
+:root{--bg:#0b1220;--surface:#111a2c;--raise:#16223a;--ink:#f4f6fa;--ink2:#a9b3c4;--line:#1f2a40;--axis:#3a4763;--cool:#4fc3b8;--warm:#f7931a;--display:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--body);font-variant-numeric:tabular-nums}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+h2{font-size:17px;font-weight:600}
+p{margin:0}
+a{color:var(--cool)}
+a:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px clamp(16px,2.4vw,28px) 48px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.sub{color:var(--ink2);font-size:13.5px;margin-top:3px;max-width:76ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.site-h{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+.site-in{max-width:1240px;margin:0 auto;padding:0 clamp(16px,2.4vw,28px);display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:56px}
+.brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font:700 18px/1 var(--display);letter-spacing:-.01em}
+.brand svg{width:28px;height:28px;margin-right:9px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs a{color:var(--ink2);text-decoration:none;font-weight:500;font-size:14px;padding:7px 11px;border-radius:8px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current]{color:var(--ink);background:var(--raise)}
+.pv{margin-left:auto;text-decoration:none;font-size:12px;font-weight:600;color:var(--ink2);border:1px solid var(--axis);border-radius:999px;padding:4px 10px}
+</style>
+<header class="site-h">
+  <div class="site-in">
+    <a class="brand" href="/" aria-label="On-chain Zones"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><rect x="21" y="19" width="22" height="7" rx="2" fill="#F7931A"/><rect x="21" y="29.5" width="22" height="7" rx="2" fill="currentColor"/><rect x="25" y="40" width="14" height="7" rx="2" fill="currentColor"/></svg>On-chain Zones</a>
+    <nav class="tabs" aria-label="Pages"><a href="/">Dashboard</a><a href="/#cycles">Cycles</a><a href="/backtest">Backtest</a><a href="/exchanges" aria-current="page">Exchanges</a></nav>
+    <a class="pv" id="acct" href="/?login=1&amp;next=/exchanges">Log in</a>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+<style>
+.head h1{font-size:clamp(24px,3.2vw,34px);font-weight:700;letter-spacing:-.015em;line-height:1.15}
+.chips{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:12px;font-size:13.5px}
+.chips span{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;color:var(--ink2)}
+.chips b{color:var(--ink);font-weight:600}
+</style>
+<header class="head">
+  <h1>Bitcoin in the wallets exchanges have published</h1>
+  <p class="sub">Exchanges publish the addresses that hold their customers’ coins. This page adds up what those addresses hold on the public chain. Coins leaving exchanges usually move to long-term storage. Coins arriving are closer to being sold.</p>
+  <p class="chips" id="chips"></p>
+</header>
+
+<style>
+.tiles{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.tile .k{font-size:13px;color:var(--ink2)}
+.tile .v{font:700 26px/1.2 var(--display);margin-top:4px;overflow-wrap:anywhere}
+.tile .s{font-size:13px;color:var(--ink2);margin-top:3px}
+.tile.main{background:var(--raise);border-color:var(--axis)}
+.tile.main .v{font-size:clamp(30px,3.6vw,40px)}
+@media (max-width:900px){.tiles{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.tiles{grid-template-columns:1fr}}
+</style>
+<section class="tiles" aria-label="Totals">
+  <div class="tile main"><div class="k">Held in listed exchange wallets</div><div class="v" id="t1v"></div><div class="s" id="t1s"></div></div>
+  <div class="tile"><div class="k">Share of all Bitcoin issued</div><div class="v" id="t2v"></div><div class="s" id="t2s"></div></div>
+  <div class="tile"><div class="k">Read live from the exchange’s own list</div><div class="v" id="t3v"></div><div class="s" id="t3s"></div></div>
+  <div class="tile"><div class="k">Change since yesterday</div><div class="v" id="t4v"></div><div class="s" id="t4s"></div></div>
+</section>
+
+<style>
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+th{font-weight:500;color:var(--ink2);text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px}
+td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th.l,td.l{text-align:left}
+th:last-child,td:last-child{padding-right:0}
+tr:last-child td{border-bottom:0}
+td.name{font-weight:600}
+td.bar{width:34%;min-width:200px;text-align:left}
+.b{display:flex;align-items:center;gap:8px}
+.b i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--cool);min-width:2px}
+.b span{color:var(--ink);font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;border:1px solid var(--axis);color:var(--ink2)}
+.tag.live{border-color:var(--cool);color:var(--cool)}
+.tag.seed{border-color:var(--warm);color:var(--warm)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+.muted{color:var(--ink2)}
+</style>
+<section class="card" aria-label="By exchange">
+  <h2>By exchange</h2>
+  <p class="sub" id="tblSub"></p>
+  <style>
+.lock{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;border:1px dashed var(--axis);border-radius:10px;padding:12px 16px;background:var(--surface);font-size:14.5px}
+.lock b{font-weight:600}
+.btn{display:inline-block;border:1px solid var(--cool);background:var(--cool);color:var(--bg);font:600 14px/1 var(--body);border-radius:8px;padding:10px 14px;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--cool)}
+.btn:focus-visible,.lnk:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+.lnk{background:none;border:0;color:var(--cool);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+.al-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+#alList{margin:12px 0 0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+#alMsg{font-size:13.5px;color:var(--ink2);margin-top:8px;min-height:1em}
+</style>
+<div class="lock" id="lock" hidden style="margin-top:10px"><span>🔒 <b>See every exchange.</b> Register or log in free with email or a crypto wallet. The three largest are shown.</span><a class="btn" href="/?login=1&amp;next=/exchanges">Log in free</a></div>
+<div class="tw" style="margin-top:10px"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}
+.list{margin:10px 0 0;padding-left:18px;color:var(--ink2);font-size:13.5px;display:flex;flex-direction:column;gap:6px;max-width:80ch}
+.list b{color:var(--ink);font-weight:600}
+.links{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:14px}
+</style>
+<div class="two">
+  <section class="card" aria-label="Change over time">
+    <h2>Change over time</h2>
+    <p class="sub" id="chgSub"></p>
+    <div class="links" id="links"></div>
+  </section>
+  <section class="card" aria-label="How to read this">
+    <h2>How to read it</h2>
+    <ul class="list">
+      <li><b>Falling total.</b> Coins are leaving exchanges faster than they arrive. Fewer coins sit where they can be sold at once.</li>
+      <li><b>Rising total.</b> More coins are arriving than leaving. This often comes before selling, or with traders posting collateral.</li>
+      <li><b>One exchange moving alone.</b> Usually a wallet reshuffle or a new address list, not a market signal. The address count column shows when a list changed.</li>
+    </ul>
+  </section>
+</div>
+
+<section class="card" aria-label="What is counted and what is not">
+  <h2>What is counted, and what is not</h2>
+  <ul class="list" id="method"></ul>
+</section>
+<p class="muted" style="font-size:12.5px;padding:4px 2px">Statistics only, not financial advice. Preview page: the numbers are one snapshot built into the page.</p>
+
+</main>
+
+<script type="application/json" id="data">{"generated_at":"2026-12-23T17:40:11Z","day":"2026-12-23","block_height":981329,"supply_btc":20129156.25,"total_btc":1342705.6223959199,"share_of_supply":0.06670451586344658,"exchanges":[{"slug":"binance","name":"Binance","list":"live","page_url":"https://www.binance.com/en/proof-of-reserves","addresses":109,"funded_addresses":45,"btc":645190.15929861,"share_of_supply":0.03205251880831369,"list_hash":"0758f2256605","largest":[{"address":"bc1q5kvqgze3ryd78xw0txfluk8qpk4yklfrzag2wd","btc":100000.00002184},{"address":"bc1qnpzv8j5q0m05s8axksa8z56mgr8h4crgpqz5mc","btc":65999.99998482},{"address":"bc1qthemhrvrfjprg8jgnph2pxvxl2phkznf3t77ph","btc":53999.99998317},{"address":"bc1qjvwl8s36vpd22m7sxjfg7pencmfatspst4tpe5","btc":52999.9999765},{"address":"bc1qhauqjz4wae4tr4f52pjze5fwsfvq44lm4ajr8y","btc":50901.64307878}]},{"slug":"okx","name":"OKX","list":"seed","page_url":"https://www.okx.com/proof-of-reserves","addresses":292,"funded_addresses":192,"btc":181155.46705674,"share_of_supply":0.008999655266560913,"list_hash":"d6c9b6447f26","largest":[{"address":"bc1q88zfnu6wjqqpxyaksmc3mcgakwaqt7z68tkw0jx87gdn25fhfkuqy23psm","btc":18095.22235692},{"address":"bc1q2tmtz7fje4qh3prfa3hjmghnh7c9fsyndlzf96w5rycw55jyxwnshqpgtd","btc":10666.48462532},{"address":"bc1qxe6nlda4y4h6ekj7jm9klr6vn6h9pmy8pn6yzycceqzj08532z4qxxrlza","btc":10666.48462532},{"address":"bc1qdpjlmemwdvgmyj02eh97myu7pkxyqdwsmcq56dmdg468f2lag0yq7hg60d","btc":10476.49705442},{"address":"1CY7fykRLWXeSbKB885Kr4KjQxmDdvW923","btc":10000.00048717}]},{"slug":"bitfinex","name":"Bitfinex","list":"live","page_url":"https://github.com/bitfinexcom/pub/blob/main/wallets.txt","addresses":3,"funded_addresses":3,"btc":168512.17069201,"share_of_supply":0.0083715466559613,"list_hash":"609f0815dfa9","largest":[{"address":"bc1qgdjqv0av3q56jvd82tkdjpy7gdp9ut8tlqmgrpmv24sq90ecnvqqjwvw97","btc":157010.08338303},{"address":"3JZq4atUahhuA9rLhXLMhhTo133J9rF97j","btc":10810.704131},{"address":"1Kr6QSydW9bFQG1mXiPNNu6WpJGmUa9i1g","btc":691.38317798}]},{"slug":"robinhood","name":"Robinhood","list":"seed","page_url":"","addresses":3,"funded_addresses":3,"btc":140853.72822065,"share_of_supply":0.006997497881743056,"list_hash":"5bac63913079","largest":[{"address":"bc1ql49ydapnjafl5t2cp9zqpjwe6pdgmxy98859v2","btc":140849.98559801},{"address":"bc1qprdf80adfz7aekh5nejjfrp3jksc8r929svpxk","btc":2.23689216},{"address":"bc1qmxcagqze2n4hr5rwflyfu35q90y22raxdgcp4p","btc":1.50573048}]},{"slug":"bybit","name":"Bybit","list":"seed","page_url":"https://www.bybit.com/app/user/proof-of-reserve","addresses":27,"funded_addresses":25,"btc":78037.28177757,"share_of_supply":0.0038768282588879004,"list_hash":"3d6600743d08","largest":[{"address":"bc1qa2eu6p5rl9255e3xz7fcgm6snn4wl5kdfh7zpt05qp5fad9dmsys0qjg0e","btc":38194.36829111},{"address":"bc1qr7dl0rtnfvzkfqrvctpk068c8zluknkzapwhe9","btc":9000.00332406},{"address":"bc1q0npwm7hphq4w3pn0m4nr5hmum2sdg725edylgn","btc":9000.00195006},{"address":"bc1qqc0h2sxt9lvrsqt90rtpjqnjj7qcwv457g28h2","btc":8900.00194423},{"address":"1LrsskS2hmLvevKiqASDymS8xRmJ7Gp83u","btc":3089.70478728}]},{"slug":"bitget","name":"Bitget","list":"seed","page_url":"https://www.bitget.com/proof-of-reserves","addresses":28,"funded_addresses":26,"btc":27070.47176332,"share_of_supply":0.001344838870895048,"list_hash":"d2322389783e","largest":[{"address":"3DSST4myyyRbiGzgCBE1RVHY7GRjDCh4n9","btc":4000.69522225},{"address":"32qqF3w9W96S6br5x3cR75fgtFZwshjh4X","btc":3837.57910989},{"address":"3NnoMUQnURz29QLJcvQ5Xy6ztgJ4TYmqY3","btc":3047.16826372},{"address":"3Gm1h16ov9cH4o4mChapGUai61K1bAXL3c","btc":3004.78605763},{"address":"3PSEjhkUQDGRNDPWqAcPhy9tEY6g6AHgPN","btc":3000.0499}]},{"slug":"crypto-com","name":"Crypto.com","list":"seed","page_url":"https://crypto.com/en/proof-of-reserves","addresses":8,"funded_addresses":5,"btc":25250.70065513,"share_of_supply":0.0012544341323362722,"list_hash":"1a4785696da5","largest":[{"address":"bc1qr4dl5wa7kl8yu792dceg9z5knl2gkn220lk7a9","btc":25249.07570727},{"address":"bc1qpy4jwethqenp4r7hqls660wy8287vw0my32lmy","btc":1.61599613},{"address":"bc1qcdqj2smprre85c78d942wx5tauw5n7uw92r7wr","btc":0.0087195},{"address":"bc1q4c8n5t00jmj8temxdgcc3t32nkg2wjwz24lywv","btc":0.00013252},{"address":"3QsGsAXQ4rqRNvh5pEW55hf3F9PEyb7rVq","btc":9.971e-05}]},{"slug":"gate","name":"Gate","list":"seed","page_url":"https://www.gate.com/proof-of-reserves","addresses":14,"funded_addresses":13,"btc":25080.37128803,"share_of_supply":0.0012459723088507498,"list_hash":"e5e13d5ae952","largest":[{"address":"162bzZT2hJfv5Gm3ZmWfWfHJjCtMD6rHhw","btc":15220.79670739},{"address":"3HroDXv8hmzKRtaSfBffRgedKpru8fgy6M","btc":5285.36229178},{"address":"1ECeVF6wfbiihCRrrpRnkbwrWsZfYmixMG","btc":1838.75153471},{"address":"14kmvhQrWrNEHbrSKBySj4qHGjemDtS3SF","btc":971.20562837},{"address":"38PFUcFi7o7RVYYJjWCodU9t9yiQ9Qt8Gw","btc":861.00987204}]},{"slug":"mexc","name":"MEXC","list":"seed","page_url":"https://www.mexc.com/proof-of-reserve","addresses":34,"funded_addresses":14,"btc":15125.07905013,"share_of_supply":0.0007514015422345385,"list_hash":"51f1cbe74710","largest":[{"address":"bc1qrlsks7xe755m05zfreyjdxn34rypc4lnghtcwc","btc":5531.2074318},{"address":"13uZyaPbt4rTwYQ8xWFySVUzWH3pk2P5c7","btc":5407.92677312},{"address":"bc1qnzf53fl4a0lh00p9207c456xkk9fmgdnm6tyky","btc":2000.00094705},{"address":"19KYQDpyssRUtpfa4pfAWiNQLeysThd1us","btc":1000.000075},{"address":"1MDVjZdX8QD212pT8Z8EMP7DuFQHKqN3mx","btc":1000.0}]},{"slug":"htx","name":"HTX","list":"seed","page_url":"https://www.htx.com/en-us/proof-of-reserve","addresses":11,"funded_addresses":10,"btc":8184.7124493,"share_of_supply":0.0004066098125349889,"list_hash":"e0792416e2ad","largest":[{"address":"143gLvWYUojXaWZRrxquRKpVNTkhmr415B","btc":5959.70301249},{"address":"12qTdZHx6f77aQ74CPCZGSY47VaRwYjVD8","btc":970.80763665},{"address":"1LXzGrDQqKqVBqxfGDUyhC6rTRBN5s8Sbj","btc":829.6772049},{"address":"14XKsv8tT6tt8P8mfDQZgNF8wtN5erNu5D","btc":298.87588778},{"address":"1KVpuCfhftkzJ67ZUegaMuaYey7qni7pPj","btc":100.10005235}]},{"slug":"hashkey-exchange","name":"HashKey Exchange","list":"seed","page_url":"","addresses":6,"funded_addresses":6,"btc":7779.61514766,"share_of_supply":0.0003864849102982148,"list_hash":"f1201e465b09","largest":[{"address":"bc1q9d5lq9psmkx9rtgewjgez7csg45faak2cccew8","btc":5620.9799134},{"address":"bc1qvf35autwy0knhh3sj7suupmw3w94r4r9c2ry5z","btc":1934.14485529},{"address":"bc1qlrawqecuwgpzzwh04pkhtfsqsk33kald22ds3c","btc":112.10282447},{"address":"1NfJSiqBw4fb74KgVQrPsk5W5aqitAD1Xv","btc":111.84322344},{"address":"18oxobhCNKnHjb7nEFDmPdXbCZthFWezrm","btc":0.5441172}]},{"slug":"kucoin","name":"KuCoin","list":"seed","page_url":"https://www.kucoin.com/proof-of-reserves","addresses":162,"funded_addresses":19,"btc":7598.70945554,"share_of_supply":0.00037749766364598617,"list_hash":"f14ba50e369f","largest":[{"address":"bc1qzdw6z3hylzqv948uxv54sxaqmjma78jnv0me5ue6zw2c2ywn6gkqswecd0","btc":2009.9997967},{"address":"bc1qkqhnc90yyryytg25tvdp8qgzqntcfm9t3p5ht35pk6d59qnmw4ssqvrfn8","btc":1369.9996723},{"address":"bc1qml39aq9mdlu4qz4pve3w3k6e432kp56udn6zuf8f9r78w6dzdmys7y2d92","btc":1303.34546044},{"address":"bc1qv8kc5nnknzq5w2fn9r5d99mk2nr368qxwuzkvf9h2psnt8dv5c7q0ch2xn","btc":1159.45719727},{"address":"bc1qjxk5mze9dh05tpfse23kc940rtts0zevz900qjmyaya7g9w7fzas8a3dkw","btc":1003.8199885}]},{"slug":"korbit","name":"Korbit","list":"seed","page_url":"","addresses":27,"funded_addresses":6,"btc":6340.53268966,"share_of_supply":0.0003149924721588864,"list_hash":"b94cb37623e4","largest":[{"address":"1893nTioDembAdRTbx1V4EqYgsfs4nVo6i","btc":1235.00007406},{"address":"15VHjDwgzYoGTQdxUH7rJw5zvzb3y143Ap","btc":1105.532207},{"address":"161AnGzEDJvwfZ6kW5maWigyMvN4vYWyq7","btc":1000.00010215},{"address":"1D5a76Rn9VV8iGS5AV7jmMfJTQcPPYuaey","btc":1000.00010215},{"address":"1Q7Xi7BdSwqEozSc8zneH7F6MTsYxv2MhV","btc":1000.00010215}]},{"slug":"swissborg","name":"SwissBorg","list":"seed","page_url":"","addresses":11,"funded_addresses":4,"btc":5438.87064125,"share_of_supply":0.0002701986399082177,"list_hash":"4af95a93788f","largest":[{"address":"bc1qhtvsrdu6a8jddqjnudugvzhqwdg8kdyjf2yfl6","btc":4717.96271627},{"address":"1J2xea7M6N2XiQCuN4TuiLPV1TQ2eAwzoa","btc":710.95001141},{"address":"bc1qv20znwswjzrqffjdkfl2ydahs8439d57r8ctrd","btc":9.95773665},{"address":"bc1qc8ee9860cdnkyej0ag5hf49pcx7uvz89lkwpr9","btc":0.00017692}]},{"slug":"deribit","name":"Deribit","list":"seed","page_url":"https://www.deribit.com/proof-of-reserves","addresses":17,"funded_addresses":8,"btc":1087.75221032,"share_of_supply":5.4038639116828355e-05,"list_hash":"4919b778e5e0","largest":[{"address":"bc1qnecufhyxp2dlymcs63asygydjs9x2k55scuc5s","btc":683.89474569},{"address":"bc1q78c4tk53hx28ladm3j7cn8x7yw6gnh38ur8j47","btc":186.56146671},{"address":"bc1qf6lm99tp5p27hsmyskve236nsv32lnfwt4h8wk","btc":177.20819569},{"address":"bc1qa3phj5uhnuauk6r62cku6r6fl9rawqx4n6d690","btc":40.08670417},{"address":"1932eKraQ3Ad9MeNBHb14WFQbNrLaKeEpT","btc":0.00057247}]}],"sample_checked":25,"sample_differences":[],"problems":[]}</script>
+<script>
+function boot(S){
+const $=id=>document.getElementById(id),X=S.exchanges;
+const grp=(v,d)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const btc=v=>grp(v,v>=100?0:v>=1?2:4)+' BTC';
+const pct=(x,d)=>grp(x*100,d)+'%';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const d=new Date(S.generated_at),when=d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear()+', '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' UTC';
+const day=d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear();
+const live=X.filter(x=>x.list==='live'),seed=X.filter(x=>x.list!=='live');
+const sum=a=>a.reduce((s,x)=>s+x.btc,0),nAddr=X.reduce((s,x)=>s+x.addresses,0);
+
+const chip=(k,v)=>{const s=el('span');s.appendChild(document.createTextNode(k+' '));s.appendChild(el('b',null,v));$('chips').appendChild(s)};
+chip('Snapshot',when);chip('Block',grp(S.block_height,0));chip('Exchanges',String(X.length));chip('Addresses',grp(nAddr,0));
+
+$('t1v').textContent=btc(S.total_btc);
+$('t1s').textContent=X.length+' exchanges, '+grp(nAddr,0)+' listed addresses';
+$('t2v').textContent=pct(S.share_of_supply,2);
+$('t2s').textContent='of '+grp(S.supply_btc,0)+' BTC issued by block '+grp(S.block_height,0);
+$('t3v').textContent=btc(sum(live));
+$('t3s').textContent=live.map(x=>x.name).join(' and ')+'. The other '+seed.length+' lists still need a source check.';
+if(S.previous){const ch=S.total_btc-S.previous.total_btc;$('t4v').textContent=(ch<0?'−':'+')+btc(Math.abs(ch));$('t4s').textContent='Against the snapshot of '+S.previous.day}
+else{$('t4v').textContent='–';$('t4s').textContent='The daily record began on '+day+'. The first change appears tomorrow.'}
+
+$('tblSub').textContent='Bars share one scale. “Live” means the address list is fetched from the exchange itself at every update. “To re-check” means the list is a public compilation of that exchange’s addresses, and its source must be confirmed before this page goes public.';
+const th=$('tbl').tHead.insertRow();
+[['Exchange',''],['Bitcoin held','l'],['Share of listed',''],['Addresses with coins',''],['Largest wallet',''],['Address list','']].forEach(([h,c])=>{const e=document.createElement('th');e.scope='col';e.textContent=h;if(c)e.className=c;th.appendChild(e)});
+const max=X[0].btc,tb=$('tbl').tBodies[0];
+for(const x of X){
+  const r=tb.insertRow();
+  const n=r.insertCell();n.className='name';
+  if(x.page_url){const a=el('a',null,x.name);a.href=x.page_url;a.rel='noopener';a.style.color='inherit';n.appendChild(a)}else n.textContent=x.name;
+  const b=r.insertCell();b.className='bar';const w=el('div','b'),i=el('i');i.style.width=Math.max(0.4,x.btc/max*100*0.62)+'%';w.appendChild(i);w.appendChild(el('span',null,btc(x.btc)));b.appendChild(w);
+  r.insertCell().textContent=pct(x.btc/S.total_btc,1);
+  r.insertCell().textContent=x.funded_addresses+' of '+x.addresses;
+  const l=r.insertCell();if(x.largest.length){const t=x.largest[0],a=el('a','mono',t.address.slice(0,8)+'…'+t.address.slice(-6));a.href='https://mempool.space/address/'+t.address;a.rel='noopener';l.appendChild(a);l.appendChild(el('span','muted',' '+btc(t.btc)))}
+  r.insertCell().appendChild(el('span','tag '+(x.list==='live'?'live':'seed'),x.list==='live'?'Live':'To re-check'));
+}
+
+$('chgSub').textContent='The daily record began on '+day+'. Changes over 1, 7 and 30 days will appear here as it grows: one row per exchange per day, never edited. For years of history today, these free charts by others cover similar ground:';
+[['CryptoQuant: exchange reserve','https://cryptoquant.com/asset/btc/chart/exchange-flows/exchange-reserve'],['CoinGlass: Bitcoin balance on exchanges','https://www.coinglass.com/Balance'],['DefiLlama: exchange transparency','https://defillama.com/cexs']].forEach(([t,u])=>{const a=el('a',null,t);a.href=u;a.rel='noopener';$('links').appendChild(a)});
+
+const items=[
+ [{b:'Counted.'},' The balance of every address on each exchange’s list, read from the public chain at block '+grp(S.block_height,0)+'. '+S.sample_checked+' addresses were read a second time from a different public source'+(S.sample_differences.length?'; '+S.sample_differences.length+' differed because coins moved between the two reads.':'; all matched.')],
+ [{b:'Not counted.'},' Exchange wallets that are not on a published list, and exchanges that publish no list, such as Coinbase. The true amount on exchanges is higher than this total.'],
+ [{b:'Not a flow figure.'},' This is how much sits in the listed wallets, not what moved in or out today. A falling balance and a rising one can hide large moves in both directions.'],
+ [{b:'Lists change.'},' When an exchange adds or removes addresses, its total jumps without any coin moving. The record keeps the address count and a fingerprint of each list, so those days can be marked.'],
+ [{b:'Supply.'},' All coins issued up to this block, with no adjustment for lost coins.']
+];
+for(const it of items){const li=el('li');for(const p of it){if(typeof p==='string')li.appendChild(document.createTextNode(p));else li.appendChild(el('b',null,p.b))}$('method').appendChild(li)}
+document.dispatchEvent(new Event('oz-ready'));
+}
+/* Data: the copy built into the page, replaced by today's record when it is newer. */
+(function(){
+  const base=JSON.parse(document.getElementById('data').textContent);
+  const live=fetch('https://raw.githubusercontent.com/zutronn/onchain_btc/record/reserves/exchanges.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>d&&d.exchanges&&d.exchanges.length&&d.generated_at>base.generated_at?d:base).catch(()=>base);
+  let done=false;const go=d=>{if(done)return;done=true;try{boot(d)}catch(e){if(d!==base)boot(base);else throw e}};
+  Promise.race([live,new Promise(r=>setTimeout(()=>r(base),3500))]).then(go,()=>go(base));
+})();
+</script>
+<script>
+/* sign-in state shared with the dashboard (same browser storage) */
+(function(){
+  const $=id=>document.getElementById(id);let has=false;
+  try{has=!!localStorage.getItem('sb-hpmsfedygdbuihzhjrbk-auth-token')}catch(e){}
+  window.OZP={has,sb:null};
+  try{window.OZP.sb=window.supabase.createClient('https://hpmsfedygdbuihzhjrbk.supabase.co','sb_publishable_kD3ept03_El7QiGlHsxjTw_IS-9dGWB',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){}
+  const a=$('acct');if(has&&a){a.textContent='Account';a.href='/'}
+  const l=$('lock');if(l)l.hidden=has;
+})();
+</script>
+<script>
+document.addEventListener('oz-ready',function(){
+  if(window.OZP.has)return;
+  const rows=document.getElementById('tbl').tBodies[0].rows;for(let i=3;i<rows.length;i++)rows[i].hidden=true;
+});
+</script>
+</body>
+</html>

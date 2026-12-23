@@ -10,6 +10,9 @@ on:
     - cron: "17 0 * * *"     # 00:17 UTC, after the UTC day has closed
     - cron: "17 6 * * *"     # second try the same day; rows already written are never rewritten
   workflow_dispatch:
+  push:                      # also run right after a collector changes
+    branches: [main]
+    paths: [".github/workflows/collect.yml", "pipeline/prices.py", "pipeline/exchanges.py", "pipeline/stablecoins.py", "pipeline/exchange_sources.json"]
 
 permissions:
   contents: write

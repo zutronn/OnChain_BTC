@@ -143,7 +143,7 @@ dialog.acct-dlg{width:min(600px,calc(100vw - 24px));max-height:calc(100vh - 32px
 <header class="site-h">
   <div class="site-in">
     <a class="brand" href="#top" aria-label="On-chain Zones, top of page"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><rect x="21" y="19" width="22" height="7" rx="2" fill="#F7931A"/><rect x="21" y="29.5" width="22" height="7" rx="2" fill="currentColor"/><rect x="25" y="40" width="14" height="7" rx="2" fill="currentColor"/></svg>On-chain Zones</a>
-    <nav class="tabs" aria-label="Pages"><a href="#top" data-v="dash" aria-current="page">Dashboard</a><a href="#cycles" data-v="cycles">Cycles</a></nav>
+    <nav class="tabs" aria-label="Pages"><a href="#top" data-v="dash" aria-current="page">Dashboard</a><a href="#cycles" data-v="cycles">Cycles</a><a href="/backtest">Backtest</a><a href="/exchanges">Exchanges</a></nav>
     <div class="acct" id="acct">
       <button class="login-btn" id="login-open" type="button" aria-haspopup="menu" aria-expanded="false">Log in</button>
       <div class="acct-menu" id="acct-menu" role="menu" hidden>
@@ -596,9 +596,9 @@ table.t2{min-width:0}
       <p>Bitcoin on-chain indicators from <span id="f-c">20+</span> creators, combined into one reading. Checked against free public data every 10 minutes.</p>
     </div>
     <nav aria-label="Footer">
-      <a href="#top">Dashboard</a><a href="#cycles">Cycles</a><a href="#rules">Rules</a><a href="#method">Method and sources</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+      <a href="#top">Dashboard</a><a href="#cycles">Cycles</a><a href="/backtest">Backtest</a><a href="/exchanges">Exchanges</a><a href="#rules">Rules</a><a href="#method">Method and sources</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
     </nav>
-    <div class="legal">© 2026 On-chain Zones · v1.0.4 · Statistics only, not financial advice.</div>
+    <div class="legal">© 2026 On-chain Zones · v1.1.0 · Statistics only, not financial advice.</div>
   </div>
 </footer>
 
@@ -1233,6 +1233,14 @@ table.t2{min-width:0}
   OZ.on(a => { if (!a) acct = null; paint(); });
   function resetLogin() { say(''); $('lg-main').hidden = false; $('lg-wallets').hidden = true; }
   OZ.open = () => { if (!dlg.open) { resetLogin(); dlg.showModal(); } };
+  // Arriving from another page: /?login=1&next=/backtest opens the log-in box and returns there once signed in.
+  try {
+    const q = new URLSearchParams(location.search), nx = q.get('next');
+    if (nx && /^\/(backtest|exchanges)$/.test(nx)) sessionStorage.setItem('oz-next', nx);
+    const back = a => { const n = sessionStorage.getItem('oz-next'); if (a && n) { sessionStorage.removeItem('oz-next'); location.replace(n); } };
+    OZ.on(back);
+    if (q.get('login')) { if (OZ.authed) back(true); else setTimeout(() => OZ.open(), 300); }
+  } catch (e) {}
   ob.addEventListener('click', e => {
     e.stopPropagation();
     if (!OZ.authed) return OZ.open();
