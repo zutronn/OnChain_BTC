@@ -1,0 +1,3 @@
+day,symbol,supply_usd,source,generated_at
+2026-12-23,USDT,169927580873.82,https://app.tether.to/transparency.json,2026-12-23T17:43:44Z
+2026-12-23,USDC,68787456158.48,https://api.circle.com/v1/stablecoins,2026-12-23T17:43:44Z
