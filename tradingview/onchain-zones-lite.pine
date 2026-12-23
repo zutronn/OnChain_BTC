@@ -1,0 +1,101 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © On-chain Zones
+//@version=6
+indicator("On-chain Zones Lite: Bitcoin zone count", shorttitle = "OCZ Lite", overlay = false, precision = 0)
+
+// Seven price-only Bitcoin indicators, and how many of them sit in their undervalued or overheated zone.
+// Definitions and lines are the "Price only" family of On-chain Zones. Daily closes are used on every timeframe.
+// Use it on a Bitcoin / US dollar spot chart with long history (for example BITSTAMP:BTCUSD).
+//   Undervalued rules (6): Mayer Multiple below 0.8 · 2-Year MA Multiplier below 1 · ROI 1 Year at or below its own
+//     4-year 2.5th percentile · Rainbow band 7 or colder · AHR999 below 0.45 · price below the 200-week average
+//   Overheated rules (5): Mayer Multiple above 2.4 · 2-Year MA Multiplier above 5 · ROI 1 Year at or above its own
+//     4-year 97.5th percentile · Rainbow band 1 or hotter · Pi Cycle Top crossed above 1 in the last 7 days
+
+buyLine   = input.int(4, "Buy line: undervalued rules on (of 6)", minval = 1, maxval = 6)
+sellLine  = input.int(2, "Sell line: overheated rules on (of 5)", minval = 1, maxval = 5)
+showTable = input.bool(true, "Show the indicator table")
+
+DAY_MS = 86400000.0
+
+// Rainbow Chart, original curve: ten lines; band 0 is the hottest, band 9 the coldest.
+rainbowBand(float c, float n) =>
+    var float[] K = array.from(2.9, 2.886, 2.872, 2.859, 2.845, 2.8295, 2.815, 2.801, 2.788, 2.775)
+    var float[] C = array.from(1400.0, 1375.0, 1350.0, 1320.0, 1293.0, 1275.0, 1250.0, 1225.0, 1200.0, 1175.0)
+    float band = na
+    if n >= 0
+        band := 9.0
+        for i = 8 to 0
+            lineA = math.pow(10, array.get(K, i) * math.log(n + array.get(C, i)) - 19.463)
+            lineB = math.pow(10, array.get(K, i + 1) * math.log(n + array.get(C, i + 1)) - 19.463)
+            if c > math.sqrt(lineA * lineB)
+                band := i
+    band
+
+calc() =>
+    c       = close
+    mayer   = c / ta.sma(c, 200)
+    ma2y    = c / ta.sma(c, 730)
+    roi     = (c / c[365] - 1) * 100
+    roiLo   = ta.percentile_linear_interpolation(roi, 1461, 2.5)
+    roiHi   = ta.percentile_linear_interpolation(roi, 1461, 97.5)
+    age     = (time - timestamp("UTC", 2009, 1, 3, 0, 0)) / DAY_MS
+    gma     = math.exp(ta.sma(math.log(c), 200))
+    ahr     = (c / gma) * (c / math.pow(10, 5.84 * math.log10(age) - 17.01))
+    w200    = c / ta.sma(c, 1400)
+    pi      = ta.sma(c, 111) / (2 * ta.sma(c, 350))
+    piCross = pi > 1 and pi[1] <= 1
+    piZone  = nz(ta.barssince(piCross), 999) < 7
+    band    = rainbowBand(c, (time - timestamp("UTC", 2012, 1, 1, 0, 0)) / DAY_MS)
+    [mayer, ma2y, roi, roiLo, roiHi, ahr, w200, pi, piZone, band]
+
+[mayer, ma2y, roi, roiLo, roiHi, ahr, w200, pi, piZone, band] = request.security(syminfo.tickerid, "D", calc(), lookahead = barmerge.lookahead_off)
+
+u1 = mayer < 0.8
+u2 = ma2y < 1
+u3 = roi <= roiLo
+u4 = band >= 7
+u5 = ahr < 0.45
+u6 = w200 < 1
+o1 = mayer > 2.4
+o2 = ma2y > 5
+o3 = roi >= roiHi
+o4 = band <= 1
+o5 = piZone
+
+n(bool b) => b ? 1 : 0
+U = n(u1) + n(u2) + n(u3) + n(u4) + n(u5) + n(u6)
+O = n(o1) + n(o2) + n(o3) + n(o4) + n(o5)
+
+COOL = #4fc3b8
+WARM = #f7931a
+plot(U, "Undervalued rules on", color = COOL, style = plot.style_columns)
+plot(-O, "Overheated rules on (drawn below zero)", color = WARM, style = plot.style_columns)
+plot(buyLine, "Buy line", color = color.new(COOL, 30), linewidth = 1)
+plot(-sellLine, "Sell line", color = color.new(WARM, 30), linewidth = 1)
+hline(0, "Zero", color = color.new(color.gray, 60), linestyle = hline.style_solid)
+bgcolor(U >= buyLine ? color.new(COOL, 88) : O >= sellLine ? color.new(WARM, 88) : na, title = "Line is on")
+
+alertcondition(U >= buyLine and U[1] < buyLine, "Buy line comes on", "On-chain Zones Lite: the undervalued count reached your buy line.")
+alertcondition(U < buyLine and U[1] >= buyLine, "Buy line goes off", "On-chain Zones Lite: the undervalued count fell back below your buy line.")
+alertcondition(O >= sellLine and O[1] < sellLine, "Sell line comes on", "On-chain Zones Lite: the overheated count reached your sell line.")
+alertcondition(O < sellLine and O[1] >= sellLine, "Sell line goes off", "On-chain Zones Lite: the overheated count fell back below your sell line.")
+
+var table t = table.new(position.top_right, 3, 8, border_width = 1, border_color = color.new(color.gray, 70))
+row(int r, string name, string value, bool under, bool over) =>
+    zone = under ? "Undervalued" : over ? "Overheated" : "Neutral"
+    tone = under ? COOL : over ? WARM : color.gray
+    table.cell(t, 0, r, name, text_halign = text.align_left, text_size = size.small, text_color = chart.fg_color)
+    table.cell(t, 1, r, value, text_halign = text.align_right, text_size = size.small, text_color = chart.fg_color)
+    table.cell(t, 2, r, zone, text_halign = text.align_left, text_size = size.small, text_color = tone)
+
+if showTable and barstate.islast
+    table.cell(t, 0, 0, "Undervalued " + str.tostring(U) + " of 6", text_halign = text.align_left, text_size = size.small, text_color = COOL)
+    table.cell(t, 1, 0, "", text_size = size.small)
+    table.cell(t, 2, 0, "Overheated " + str.tostring(O) + " of 5", text_halign = text.align_left, text_size = size.small, text_color = WARM)
+    row(1, "Mayer Multiple", str.tostring(mayer, "#.##"), u1, o1)
+    row(2, "2-Year MA Multiplier", str.tostring(ma2y, "#.##"), u2, o2)
+    row(3, "ROI 1 Year", str.tostring(roi, "#.#") + "%", u3, o3)
+    row(4, "Rainbow band", str.tostring(band, "#"), u4, o4)
+    row(5, "AHR999", str.tostring(ahr, "#.##"), u5, false)
+    row(6, "Price / 200-week average", str.tostring(w200, "#.##"), u6, false)
+    row(7, "Pi Cycle Top", str.tostring(pi, "#.##"), false, o5)
