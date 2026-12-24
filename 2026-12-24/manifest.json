@@ -1,0 +1,58 @@
+{
+ "day": "2026-12-24",
+ "kind": "bold",
+ "stories": [
+  {
+   "slot": 1,
+   "kind": "post:fear",
+   "link": null,
+   "time_hkt": "21:45",
+   "file": "story-1.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 2,
+   "kind": "reading+telegram",
+   "link": "https://t.me/onchainzones",
+   "sticker": "Free BTC zone alerts",
+   "time_hkt": "23:30",
+   "file": "story-2.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 3,
+   "kind": "site",
+   "link": "https://onchainzones.com",
+   "sticker": "onchainzones.com",
+   "time_hkt": "01:30",
+   "file": "story-3.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  }
+ ],
+ "price": 48311.42,
+ "undervalued_on": 13,
+ "id": "fear",
+ "headline": "Extreme fear is not a buy signal.",
+ "captions": {
+  "x": "Extreme fear is not a buy signal.\n\nFear & Greed at 10 or less: higher a year later only 2 of 6 times.\n15+ on-chain rules undervalued: higher 5 of 5 times.\nToday: Fear & Greed 13. On-chain 13 of 28.",
+  "threads": "Extreme fear is not a buy signal.\n\nFear & Greed at 10 or less: higher a year later only 2 of 6 times.\n15+ on-chain rules undervalued: higher 5 of 5 times.\nToday: Fear & Greed 13. On-chain 13 of 28.\n\nLive data: onchainzones.com",
+  "facebook": "Extreme fear is not a buy signal.\n\nFear & Greed at 10 or less: higher a year later only 2 of 6 times.\n15+ on-chain rules undervalued: higher 5 of 5 times.\nToday: Fear & Greed 13. On-chain 13 of 28.\n\nLive data: onchainzones.com",
+  "instagram": "Extreme fear is not a buy signal.\n\nFear & Greed at 10 or less: higher a year later only 2 of 6 times.\n15+ on-chain rules undervalued: higher 5 of 5 times.\nToday: Fear & Greed 13. On-chain 13 of 28.\n\nLive data: onchainzones.com\n\n#Bitcoin #BTC #OnChain",
+  "tiktok": "\"Buy when others are fearful\" was lower a year later 4 times out of 6. Extreme fear is not a buy signal. #Bitcoin #BTC #OnChain",
+  "youtube_title": "Extreme fear is not a buy signal.",
+  "youtube_description": "Extreme fear is not a buy signal.\n\nFear & Greed at 10 or less: higher a year later only 2 of 6 times.\n15+ on-chain rules undervalued: higher 5 of 5 times.\nToday: Fear & Greed 13. On-chain 13 of 28.\n\nLive data: onchainzones.com"
+ },
+ "files": {
+  "feed": "post-1080x1350.jpg",
+  "tall": "post-1080x1920.png"
+ }
+}
