@@ -16,9 +16,19 @@
    "added": "2026-12-20T17:32Z"
   },
   {
-   "id": "reel-mvrv-2026-12-24",
+   "id": "reel-mvrv-2026-12-25",
    "folder": "2026-12-25-mvrv",
    "added": "2026-12-24T19:15Z"
+  },
+  {
+   "id": "reel-zone-missed-2026-12-25",
+   "folder": "2026-12-25-zone-missed",
+   "added": "2026-12-25T11:42Z"
+  },
+  {
+   "id": "reel-zone-late-2026-12-25",
+   "folder": "2026-12-26-zone-late",
+   "added": "2026-12-25T11:42Z"
   }
  ]
 }
