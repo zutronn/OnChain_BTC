@@ -1,0 +1,75 @@
+name: alerts
+
+# Private rule alerts. The scan starts this right after it publishes new counts; the schedule is a backstop.
+# It proves who it is to the Supabase function with GitHub's own identity token (no stored key),
+# receives the messages that are due, sends them with the Telegram bot, and reports back what was delivered.
+on:
+  workflow_dispatch:
+    inputs:
+      webhook:
+        description: "Set the Telegram webhook again (yes / no)"
+        default: "no"
+  schedule:
+    - cron: "9,39 * * * *"
+  push:
+    branches: [main]
+    paths: [".github/workflows/alerts.yml"]
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+
+env:
+  FN: https://hpmsfedygdbuihzhjrbk.supabase.co/functions/v1/alerts
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Identity token
+        id: who
+        run: |
+          set -euo pipefail
+          tok=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=onchainzones-alerts" | jq -r .value)
+          [ -n "$tok" ] && [ "$tok" != "null" ]
+          echo "::add-mask::$tok"
+          echo "tok=$tok" >> "$GITHUB_OUTPUT"
+
+      - name: Point the Telegram bot at the function (when this file changes, or on a manual run)
+        if: github.event_name == 'push' || inputs.webhook == 'yes'
+        env:
+          TG: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TOK: ${{ steps.who.outputs.tok }}
+        run: |
+          set -euo pipefail
+          secret=$(openssl rand -hex 32); echo "::add-mask::$secret"
+          hash=$(printf %s "$secret" | sha256sum | cut -d' ' -f1)
+          curl -sS --fail-with-body -X POST "$FN?op=hook" -H "Authorization: Bearer $TOK" -H "content-type: application/json" -d "{\"hash\":\"$hash\"}"; echo
+          curl -sS "https://api.telegram.org/bot$TG/setWebhook" --data-urlencode "url=$FN?op=tg" --data-urlencode "secret_token=$secret" \
+            --data-urlencode 'allowed_updates=["message"]' | jq -c '{ok, description}'
+
+      - name: Send what is due
+        env:
+          TG: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TOK: ${{ steps.who.outputs.tok }}
+        run: |
+          set -euo pipefail
+          resp=$(curl -sS --fail-with-body -X POST "$FN?op=run" -H "Authorization: Bearer $TOK" -H "content-type: application/json" -d '{}')
+          echo "$resp" | jq -c '{snapshot, undervalued_on, overheated_on, queued, due: (.pending | length)}'
+          ok='[]'; fail='[]'
+          while read -r row; do
+            [ -z "$row" ] && continue
+            id=$(jq -r .id <<<"$row"); chat=$(jq -r .chat_id <<<"$row"); body=$(jq -r .body <<<"$row")
+            r=$(curl -sS -X POST "https://api.telegram.org/bot$TG/sendMessage" --data-urlencode "chat_id=$chat" --data-urlencode "text=$body" -d disable_web_page_preview=true || echo '{"ok":false,"description":"network error"}')
+            if [ "$(jq -r '.ok // false' <<<"$r")" = "true" ]; then ok=$(jq -c --argjson id "$id" '. + [$id]' <<<"$ok")
+            else fail=$(jq -c --argjson id "$id" --arg e "$(jq -r '.description // "error"' <<<"$r")" '. + [{id: $id, error: $e}]' <<<"$fail"); fi
+          done < <(jq -c '.pending[]?' <<<"$resp")
+          echo "sent $(jq length <<<"$ok"), failed $(jq length <<<"$fail")"
+          if [ "$ok" != "[]" ] || [ "$fail" != "[]" ]; then
+            curl -sS --fail-with-body -X POST "$FN?op=ack" -H "Authorization: Bearer $TOK" -H "content-type: application/json" -d "$(jq -nc --argjson ok "$ok" --argjson fail "$fail" '{ok: $ok, fail: $fail}')"; echo
+          fi

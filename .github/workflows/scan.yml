@@ -87,6 +87,13 @@ jobs:
           git commit -q -m "snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:data
 
+      - name: Start the private alerts check
+        if: steps.gate.outputs.publish == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run alerts.yml -R "${{ github.repository }}" --ref main
+
       # Daily record for backtests: one row per day per indicator, added once after each daily close to the
       # append-only "archive" branch (the database copies it from there; see pipeline/archive.py).
       # Never blocks publishing: both steps may fail without failing the run, and a missed day is filled by a later run.
