@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Risk Radar: stablecoin pegs, lending, exchange flows and leverage, checked daily | On-chain Zones</title>
+<meta name="description" content="Daily early-warning scan of crypto’s plumbing, read from the chains: stablecoin supply and pegs, lending markets near full use, exchange flows and leverage, with every reading past its line listed as a flag.">
+<link rel="canonical" href="https://onchainzones.com/risk-radar">
+<meta property="og:title" content="Crypto Risk Radar: stablecoin pegs, lending, exchange flows and leverage, checked daily | On-chain Zones">
+<meta property="og:description" content="Daily early-warning scan of crypto’s plumbing, read from the chains: stablecoin supply and pegs, lending markets near full use, exchange flows and leverage, with every reading past its line listed as a flag.">
+<meta property="og:url" content="https://onchainzones.com/risk-radar">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z' fill='%230b1220' stroke='%23f4f6fa' stroke-width='4.5'/%3E%3Crect x='21' y='19' width='22' height='7' rx='2' fill='%23F7931A'/%3E%3Crect x='21' y='29.5' width='22' height='7' rx='2' fill='%23f4f6fa'/%3E%3Crect x='25' y='40' width='14' height='7' rx='2' fill='%23f4f6fa'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+/* Plan: same instrument family as the backtest page. One ranked bar table is the whole chart. Teal = coins counted, slate = context, orange only for the "needs a source check" state. */
+:root{--bg:#0b1220;--surface:#111a2c;--raise:#16223a;--ink:#f4f6fa;--ink2:#a9b3c4;--line:#1f2a40;--axis:#3a4763;--cool:#4fc3b8;--warm:#f7931a;--display:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--body);font-variant-numeric:tabular-nums}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+h2{font-size:17px;font-weight:600}
+p{margin:0}
+a{color:var(--cool)}
+a:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px clamp(16px,2.4vw,28px) 48px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.sub{color:var(--ink2);font-size:13.5px;margin-top:3px;max-width:76ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.site-h{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+.site-in{max-width:1240px;margin:0 auto;padding:0 clamp(16px,2.4vw,28px);display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:56px}
+.brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font:700 18px/1 var(--display);letter-spacing:-.01em}
+.brand svg{width:28px;height:28px;margin-right:9px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs a{color:var(--ink2);text-decoration:none;font-weight:500;font-size:14px;padding:7px 11px;border-radius:8px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current]{color:var(--ink);background:var(--raise)}
+.pv{margin-left:auto;text-decoration:none;font-size:12px;font-weight:600;color:var(--ink2);border:1px solid var(--axis);border-radius:999px;padding:4px 10px}
+</style>
+<header class="site-h">
+  <div class="site-in">
+    <a class="brand" href="/" aria-label="On-chain Zones"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><rect x="21" y="19" width="22" height="7" rx="2" fill="#F7931A"/><rect x="21" y="29.5" width="22" height="7" rx="2" fill="currentColor"/><rect x="25" y="40" width="14" height="7" rx="2" fill="currentColor"/></svg>On-chain Zones</a>
+    <nav class="tabs" aria-label="Pages"><a href="/">Dashboard</a><a href="/#cycles">Cycles</a><a href="/backtest">Simulator</a><a href="/exchanges">Exchanges</a><a href="/risk-radar" aria-current="page">Risk Radar</a></nav>
+    <a class="pv" id="acct" href="/?login=1">Log in</a>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+<style>
+h1{font-size:clamp(24px,3.2vw,34px);font-weight:700;letter-spacing:-.015em;line-height:1.15}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0 4px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:rgba(255,255,255,.02)}
+.tile .k{font-size:12.5px;color:var(--ink2)}.tile .v{font-size:26px;font-weight:700;letter-spacing:-.01em;margin-top:2px}.tile .s{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}#flags{min-width:620px}
+th{font-weight:500;color:var(--ink2);text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th:first-child,td:first-child{padding-left:0}tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th.num{text-align:right}
+.t{font-weight:600}.d{color:var(--ink2);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;border:1px solid var(--axis);color:var(--ink2);white-space:nowrap}
+.pill.s3{background:var(--warm);border-color:var(--warm);color:var(--bg)}.pill.s2{border-color:var(--warm);color:var(--warm)}
+.note{font-size:13px;color:var(--ink2);margin-top:10px;max-width:96ch;overflow-wrap:anywhere}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.chip{border:1px solid var(--axis);background:transparent;border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer}
+.chip[aria-pressed=true]{color:var(--bg);background:var(--cool);border-color:var(--cool);font-weight:600}
+.banner{border:1px dashed var(--axis);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--ink2);margin:12px 0}
+h3{font-size:14px;font-weight:600;margin:16px 0 4px}
+</style>
+<header><h1>Risk Radar: where crypto's plumbing is under stress</h1>
+<p class="sub" id="lead">Stablecoin supply, pegs, exchange flows, lending and leverage, read from the chains and from open venue data once a day. Each reading is tested against a fixed line; a reading past its line is listed as a flag.</p>
+<p class="sub" id="stamp"></p></header>
+<section class="tiles" id="tiles" aria-label="Summary"></section>
+<section class="card" aria-label="Flags"><h2>Flags today</h2><p class="sub" id="flagsub"></p>
+<div class="tw"><table id="flags"><thead><tr><th scope="col">Level</th><th scope="col">Signal</th><th scope="col" class="num">Reading</th><th scope="col">Line</th><th scope="col">Seen since</th></tr></thead><tbody></tbody></table></div></section>
+<div id="blocks"></div>
+<section class="card" aria-label="Method"><h2>Where the numbers come from</h2><div id="method"></div>
+<p class="note">Computed by On-chain Zones from chain state, from addresses the exchanges publish themselves and from open venue data. Each daily scan is checked by a second, independent run before it is shown here; a day that does not pass is not shown and this page stays on the last day that did.</p></section>
+<p style="font-size:12.5px;color:var(--ink2);padding:4px 2px">Statistics, not financial advice.</p>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ok=x=>typeof x==='number'&&isFinite(x);
+function usd(x,sign){if(!ok(x))return '–';const a=Math.abs(x);if(a<0.5)return '$0';let s=a>=1e12?(a/1e12).toFixed(2)+'T':a>=1e9?(a/1e9).toFixed(a>=1e11?1:2)+'B':a>=1e6?(a/1e6).toFixed(a>=1e8?0:1)+'M':a>=1e3?(a/1e3).toFixed(0)+'K':a.toFixed(0);return (x<0?'−':sign?'+':'')+'$'+s}
+function pct(x,d,sign){if(!ok(x))return '–';const t=Math.abs(x).toFixed(d==null?2:d);if(+t===0)return t+'%';return (x<0?'−':sign?'+':'')+t+'%'}
+function numf(x,d){if(!ok(x))return '–';return x.toLocaleString('en-US',{maximumFractionDigits:d==null?0:d,minimumFractionDigits:d==null?0:d})}
+function cls(){return ''}
+function when(iso){const t=new Date(iso);if(isNaN(t))return iso||'';const p=n=>String(n).padStart(2,'0');const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return t.getUTCDate()+' '+M[t.getUTCMonth()]+' '+t.getUTCFullYear()+', '+p(t.getUTCHours())+':'+p(t.getUTCMinutes())+' UTC'}
+function dayf(d){const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const a=String(d).split('-');return a.length===3?(+a[2])+' '+M[+a[1]-1]+' '+a[0]:d}
+const LV={3:'High',2:'Medium',1:'Low'};
+const SRC={onchain:'On-chain',attrib:'Used with credit',open:'Open venue data'};
+function reading(f){const x=f.value;if(!ok(x))return String(x??'–');const m=String(f.metric||'');if(/pct/.test(m))return pct(x,2,/dev|funding|chg/.test(m));if(Number.isInteger(x))return numf(x);return numf(x,2)}
+const fkey=f=>(f.module||'')+'|'+String(f.title||'').replace(/[-+]?\d[\d,.]*%?/g,'#');
+function since(f,P){const h=(P.history||[]).slice().sort((a,b)=>a.day<b.day?1:-1);let first=null,n=0;for(const d of h){if((d.flags||[]).some(x=>fkey(x)===fkey(f))){first=d.day;n++}else break}
+  if(!first)return dayf(P.day);return dayf(first)+(n===h.length?' or earlier':'')}
+function table(cols,rows){const w=el('div','tw'),t=el('table'),th=t.createTHead().insertRow();for(const c of cols){const h=el('th',c.num?'num':null,c.h);h.scope='col';th.appendChild(h)}
+  const tb=t.createTBody();for(const r of rows){const tr=tb.insertRow();for(const c of cols){const td=tr.insertCell();if(c.num)td.className='num';const v=c.f(r);if(v instanceof Node)td.appendChild(v);else td.textContent=v}}w.appendChild(t);return w}
+function chg(x,f){const s=el('span',cls(x),f(x));return s}
+function card(title,sub){const s=el('section','card');s.setAttribute('aria-label',title);s.appendChild(el('h2',null,title));if(sub)s.appendChild(el('p','sub',sub));$('blocks').appendChild(s);return s}
+function render(P){
+  const S=P.scan,D=S.data||{},F=S.flags||[];
+  const old=Date.now()-Date.parse(P.run_utc)>36*3600e3;$('stamp').textContent='Snapshot '+when(P.run_utc)+' · scanner '+(P.version||'')+' · independent check: '+(P.fact_check||'not run')+(old?' · this is the latest scan that passed the check; newer ones are not shown until they pass':'');
+  const tiles=$('tiles');tiles.textContent='';
+  const tile=(k,v,s,c)=>{const t=el('div','tile');t.appendChild(el('div','k',k));const vv=el('div','v'+(c?' '+c:''),v);t.appendChild(vv);if(s)t.appendChild(el('div','s',s));tiles.appendChild(t)};
+  const n=l=>F.filter(f=>f.severity===l).length;
+  tile('Flags',String(F.length),n(3)+' high · '+n(2)+' medium · '+n(1)+' low');
+  const st=D.stablecoins;if(st)tile('Stablecoin supply',usd(st.total_usd),ok(st.chg_1d_usd)?usd(st.chg_1d_usd,1)+' in 24 hours ('+pct(st.chg_1d_pct,2,1)+')':'24-hour change not available yet');
+  const cx=D.cex_flows;if(cx)tile('Exchange net flow, 24 hours',usd(cx.aggregate_inflow_24h,1),(cx.top||[]).map(t=>t.name).join(' + ')+' · minus = coins leaving',cls(cx.aggregate_inflow_24h));
+  const hl=D.hyperliquid_perps;if(hl)tile('Hyperliquid open interest',usd(hl.total_oi_usd),'longs + shorts · funding '+pct(hl.oi_weighted_funding_ann_pct,1,1)+' a year');
+  const se=D.sentiment;if(se)tile('Fear & Greed',String(se.fear_greed),'7 days ago '+se.fear_greed_7d_ago+' · 30-day average '+se.fear_greed_30d_avg);
+  $('flagsub').textContent=F.length?'Highest level first. “Seen since” counts back through the days this page has shown.':'No reading is past its line today.';
+  const tb=$('flags').tBodies[0];tb.textContent='';
+  for(const f of F.slice().sort((a,b)=>b.severity-a.severity)){const r=tb.insertRow();
+    r.insertCell().appendChild(el('span','pill s'+f.severity,LV[f.severity]||String(f.severity)));
+    const c=r.insertCell();c.appendChild(el('div','t',f.title));if(f.detail)c.appendChild(el('div','d',f.detail));c.appendChild(el('div','d',(SRC[f.licence]||f.licence||'')+' · '+(f.source||'')));
+    const v=r.insertCell();v.className='num';v.textContent=reading(f);
+    r.insertCell().textContent=f.threshold||'';r.insertCell().textContent=since(f,P)}
+  $('blocks').textContent='';
+  if(st){const s=card('Stablecoins','Supply read from each token contract, less known treasury balances.');
+    s.appendChild(table([{h:'Token',f:r=>r.symbol},{h:'Supply',num:1,f:r=>usd(r.supply)},{h:'24 hours',num:1,f:r=>chg(r.chg_1d,x=>usd(x,1))},{h:'7 days',num:1,f:r=>chg(r.chg_7d,x=>usd(x,1))}],st.major||[]));
+    s.appendChild(el('h3',null,'By chain'));
+    s.appendChild(table([{h:'Chain',f:r=>r.chain},{h:'Supply',num:1,f:r=>usd(r.supply)},{h:'24 hours',num:1,f:r=>chg(r.chg_1d,x=>usd(x,1))},{h:'7 days',num:1,f:r=>chg(r.chg_7d,x=>usd(x,1))}],st.chains||[]));
+    s.appendChild(el('p','note',[st.universe,st.adjustments,st.coverage].filter(Boolean).join(' · ')))}
+  const pg=D.pegs;if(pg){const s=card('Pegs','What 1,000 tokens fetch in the deepest on-chain pool, against one dollar (or against the paired coin).');
+    const all=Object.entries(pg.pairs||{}).map(([k,v])=>Object.assign({pair:k},v)),pr=all.filter(r=>ok(r.ratio)),un=all.filter(r=>!ok(r.ratio));
+    s.appendChild(table([{h:'Token or pair',f:r=>r.pair},{h:'Price',num:1,f:r=>numf(r.ratio,4)},{h:'Away from par',num:1,f:r=>chg(r.dev_pct,x=>pct(x,2,1))},{h:'Pool depth',num:1,f:r=>usd(r.quote_side_usd)},{h:'How',f:r=>r.method||''}],pr));
+    if(un.length)s.appendChild(el('p','note','Not priced (no on-chain pool with enough depth): '+un.map(r=>r.pair).join(', ')+'.'));
+    if(pg.coverage)s.appendChild(el('p','note',pg.coverage))}
+  if(cx){const s=card('Exchange flows','Day-to-day change on a fixed set of addresses the exchanges publish themselves. For reserves by exchange, see the Exchanges page.');
+    s.appendChild(table([{h:'Exchange',f:r=>r.name},{h:'Tracked value',num:1,f:r=>usd(r.tvl)},{h:'24 hours',num:1,f:r=>chg(r.inflow_24h,x=>usd(x,1))},{h:'7 days',num:1,f:r=>chg(r.inflow_1w,x=>usd(x,1))},{h:'Addresses',num:1,f:r=>{const a=r.addresses||{};return numf((a.bitcoin||0)+(a.ethereum||0)+(a.tron||0))}},{h:'List dated',f:r=>r.list_date?dayf(r.list_date):'live'}],cx.top||[]));
+    if(cx.note)s.appendChild(el('p','note',cx.note))}
+  const ld=D.lending;if(ld){const s=card('Lending','A market near full use leaves lenders little to withdraw.');
+    s.appendChild(table([{h:'Market',f:r=>r.market},{h:'Asset',f:r=>r.asset},{h:'Supplied',num:1,f:r=>usd(r.supplied_usd)},{h:'In use',num:1,f:r=>pct(r.utilization_pct,1)},{h:'Left to withdraw',num:1,f:r=>usd(r.available_usd)},{h:'Lender rate',num:1,f:r=>pct(r.supply_apr_pct,2)},{h:'Borrower rate',num:1,f:r=>pct(r.borrow_apr_pct,2)}],ld.markets||[]))}
+  if(hl){const s=card('Leverage: Hyperliquid','Open interest counts longs plus shorts, main dex only. It is one venue, not the whole market.');
+    s.appendChild(table([{h:'Coin',f:r=>r.coin},{h:'Open interest',num:1,f:r=>usd(r.oi_usd)},{h:'Funding, a year',num:1,f:r=>chg(r.funding_ann_pct,x=>pct(x,1,1))},{h:'Mark vs oracle',num:1,f:r=>pct(r.mark_vs_oracle_pct,3,1)},{h:'24-hour volume',num:1,f:r=>usd(r.vol_24h_usd)}],Object.values(hl.majors||{})));
+    const ex=(hl.top_positive||[]).concat(hl.top_negative||[]);
+    if(ex.length){s.appendChild(el('h3',null,'Most one-sided funding'));s.appendChild(table([{h:'Coin',f:r=>r.coin},{h:'Funding, a year',num:1,f:r=>chg(r.funding_ann_pct,x=>pct(x,1,1))},{h:'Open interest',num:1,f:r=>usd(r.oi_usd)},{h:'Who pays',f:r=>r.funding_ann_pct<0?'Shorts pay longs':'Longs pay shorts'}],ex))}
+    s.appendChild(el('p','note',numf(hl.n_markets)+' markets, '+numf(hl.n_liquid)+' with enough open interest to count. '+(hl.scope||'')))}
+  const lo=D.leverage_onchain;if(lo){const s=card('Leverage: on-chain venues','Small venues, used as a cross-check on Hyperliquid.');const rows=[];
+    for(const [v,o] of [['GMX v2',lo.gmx],['dYdX v4',lo.dydx]])for(const [c,x] of Object.entries(o||{}))rows.push({v,c,oi:x.oi_usd,f:ok(x.funding_ann_pct)?x.funding_ann_pct:x.funding_est_ann_pct,ls:x.long_share_pct});
+    s.appendChild(table([{h:'Venue',f:r=>r.v},{h:'Coin',f:r=>r.c},{h:'Open interest',num:1,f:r=>usd(r.oi)},{h:'Funding, a year',num:1,f:r=>chg(r.f,x=>pct(x,2,1))},{h:'Long share',num:1,f:r=>pct(r.ls,1)}],rows));
+    if(lo.oi_definition)s.appendChild(el('p','note','Open interest: '+lo.oi_definition+'.'))}
+  const an=D.anchors;if(an&&an.feeds){const s=card('Price anchors','The prices the scan itself used.');
+    s.appendChild(table([{h:'Pair',f:r=>r[0]},{h:'Price',num:1,f:r=>numf(r[1].price,r[1].price<10?5:2)},{h:'How',f:r=>r[1].method||an.source||''}],Object.entries(an.feeds)))}
+  const m=$('method');m.textContent='';const names={anchors:'Price anchors',stablecoins:'Stablecoins',pegs:'Pegs',cex_flows:'Exchange flows',lending:'Lending',hyperliquid_perps:'Hyperliquid',leverage_onchain:'On-chain venues',realised_vol_own:'Realised volatility',sentiment:'Fear & Greed'};
+  const rows=Object.keys(names).filter(k=>D[k]&&D[k].source).map(k=>({n:names[k],l:SRC[D[k].licence]||D[k].licence||'',s:D[k].source+(D[k].attribution?' · '+D[k].attribution:'')}));
+  m.appendChild(table([{h:'Section',f:r=>r.n},{h:'Kind of source',f:r=>r.l},{h:'Source',f:r=>r.s}],rows));
+}
+window.bootScanner=function(payloads){
+  const list=Array.isArray(payloads)?payloads:[payloads];let i=0;const sw=$('preview-switch');const hm=/[#&]p=(\d+)/.exec(location.hash);if(hm&&list[+hm[1]])i=+hm[1];
+  function draw(){if(list.length>1){sw.textContent='';const b=el('div','banner');b.appendChild(el('div',null,'Preview only. Choose the data shown:'));const g=el('div','bar');list.forEach((p,j)=>{const c=el('button','chip',p.label);c.type='button';c.setAttribute('aria-pressed',i===j);c.addEventListener('click',()=>{i=j;draw()});g.appendChild(c)});b.appendChild(g);sw.appendChild(b)}render(list[i])}
+  draw()};
+})();
+</script>
+<script>
+/* sign-in state shared with the dashboard (same browser storage) */
+(function(){
+  const $=id=>document.getElementById(id);let has=false;
+  try{has=!!localStorage.getItem('sb-hpmsfedygdbuihzhjrbk-auth-token')}catch(e){}
+  window.OZP={has,sb:null};
+  try{window.OZP.sb=window.supabase.createClient('https://hpmsfedygdbuihzhjrbk.supabase.co','sb_publishable_kD3ept03_El7QiGlHsxjTw_IS-9dGWB',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){}
+  const a=$('acct');if(has&&a){a.textContent='Account';a.href='/'}
+  const l=$('lock');if(l)l.hidden=has;
+})();
+</script>
+<script>
+(function(){
+  const U='https://hpmsfedygdbuihzhjrbk.supabase.co/rest/v1/rpc/scanner_latest',K='sb_publishable_kD3ept03_El7QiGlHsxjTw_IS-9dGWB';
+  const note=t=>{const e=document.getElementById('stamp');if(e)e.textContent=t};
+  note('Loading the latest scan…');
+  fetch(U,{method:'POST',headers:{apikey:K,'content-type':'application/json'},body:'{}'})
+    .then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
+    .then(p=>{if(p&&p.ok)window.bootScanner(p);else note('No checked scan to show yet. Please come back later.')})
+    .catch(()=>note('The scan could not be loaded just now. Please try again in a minute.'));
+})();
+</script>
+</body>
+</html>

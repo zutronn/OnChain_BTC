@@ -7,8 +7,7 @@ name: collect
 # Nothing here touches the website, the data branch or Telegram. A failed step keeps the other records going.
 on:
   schedule:
-    - cron: "17 0 * * *"     # 00:17 UTC, after the UTC day has closed
-    - cron: "17 6 * * *"     # second try the same day; rows already written are never rewritten
+    - cron: "17 */4 * * *"   # every 4 hours (00:17, 04:17, ... UTC); the daily rows are written once, the latest snapshot every run
   workflow_dispatch:
   push:                      # also run right after a collector changes
     branches: [main]

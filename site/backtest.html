@@ -43,7 +43,7 @@ tr:last-child td{border-bottom:0}
 .site-in{max-width:1240px;margin:0 auto;padding:0 clamp(16px,2.4vw,28px);display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:56px}
 .brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font:700 18px/1 var(--display);letter-spacing:-.01em}
 .brand svg{width:28px;height:28px;margin-right:9px}
-.tabs{display:flex;gap:4px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}.chip:disabled{opacity:.45;cursor:not-allowed}
 .tabs a{color:var(--ink2);text-decoration:none;font-weight:500;font-size:14px;padding:7px 11px;border-radius:8px}
 .tabs a:hover{color:var(--ink)}
 .tabs a[aria-current]{color:var(--ink);background:var(--raise)}
@@ -52,7 +52,7 @@ tr:last-child td{border-bottom:0}
 <header class="site-h">
   <div class="site-in">
     <a class="brand" href="/" aria-label="On-chain Zones"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><rect x="21" y="19" width="22" height="7" rx="2" fill="#F7931A"/><rect x="21" y="29.5" width="22" height="7" rx="2" fill="currentColor"/><rect x="25" y="40" width="14" height="7" rx="2" fill="currentColor"/></svg>On-chain Zones</a>
-    <nav class="tabs" aria-label="Pages"><a href="/">Dashboard</a><a href="/#cycles">Cycles</a><a href="/backtest" aria-current="page">Simulator</a><a href="/exchanges">Exchanges</a></nav>
+    <nav class="tabs" aria-label="Pages"><a href="/">Dashboard</a><a href="/#cycles">Cycles</a><a href="/backtest" aria-current="page">Simulator</a><a href="/exchanges">Exchanges</a><a href="/risk-radar">Risk Radar</a></nav>
     <a class="pv" id="acct" href="/?login=1&amp;next=/backtest">Log in</a>
   </div>
 </header>
@@ -111,7 +111,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--cool)}
 #alList{margin:12px 0 0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:6px}
 #alMsg{font-size:13.5px;color:var(--ink2);margin-top:8px;min-height:1em}
 </style>
-<div class="lock" id="lock" hidden><span>🔒 <b>Run it with your own numbers.</b> Register or log in free with email or a crypto wallet. The result below uses the default rule.</span><a class="btn" href="/?login=1&amp;next=/backtest">Log in free</a></div>
+<div class="lock" id="lock" hidden><span>🔒 <b>Try your own starting amount now.</b> To change the rule, the start date and regular adding, register or log in free with email or a crypto wallet.</span><a class="btn" href="/?login=1&amp;next=/backtest">Log in free</a></div>
 <section class="card" aria-label="Your rule">
   <div class="rule">
     <div class="f">
@@ -763,7 +763,7 @@ document.dispatchEvent(new Event('oz-ready'));
 /* inputs stay locked until sign-in; saved rules and Telegram link */
 document.addEventListener('oz-ready',function(){
   const $=id=>document.getElementById(id),P=window.OZP,sb=P.sb;
-  if(!P.has)for(const i of ['amt','start','buyN','sellN','sellOff','dcaOn','dcaAmt','dcaFreq']){const e=$(i);if(e)e.disabled=true}
+  if(!P.has){for(const i of ['start','buyN','sellN','sellOff','dcaOn','dcaAmt','dcaFreq']){const e=$(i);if(e)e.disabled=true}document.querySelectorAll('#buyChips .chip,#sellChips .chip').forEach(b=>{b.disabled=true})}
   if(!sb)return;
   const say=t=>{$('alMsg').textContent=t||''};
   const label=r=>'Buy line '+r.buy_n+(r.sell_n==null?', never sell':', sell line '+r.sell_n);

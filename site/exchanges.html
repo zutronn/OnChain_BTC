@@ -45,7 +45,7 @@ a:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
 <header class="site-h">
   <div class="site-in">
     <a class="brand" href="/" aria-label="On-chain Zones"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L54 13 V31 C54 44 45 54 32 59 C19 54 10 44 10 31 V13 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/><rect x="21" y="19" width="22" height="7" rx="2" fill="#F7931A"/><rect x="21" y="29.5" width="22" height="7" rx="2" fill="currentColor"/><rect x="25" y="40" width="14" height="7" rx="2" fill="currentColor"/></svg>On-chain Zones</a>
-    <nav class="tabs" aria-label="Pages"><a href="/">Dashboard</a><a href="/#cycles">Cycles</a><a href="/backtest">Simulator</a><a href="/exchanges" aria-current="page">Exchanges</a></nav>
+    <nav class="tabs" aria-label="Pages"><a href="/">Dashboard</a><a href="/#cycles">Cycles</a><a href="/backtest">Simulator</a><a href="/exchanges" aria-current="page">Exchanges</a><a href="/risk-radar">Risk Radar</a></nav>
     <a class="pv" id="acct" href="/?login=1&amp;next=/exchanges">Log in</a>
   </div>
 </header>
@@ -177,7 +177,7 @@ $('t3s').textContent=live.map(x=>x.name).join(' and ')+'. The other '+seed.lengt
 if(S.previous){const ch=S.total_btc-S.previous.total_btc;$('t4v').textContent=(ch<0?'−':'+')+btc(Math.abs(ch));$('t4s').textContent='Against the snapshot of '+S.previous.day}
 else{$('t4v').textContent='–';$('t4s').textContent='The daily record began on '+day+'. The first change appears tomorrow.'}
 
-$('tblSub').textContent='Bars share one scale. “Live” means the address list is fetched from the exchange itself at every update. “To re-check” means the list is a public compilation of that exchange’s addresses, and its source must be confirmed before this page goes public.';
+$('tblSub').textContent='Bars share one scale. “Live” means the address list is fetched from the exchange itself at every update. “List not checked” means the list is a public compilation of that exchange’s addresses that has not yet been confirmed against the exchange’s own page, so read its total as an estimate.';
 const th=$('tbl').tHead.insertRow();
 [['Exchange',''],['Bitcoin held','l'],['Share of listed',''],['Addresses with coins',''],['Largest wallet',''],['Address list','']].forEach(([h,c])=>{const e=document.createElement('th');e.scope='col';e.textContent=h;if(c)e.className=c;th.appendChild(e)});
 const max=X[0].btc,tb=$('tbl').tBodies[0];
@@ -189,7 +189,7 @@ for(const x of X){
   r.insertCell().textContent=pct(x.btc/S.total_btc,1);
   r.insertCell().textContent=x.funded_addresses+' of '+x.addresses;
   const l=r.insertCell();if(x.largest.length){const t=x.largest[0],a=el('a','mono',t.address.slice(0,8)+'…'+t.address.slice(-6));a.href='https://mempool.space/address/'+t.address;a.rel='noopener';l.appendChild(a);l.appendChild(el('span','muted',' '+btc(t.btc)))}
-  r.insertCell().appendChild(el('span','tag '+(x.list==='live'?'live':'seed'),x.list==='live'?'Live':'To re-check'));
+  r.insertCell().appendChild(el('span','tag '+(x.list==='live'?'live':'seed'),x.list==='live'?'Live':'List not checked'));
 }
 
 $('chgSub').textContent='The daily record began on '+day+'. Changes over 1, 7 and 30 days will appear here as it grows: one row per exchange per day, never edited. For years of history today, these free charts by others cover similar ground:';
