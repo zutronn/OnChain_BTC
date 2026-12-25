@@ -76,6 +76,8 @@ h3{font-size:14px;font-weight:600;margin:16px 0 4px}
 <section class="tiles" id="tiles" aria-label="Summary"></section>
 <section class="card" aria-label="Flags"><h2>Flags today</h2><p class="sub" id="flagsub"></p>
 <div class="tw"><table id="flags"><thead><tr><th scope="col">Level</th><th scope="col">Signal</th><th scope="col" class="num">Reading</th><th scope="col">Line</th><th scope="col">Seen since</th></tr></thead><tbody></tbody></table></div></section>
+<section class="card" id="nearCard" aria-label="Near the line" hidden><h2>Near the line</h2><p class="sub">Not flags yet: readings that are close to their line.</p><div id="near"></div></section>
+<section class="card" id="v1Card" aria-label="More signals" hidden><h2>More signals from other data services</h2><p class="sub" id="v1Sub"></p><div id="v1"></div></section>
 <div id="blocks"></div>
 <section class="card" aria-label="Method"><h2>Where the numbers come from</h2><div id="method"></div>
 <p class="note">Computed by On-chain Zones from chain state, from addresses the exchanges publish themselves and from open venue data. Each daily scan is checked by a second, independent run before it is shown here; a day that does not pass is not shown and this page stays on the last day that did.</p></section>
@@ -94,7 +96,8 @@ function when(iso){const t=new Date(iso);if(isNaN(t))return iso||'';const p=n=>S
 function dayf(d){const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const a=String(d).split('-');return a.length===3?(+a[2])+' '+M[+a[1]-1]+' '+a[0]:d}
 const LV={3:'High',2:'Medium',1:'Low'};
 const SRC={onchain:'On-chain',attrib:'Used with credit',open:'Open venue data'};
-function reading(f){const x=f.value;if(!ok(x))return String(x??'–');const m=String(f.metric||'');if(/pct/.test(m))return pct(x,2,/dev|funding|chg/.test(m));if(Number.isInteger(x))return numf(x);return numf(x,2)}
+function credit(u){u=String(u||'');return /llama/i.test(u)?'DefiLlama':/okx\.com/i.test(u)?'OKX':/hyperliquid/i.test(u)?'Hyperliquid':/deribit/i.test(u)?'Deribit':/alternative\.me/i.test(u)?'alternative.me':u?u.replace(/^https?:\/\//,'').split('/')[0]:'Exchange market data'}
+function reading(f){let x=f.value;if(typeof x==='string'){const y=+x.replace(/,/g,'');if(x.trim()!==''&&!isNaN(y))x=y}if(!ok(x))return String(x??'–');const m=String(f.metric||'');if(/pct/.test(m))return pct(x,2,/dev|funding|chg/.test(m));if(Number.isInteger(x))return numf(x);return numf(x,2)}
 const fkey=f=>(f.module||'')+'|'+String(f.title||'').replace(/[-+]?\d[\d,.]*%?/g,'#');
 function since(f,P){const h=(P.history||[]).slice().sort((a,b)=>a.day<b.day?1:-1);let first=null,n=0;for(const d of h){if((d.flags||[]).some(x=>fkey(x)===fkey(f))){first=d.day;n++}else break}
   if(!first)return dayf(P.day);return dayf(first)+(n===h.length?' or earlier':'')}
@@ -147,6 +150,17 @@ function render(P){
     if(lo.oi_definition)s.appendChild(el('p','note','Open interest: '+lo.oi_definition+'.'))}
   const an=D.anchors;if(an&&an.feeds){const s=card('Price anchors','The prices the scan itself used.');
     s.appendChild(table([{h:'Pair',f:r=>r[0]},{h:'Price',num:1,f:r=>numf(r[1].price,r[1].price<10?5:2)},{h:'How',f:r=>r[1].method||an.source||''}],Object.entries(an.feeds)))}
+  const near=[];
+  if(st&&ok(st.chg_1d_pct)&&Math.abs(st.chg_1d_pct)>=0.25&&Math.abs(st.chg_1d_pct)<0.5)near.push({s:'Stablecoin supply, 24-hour change',r:pct(st.chg_1d_pct,2,1),l:'0.5% either way'});
+  if(pg)for(const [k,v] of Object.entries(pg.pairs||{})){const d=Math.abs(v.dev_pct);if(ok(d)&&d>=0.25&&d<0.5)near.push({s:k+', away from par',r:pct(v.dev_pct,2,1),l:'0.5% either way'})}
+  if(ld)for(const x of ld.markets||[]){const line=x.asset==='WETH'?97:95;if(ok(x.utilization_pct)&&x.supplied_usd>=5e7&&x.utilization_pct>=line-5&&x.utilization_pct<line)near.push({s:x.market+' '+x.asset+', share in use',r:pct(x.utilization_pct,1),l:line+'%'})}
+  if(hl)for(const x of (hl.top_positive||[]).concat(hl.top_negative||[])){const a=Math.abs(x.funding_ann_pct);if(ok(a)&&a>=40&&a<80&&x.oi_usd>=5e6)near.push({s:x.coin+' funding on Hyperliquid',r:pct(x.funding_ann_pct,1,1)+' a year',l:'80% a year either way'})}
+  if(se&&ok(se.fear_greed)&&((se.fear_greed>20&&se.fear_greed<=25)||(se.fear_greed>=75&&se.fear_greed<80)))near.push({s:'Fear & Greed',r:String(se.fear_greed),l:'20 or below, 80 or above'});
+  const nc=$('nearCard');if(nc){nc.hidden=!near.length;const nb=$('near');nb.textContent='';if(near.length)nb.appendChild(table([{h:'Reading',f:r=>r.s},{h:'Now',num:1,f:r=>r.r},{h:'Becomes a flag at',f:r=>r.l}],near))}
+  const vc=$('v1Card');if(vc){const v1=P.v1,have=new Set(F.map(fkey));const rows=v1&&Array.isArray(v1.flags)?v1.flags.filter(f=>!have.has(fkey(f))&&f.module!=='attention').sort((a,b)=>b.severity-a.severity):[];
+    vc.hidden=!rows.length;const box=$('v1');box.textContent='';
+    if(rows.length){$('v1Sub').textContent='Scan of '+when(v1.run_utc)+' · independent check: '+v1.fact_check+'. These rows use data from other services, credited on each row. They are not computed by On-chain Zones. A figure for an exchange can be distorted when it moves coins to addresses the service does not track.';
+      box.appendChild(table([{h:'Level',f:f=>el('span','pill s'+f.severity,LV[f.severity]||String(f.severity))},{h:'Signal',f:f=>{const c=el('div');c.appendChild(el('div','t',f.title));if(f.detail)c.appendChild(el('div','d',f.detail));return c}},{h:'Reading',num:1,f:f=>reading(f)},{h:'Line',f:f=>f.threshold||''},{h:'Data from',f:f=>credit(f.source)}],rows))}}
   const m=$('method');m.textContent='';const names={anchors:'Price anchors',stablecoins:'Stablecoins',pegs:'Pegs',cex_flows:'Exchange flows',lending:'Lending',hyperliquid_perps:'Hyperliquid',leverage_onchain:'On-chain venues',realised_vol_own:'Realised volatility',sentiment:'Fear & Greed'};
   const rows=Object.keys(names).filter(k=>D[k]&&D[k].source).map(k=>({n:names[k],l:SRC[D[k].licence]||D[k].licence||'',s:D[k].source+(D[k].attribution?' · '+D[k].attribution:'')}));
   m.appendChild(table([{h:'Section',f:r=>r.n},{h:'Kind of source',f:r=>r.l},{h:'Source',f:r=>r.s}],rows));
