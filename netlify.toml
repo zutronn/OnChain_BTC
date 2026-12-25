@@ -4,4 +4,5 @@
   command = "sh site/build.sh"
   publish = "dist"
   # Skip the deploy (no credits used) unless the page or its build changed.
+  # Each production deploy costs 15 Netlify credits (Free plan: 300 a period = 20 deploys; Personal: 1,000).
   ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- site/ netlify.toml"
