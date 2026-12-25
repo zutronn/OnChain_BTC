@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-25T13:42:25Z",
+ "generated_at": "2026-12-25T16:47:53Z",
  "day": "2026-12-25",
- "block_height": 981555,
- "supply_btc": 20129862.5,
- "total_btc": 1344367.8429024701,
- "share_of_supply": 0.0667847504126007,
+ "block_height": 981575,
+ "supply_btc": 20129925.0,
+ "total_btc": 1343098.86099244,
+ "share_of_supply": 0.06672150348262301,
  "exchanges": [
   {
    "slug": "binance",
@@ -13,8 +13,8 @@
    "page_url": "https://www.binance.com/en/proof-of-reserves",
    "addresses": 109,
    "funded_addresses": 45,
-   "btc": 646506.72710299,
-   "share_of_supply": 0.03211679797132196,
+   "btc": 646994.34773705,
+   "share_of_supply": 0.032140921922811434,
    "list_hash": "0758f2256605",
    "largest": [
     {
@@ -46,8 +46,8 @@
    "page_url": "https://www.okx.com/proof-of-reserves",
    "addresses": 292,
    "funded_addresses": 190,
-   "btc": 181604.10641682,
-   "share_of_supply": 0.009021626770516688,
+   "btc": 180695.81972745,
+   "share_of_supply": 0.008976477544126468,
    "list_hash": "d6c9b6447f26",
    "largest": [
     {
@@ -79,8 +79,8 @@
    "page_url": "https://github.com/bitfinexcom/pub/blob/main/wallets.txt",
    "addresses": 3,
    "funded_addresses": 3,
-   "btc": 166032.84834797,
-   "share_of_supply": 0.008248086560351319,
+   "btc": 165826.99235349,
+   "share_of_supply": 0.008237834584753296,
    "list_hash": "609f0815dfa9",
    "largest": [
     {
@@ -89,11 +89,11 @@
     },
     {
      "address": "3JZq4atUahhuA9rLhXLMhhTo133J9rF97j",
-     "btc": 9022.608999
+     "btc": 7263.384056
     },
     {
      "address": "1Kr6QSydW9bFQG1mXiPNNu6WpJGmUa9i1g",
-     "btc": 0.15595587
+     "btc": 1553.52490439
     }
    ]
   },
@@ -105,7 +105,7 @@
    "addresses": 3,
    "funded_addresses": 3,
    "btc": 140853.84628826,
-   "share_of_supply": 0.0069972582419904755,
+   "share_of_supply": 0.0069972365166914435,
    "list_hash": "5bac63913079",
    "largest": [
     {
@@ -129,8 +129,8 @@
    "page_url": "https://www.bybit.com/app/user/proof-of-reserve",
    "addresses": 27,
    "funded_addresses": 25,
-   "btc": 77829.32687109,
-   "share_of_supply": 0.003866361574555713,
+   "btc": 77757.80116555,
+   "share_of_supply": 0.0038627963673759343,
    "list_hash": "3d6600743d08",
    "largest": [
     {
@@ -162,17 +162,17 @@
    "page_url": "https://www.bitget.com/proof-of-reserves",
    "addresses": 28,
    "funded_addresses": 26,
-   "btc": 27199.61962169,
-   "share_of_supply": 0.001351207422389994,
+   "btc": 27260.93232432,
+   "share_of_supply": 0.0013542490756582551,
    "list_hash": "d2322389783e",
    "largest": [
     {
-     "address": "3DSST4myyyRbiGzgCBE1RVHY7GRjDCh4n9",
-     "btc": 4000.69522225
+     "address": "32qqF3w9W96S6br5x3cR75fgtFZwshjh4X",
+     "btc": 4043.12125241
     },
     {
-     "address": "32qqF3w9W96S6br5x3cR75fgtFZwshjh4X",
-     "btc": 3837.57910989
+     "address": "3DSST4myyyRbiGzgCBE1RVHY7GRjDCh4n9",
+     "btc": 4000.69522225
     },
     {
      "address": "3NnoMUQnURz29QLJcvQ5Xy6ztgJ4TYmqY3",
@@ -195,13 +195,13 @@
    "page_url": "https://crypto.com/en/proof-of-reserves",
    "addresses": 8,
    "funded_addresses": 5,
-   "btc": 25735.50845761,
-   "share_of_supply": 0.001278474130541627,
+   "btc": 25689.34255183,
+   "share_of_supply": 0.0012761767642865038,
    "list_hash": "1a4785696da5",
    "largest": [
     {
      "address": "bc1qr4dl5wa7kl8yu792dceg9z5knl2gkn220lk7a9",
-     "btc": 25733.88350975
+     "btc": 25687.71760397
     },
     {
      "address": "bc1qpy4jwethqenp4r7hqls660wy8287vw0my32lmy",
@@ -228,8 +228,8 @@
    "page_url": "https://www.gate.com/proof-of-reserves",
    "addresses": 14,
    "funded_addresses": 13,
-   "btc": 24812.35158479,
-   "share_of_supply": 0.0012326140620578009,
+   "btc": 24861.7814423,
+   "share_of_supply": 0.0012350657760672233,
    "list_hash": "e5e13d5ae952",
    "largest": [
     {
@@ -261,8 +261,8 @@
    "page_url": "https://www.mexc.com/proof-of-reserve",
    "addresses": 34,
    "funded_addresses": 14,
-   "btc": 15058.53105164,
-   "share_of_supply": 0.000748069245462556,
+   "btc": 15055.64724784,
+   "share_of_supply": 0.0007479236632943243,
    "list_hash": "51f1cbe74710",
    "largest": [
     {
@@ -294,8 +294,8 @@
    "page_url": "https://www.htx.com/en-us/proof-of-reserve",
    "addresses": 11,
    "funded_addresses": 10,
-   "btc": 8181.54543045,
-   "share_of_supply": 0.0004064382173723243,
+   "btc": 8172.17601769,
+   "share_of_supply": 0.000405971508472585,
    "list_hash": "e0792416e2ad",
    "largest": [
     {
@@ -327,8 +327,8 @@
    "page_url": "",
    "addresses": 6,
    "funded_addresses": 6,
-   "btc": 7782.63022986,
-   "share_of_supply": 0.00038662113215428076,
+   "btc": 7781.37223312,
+   "share_of_supply": 0.00038655743790004185,
    "list_hash": "f1201e465b09",
    "largest": [
     {
@@ -341,7 +341,7 @@
     },
     {
      "address": "1NfJSiqBw4fb74KgVQrPsk5W5aqitAD1Xv",
-     "btc": 114.8583001
+     "btc": 113.60030336
     },
     {
      "address": "bc1qlrawqecuwgpzzwh04pkhtfsqsk33kald22ds3c",
@@ -360,8 +360,8 @@
    "page_url": "https://www.kucoin.com/proof-of-reserves",
    "addresses": 162,
    "funded_addresses": 19,
-   "btc": 7491.81254365,
-   "share_of_supply": 0.0003721740545247142,
+   "btc": 7499.10814157,
+   "share_of_supply": 0.00037253532447686715,
    "list_hash": "f14ba50e369f",
    "largest": [
     {
@@ -394,7 +394,7 @@
    "addresses": 27,
    "funded_addresses": 6,
    "btc": 6420.53268966,
-   "share_of_supply": 0.0003189556158001576,
+   "share_of_supply": 0.00031895462549711437,
    "list_hash": "b94cb37623e4",
    "largest": [
     {
@@ -426,8 +426,8 @@
    "page_url": "",
    "addresses": 11,
    "funded_addresses": 4,
-   "btc": 5433.39506987,
-   "share_of_supply": 0.00026991714771375117,
+   "btc": 5433.00927848,
+   "share_of_supply": 0.00026989714459840265,
    "list_hash": "4af95a93788f",
    "largest": [
     {
@@ -440,7 +440,7 @@
     },
     {
      "address": "bc1qv20znwswjzrqffjdkfl2ydahs8439d57r8ctrd",
-     "btc": 13.26769282
+     "btc": 12.88190143
     },
     {
      "address": "bc1qc8ee9860cdnkyej0ag5hf49pcx7uvz89lkwpr9",
@@ -455,17 +455,17 @@
    "page_url": "https://www.deribit.com/proof-of-reserves",
    "addresses": 17,
    "funded_addresses": 8,
-   "btc": 3425.06119612,
-   "share_of_supply": 0.0001701482658473201,
+   "btc": 2796.15179383,
+   "share_of_supply": 0.00013890522661311454,
    "list_hash": "4919b778e5e0",
    "largest": [
     {
      "address": "bc1qnecufhyxp2dlymcs63asygydjs9x2k55scuc5s",
-     "btc": 3199.16059883
+     "btc": 2472.70580942
     },
     {
      "address": "bc1q78c4tk53hx28ladm3j7cn8x7yw6gnh38ur8j47",
-     "btc": 194.89032798
+     "btc": 292.44134697
     },
     {
      "address": "bc1qf6lm99tp5p27hsmyskve236nsv32lnfwt4h8wk",
@@ -473,7 +473,7 @@
     },
     {
      "address": "bc1qa3phj5uhnuauk6r62cku6r6fl9rawqx4n6d690",
-     "btc": 0.02381348
+     "btc": 0.01818161
     },
     {
      "address": "1932eKraQ3Ad9MeNBHb14WFQbNrLaKeEpT",
