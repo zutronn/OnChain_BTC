@@ -1,0 +1,58 @@
+{
+ "day": "2026-12-25",
+ "kind": "bold",
+ "stories": [
+  {
+   "slot": 1,
+   "kind": "post:midterm",
+   "link": null,
+   "time_hkt": "21:45",
+   "file": "story-1.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 2,
+   "kind": "reading+telegram",
+   "link": "https://t.me/onchainzones",
+   "sticker": "Free BTC zone alerts",
+   "time_hkt": "23:30",
+   "file": "story-2.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 3,
+   "kind": "chart",
+   "link": null,
+   "sticker": null,
+   "time_hkt": "01:30",
+   "file": "story-3.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  }
+ ],
+ "price": 50091.05,
+ "undervalued_on": 9,
+ "id": "midterm",
+ "headline": "Midterm years wreck Bitcoin. The year after never has.",
+ "captions": {
+  "x": "Midterm years wreck Bitcoin. The year after never has.\n\nMidterm years: up 0 of 3. -56%, -73%, -64%.\n2026 so far: -43%.\nThe year after a midterm: up 3 of 3. +34%, +93%, +156%.",
+  "threads": "Midterm years wreck Bitcoin. The year after never has.\n\nMidterm years: up 0 of 3. -56%, -73%, -64%.\n2026 so far: -43%.\nThe year after a midterm: up 3 of 3. +34%, +93%, +156%.\n\nLive data: onchainzones.com",
+  "facebook": "Midterm years wreck Bitcoin. The year after never has.\n\nMidterm years: up 0 of 3. -56%, -73%, -64%.\n2026 so far: -43%.\nThe year after a midterm: up 3 of 3. +34%, +93%, +156%.\n\nLive data: onchainzones.com",
+  "instagram": "Midterm years wreck Bitcoin. The year after never has.\n\nMidterm years: up 0 of 3. -56%, -73%, -64%.\n2026 so far: -43%.\nThe year after a midterm: up 3 of 3. +34%, +93%, +156%.\n\nLive data: onchainzones.com\n\n#Bitcoin #BTC #OnChain",
+  "tiktok": "Bitcoin has never had a down year after a US midterm. Midterm years wreck Bitcoin. The year after never has. #Bitcoin #BTC #OnChain",
+  "youtube_title": "Midterm years wreck Bitcoin. The year after never has.",
+  "youtube_description": "Midterm years wreck Bitcoin. The year after never has.\n\nMidterm years: up 0 of 3. -56%, -73%, -64%.\n2026 so far: -43%.\nThe year after a midterm: up 3 of 3. +34%, +93%, +156%.\n\nLive data: onchainzones.com"
+ },
+ "files": {
+  "feed": "post-1080x1350.jpg",
+  "tall": "post-1080x1920.png"
+ }
+}
