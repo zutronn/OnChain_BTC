@@ -80,7 +80,7 @@ h3{font-size:14px;font-weight:600;margin:16px 0 4px}
 <section class="card" id="v1Card" aria-label="More signals" hidden><h2>More signals from other data services</h2><p class="sub" id="v1Sub"></p><div id="v1"></div></section>
 <div id="blocks"></div>
 <section class="card" aria-label="Method"><h2>Where the numbers come from</h2><div id="method"></div>
-<p class="note">Computed by On-chain Zones from chain state, from addresses the exchanges publish themselves and from open venue data. Each daily scan is checked by a second, independent run before it is shown here; a day that does not pass is not shown and this page stays on the last day that did.</p></section>
+<p class="note">Computed by On-chain Zones from chain state, from addresses the exchanges publish themselves and from open venue data. Each daily scan is also checked by a second, independent run. A scan is shown as soon as it is stored, and the snapshot line at the top of this page says whether it has passed that check yet.</p></section>
 <p style="font-size:12.5px;color:var(--ink2);padding:4px 2px">Statistics, not financial advice.</p>
 </main>
 <script>
@@ -107,7 +107,7 @@ function chg(x,f){const s=el('span',cls(x),f(x));return s}
 function card(title,sub){const s=el('section','card');s.setAttribute('aria-label',title);s.appendChild(el('h2',null,title));if(sub)s.appendChild(el('p','sub',sub));$('blocks').appendChild(s);return s}
 function render(P){
   const S=P.scan,D=S.data||{},F=S.flags||[];
-  const old=Date.now()-Date.parse(P.run_utc)>36*3600e3;$('stamp').textContent='Snapshot '+when(P.run_utc)+' · scanner '+(P.version||'')+' · independent check: '+(P.fact_check||'not run')+(old?' · this is the latest scan that passed the check; newer ones are not shown until they pass':'');
+  const old=Date.now()-Date.parse(P.run_utc)>36*3600e3;$('stamp').textContent='Snapshot '+when(P.run_utc)+' · scanner '+(P.version||'')+' · independent check: '+ck(P.fact_check)+(old?' · no newer scan has been stored yet':'');
   const tiles=$('tiles');tiles.textContent='';
   const tile=(k,v,s,c)=>{const t=el('div','tile');t.appendChild(el('div','k',k));const vv=el('div','v'+(c?' '+c:''),v);t.appendChild(vv);if(s)t.appendChild(el('div','s',s));tiles.appendChild(t)};
   const n=l=>F.filter(f=>f.severity===l).length;
@@ -161,12 +161,13 @@ function render(P){
   const nc=$('nearCard');if(nc){nc.hidden=!near.length;const nb=$('near');nb.textContent='';if(near.length)nb.appendChild(table([{h:'Reading',f:r=>r.s},{h:'Now',num:1,f:r=>r.r},{h:'Becomes a flag at',f:r=>r.l}],near))}
   const vc=$('v1Card');if(vc){const v1=P.v1,have=new Set(F.map(fkey));const rows=v1&&Array.isArray(v1.flags)?v1.flags.filter(f=>!have.has(fkey(f))&&f.module!=='attention').sort((a,b)=>b.severity-a.severity):[];
     vc.hidden=!rows.length;const box=$('v1');box.textContent='';
-    if(rows.length){$('v1Sub').textContent='Scan of '+when(v1.run_utc)+' · independent check: '+v1.fact_check+'. These rows use data from other services, credited on each row. They are not computed by On-chain Zones. A figure for an exchange can be distorted when it moves coins to addresses the service does not track.';
+    if(rows.length){$('v1Sub').textContent='Scan of '+when(v1.run_utc)+' · independent check: '+ck(v1.fact_check)+'. These rows use data from other services, credited on each row. They are not computed by On-chain Zones. A figure for an exchange can be distorted when it moves coins to addresses the service does not track.';
       box.appendChild(table([{h:'Level',f:f=>el('span','pill s'+f.severity,LV[f.severity]||String(f.severity))},{h:'Signal',f:f=>{const c=el('div');c.appendChild(el('div','t',f.title));if(f.detail)c.appendChild(el('div','d',f.detail));return c}},{h:'Reading',num:1,f:f=>reading(f)},{h:'Line',f:f=>f.threshold||''},{h:'Data from',f:f=>credit(f.source)}],rows))}}
   const m=$('method');m.textContent='';const names={anchors:'Price anchors',stablecoins:'Stablecoins',pegs:'Pegs',cex_flows:'Exchange flows',lending:'Lending',hyperliquid_perps:'Hyperliquid',leverage_onchain:'On-chain venues',realised_vol_own:'Realised volatility',sentiment:'Fear & Greed'};
   const rows=Object.keys(names).filter(k=>D[k]&&D[k].source).map(k=>({n:names[k],l:SRC[D[k].licence]||D[k].licence||'',s:D[k].source+(D[k].attribution?' · '+D[k].attribution:'')}));
   m.appendChild(table([{h:'Section',f:r=>r.n},{h:'Kind of source',f:r=>r.l},{h:'Source',f:r=>r.s}],rows));
 }
+const ck=f=>f&&/^PASS/.test(f)?'passed':'not passed yet';
 window.bootScanner=function(payloads){
   const list=Array.isArray(payloads)?payloads:[payloads];let i=0;const sw=$('preview-switch');const hm=/[#&]p=(\d+)/.exec(location.hash);if(hm&&list[+hm[1]])i=+hm[1];
   function draw(){if(list.length>1){sw.textContent='';const b=el('div','banner');b.appendChild(el('div',null,'Preview only. Choose the data shown:'));const g=el('div','bar');list.forEach((p,j)=>{const c=el('button','chip',p.label);c.type='button';c.setAttribute('aria-pressed',i===j);c.addEventListener('click',()=>{i=j;draw()});g.appendChild(c)});b.appendChild(g);sw.appendChild(b)}render(list[i])}
@@ -191,7 +192,7 @@ window.bootScanner=function(payloads){
   note('Loading the latest scan…');
   fetch(U,{method:'POST',headers:{apikey:K,'content-type':'application/json'},body:'{}'})
     .then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
-    .then(p=>{if(p&&p.ok)window.bootScanner(p);else note('No checked scan to show yet. Please come back later.')})
+    .then(p=>{if(p&&p.ok)window.bootScanner(p);else note('No scan to show yet. Please come back later.')})
     .catch(()=>note('The scan could not be loaded just now. Please try again in a minute.'));
 })();
 </script>
