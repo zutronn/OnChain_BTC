@@ -114,7 +114,7 @@ function render(P){
   tile('Flags',String(F.length),n(3)+' high · '+n(2)+' medium · '+n(1)+' low');
   const st=D.stablecoins;if(st)tile('Stablecoin supply',usd(st.total_usd),ok(st.chg_1d_usd)?usd(st.chg_1d_usd,1)+' in 24 hours ('+pct(st.chg_1d_pct,2,1)+')':'24-hour change not available yet');
   const cx=D.cex_flows;if(cx)tile('Exchange net flow, 24 hours',usd(cx.aggregate_inflow_24h,1),(cx.top||[]).map(t=>t.name).join(' + ')+' · minus = coins leaving',cls(cx.aggregate_inflow_24h));
-  const hl=D.hyperliquid_perps;if(hl)tile('Hyperliquid open interest',usd(hl.total_oi_usd),'longs + shorts · funding '+pct(hl.oi_weighted_funding_ann_pct,1,1)+' a year');
+  const hl=D.hyperliquid_perps;if(hl)tile('Hyperliquid open interest',usd(hl.total_oi_usd),'longs + shorts · funding estimate this hour '+pct(hl.oi_weighted_funding_ann_pct,1,1)+' a year');
   const se=D.sentiment;if(se)tile('Fear & Greed',String(se.fear_greed),'7 days ago '+se.fear_greed_7d_ago+' · 30-day average '+se.fear_greed_30d_avg);
   $('flagsub').textContent=F.length?'Highest level first. “Seen since” counts back through the days this page has shown.':'No reading is past its line today.';
   const tb=$('flags').tBodies[0];tb.textContent='';
@@ -140,13 +140,15 @@ function render(P){
   const ld=D.lending;if(ld){const s=card('Lending','A market near full use leaves lenders little to withdraw.');
     s.appendChild(table([{h:'Market',f:r=>r.market},{h:'Asset',f:r=>r.asset},{h:'Supplied',num:1,f:r=>usd(r.supplied_usd)},{h:'In use',num:1,f:r=>pct(r.utilization_pct,1)},{h:'Left to withdraw',num:1,f:r=>usd(r.available_usd)},{h:'Lender rate',num:1,f:r=>pct(r.supply_apr_pct,2)},{h:'Borrower rate',num:1,f:r=>pct(r.borrow_apr_pct,2)}],ld.markets||[]))}
   if(hl){const s=card('Leverage: Hyperliquid','Open interest counts longs plus shorts, main dex only. It is one venue, not the whole market.');
-    s.appendChild(table([{h:'Coin',f:r=>r.coin},{h:'Open interest',num:1,f:r=>usd(r.oi_usd)},{h:'Funding, a year',num:1,f:r=>chg(r.funding_ann_pct,x=>pct(x,1,1))},{h:'Mark vs oracle',num:1,f:r=>pct(r.mark_vs_oracle_pct,3,1)},{h:'24-hour volume',num:1,f:r=>usd(r.vol_24h_usd)}],Object.values(hl.majors||{})));
+    s.appendChild(table([{h:'Coin',f:r=>r.coin},{h:'Open interest',num:1,f:r=>usd(r.oi_usd)},{h:'Funding estimate, a year',num:1,f:r=>chg(r.funding_ann_pct,x=>pct(x,1,1))},{h:'Mark vs oracle',num:1,f:r=>pct(r.mark_vs_oracle_pct,3,1)},{h:'24-hour volume',num:1,f:r=>usd(r.vol_24h_usd)}],Object.values(hl.majors||{})));
     const ex=(hl.top_positive||[]).concat(hl.top_negative||[]);
-    if(ex.length){s.appendChild(el('h3',null,'Most one-sided funding'));s.appendChild(table([{h:'Coin',f:r=>r.coin},{h:'Funding, a year',num:1,f:r=>chg(r.funding_ann_pct,x=>pct(x,1,1))},{h:'Open interest',num:1,f:r=>usd(r.oi_usd)},{h:'Who pays',f:r=>r.funding_ann_pct<0?'Shorts pay longs':'Longs pay shorts'}],ex))}
+    if(ex.length){s.appendChild(el('h3',null,'Most one-sided funding'));s.appendChild(table([{h:'Coin',f:r=>r.coin},{h:'Funding estimate, a year',num:1,f:r=>chg(r.funding_ann_pct,x=>pct(x,1,1))},{h:'Open interest',num:1,f:r=>usd(r.oi_usd)},{h:'Who pays',f:r=>r.funding_ann_pct<0?'Shorts pay longs':'Longs pay shorts'}],ex))}
+    s.appendChild(el('p','note','Funding here is Hyperliquid\'s estimate for the hour in progress'+(hl.funding_read_utc?', read at '+String(hl.funding_read_utc).slice(0,5)+' UTC':'')+'. The rate that is paid is fixed when the hour ends, so this figure moves within the hour.'));
     s.appendChild(el('p','note',numf(hl.n_markets)+' markets, '+numf(hl.n_liquid)+' with enough open interest to count. '+(hl.scope||'')))}
   const lo=D.leverage_onchain;if(lo){const s=card('Leverage: on-chain venues','Small venues, used as a cross-check on Hyperliquid.');const rows=[];
     for(const [v,o] of [['GMX v2',lo.gmx],['dYdX v4',lo.dydx]])for(const [c,x] of Object.entries(o||{}))rows.push({v,c,oi:x.oi_usd,f:ok(x.funding_ann_pct)?x.funding_ann_pct:x.funding_est_ann_pct,ls:x.long_share_pct});
-    s.appendChild(table([{h:'Venue',f:r=>r.v},{h:'Coin',f:r=>r.c},{h:'Open interest',num:1,f:r=>usd(r.oi)},{h:'Funding, a year',num:1,f:r=>chg(r.f,x=>pct(x,2,1))},{h:'Long share',num:1,f:r=>pct(r.ls,1)}],rows));
+    s.appendChild(table([{h:'Venue',f:r=>r.v},{h:'Coin',f:r=>r.c},{h:'Open interest',num:1,f:r=>usd(r.oi)},{h:'Funding reading, a year',num:1,f:r=>chg(r.f,x=>pct(x,2,1))},{h:'Long share',num:1,f:r=>pct(r.ls,1)}],rows));
+    s.appendChild(el('p','note','Funding: GMX shows the rate saved at each pool\'s last update, paid by the larger side. dYdX shows an estimate from the premium samples of the funding period in progress. Neither is a settled rate.'));
     if(lo.oi_definition)s.appendChild(el('p','note','Open interest: '+lo.oi_definition+'.'))}
   const an=D.anchors;if(an&&an.feeds){const s=card('Price anchors','The prices the scan itself used.');
     s.appendChild(table([{h:'Pair',f:r=>r[0]},{h:'Price',num:1,f:r=>numf(r[1].price,r[1].price<10?5:2)},{h:'How',f:r=>r[1].method||an.source||''}],Object.entries(an.feeds)))}
@@ -154,7 +156,7 @@ function render(P){
   if(st&&ok(st.chg_1d_pct)&&Math.abs(st.chg_1d_pct)>=0.25&&Math.abs(st.chg_1d_pct)<0.5)near.push({s:'Stablecoin supply, 24-hour change',r:pct(st.chg_1d_pct,2,1),l:'0.5% either way'});
   if(pg)for(const [k,v] of Object.entries(pg.pairs||{})){const d=Math.abs(v.dev_pct);if(ok(d)&&d>=0.25&&d<0.5)near.push({s:k+', away from par',r:pct(v.dev_pct,2,1),l:'0.5% either way'})}
   if(ld)for(const x of ld.markets||[]){const line=x.asset==='WETH'?97:95;if(ok(x.utilization_pct)&&x.supplied_usd>=5e7&&x.utilization_pct>=line-5&&x.utilization_pct<line)near.push({s:x.market+' '+x.asset+', share in use',r:pct(x.utilization_pct,1),l:line+'%'})}
-  if(hl)for(const x of (hl.top_positive||[]).concat(hl.top_negative||[])){const a=Math.abs(x.funding_ann_pct);if(ok(a)&&a>=40&&a<80&&x.oi_usd>=5e6)near.push({s:x.coin+' funding on Hyperliquid',r:pct(x.funding_ann_pct,1,1)+' a year',l:'80% a year either way'})}
+  if(hl)for(const x of (hl.top_positive||[]).concat(hl.top_negative||[])){const a=Math.abs(x.funding_ann_pct);if(ok(a)&&a>=40&&a<80&&x.oi_usd>=5e6)near.push({s:x.coin+' funding estimate on Hyperliquid',r:pct(x.funding_ann_pct,1,1)+' a year',l:'80% a year either way'})}
   if(se&&ok(se.fear_greed)&&((se.fear_greed>20&&se.fear_greed<=25)||(se.fear_greed>=75&&se.fear_greed<80)))near.push({s:'Fear & Greed',r:String(se.fear_greed),l:'20 or below, 80 or above'});
   const nc=$('nearCard');if(nc){nc.hidden=!near.length;const nb=$('near');nb.textContent='';if(near.length)nb.appendChild(table([{h:'Reading',f:r=>r.s},{h:'Now',num:1,f:r=>r.r},{h:'Becomes a flag at',f:r=>r.l}],near))}
   const vc=$('v1Card');if(vc){const v1=P.v1,have=new Set(F.map(fkey));const rows=v1&&Array.isArray(v1.flags)?v1.flags.filter(f=>!have.has(fkey(f))&&f.module!=='attention').sort((a,b)=>b.severity-a.severity):[];
