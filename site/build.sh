@@ -7,6 +7,8 @@ DATA_BASE="${DATA_BASE:-https://raw.githubusercontent.com/zutronn/onchain_btc/da
 sed "s#<meta name=\"color-scheme\" content=\"light dark\">#<meta name=\"color-scheme\" content=\"light dark\">\n<meta name=\"data-base\" content=\"${DATA_BASE}\">#" site/index.html > dist/index.html
 grep -q 'name="data-base"' dist/index.html
 cp site/_headers dist/_headers
+# shared "Today's consensus" code: the page loads it; the edge functions import the same file from site/lib
+cp site/lib/today-core.js dist/today-core.js
 cp site/privacy.html dist/privacy.html
 cp site/terms.html dist/terms.html
 cp site/backtest.html dist/backtest.html

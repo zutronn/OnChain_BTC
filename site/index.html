@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>BTC On-chain Zones</title>
+<link rel="alternate" type="application/json" href="/today.json" title="Today's consensus (JSON)">
 <meta name="palette" content="navy">
 <script>window.OZ={sb:"https://hpmsfedygdbuihzhjrbk.supabase.co",key:"sb_publishable_kD3ept03_El7QiGlHsxjTw_IS-9dGWB",authed:false,user:null,fns:[],on:function(f){this.fns.push(f)},set:function(u){var a=!!u;this.user=u||null;if(a!==this.authed){this.authed=a;document.documentElement.classList.toggle("authed",a);this.fns.forEach(function(f){try{f(a)}catch(e){}})}},open:function(){var d=document.getElementById("login");if(d&&!d.open)d.showModal()}};try{if(localStorage.getItem("sb-hpmsfedygdbuihzhjrbk-auth-token")){OZ.authed=true;document.documentElement.classList.add("authed")}}catch(e){}</script>
 <script>try{var q=new URLSearchParams(location.search).get("palette")||document.querySelector('meta[name="palette"]').content;if(q)document.documentElement.setAttribute("data-palette",q)}catch(e){}if(/^#(cycles$|cy-)/.test(location.hash))document.documentElement.setAttribute("data-view","cycles")</script>
@@ -344,6 +345,54 @@ button.sq:hover,button.sq:focus-visible{outline:2px solid var(--ink);outline-off
 </details>
 
 <style>
+/* Today's consensus: a slim card under the consensus map. Closed = one row (title, zone counts, bar). Open = data day, last update, both consensus counts against the previous day, data gaps. The text is written into the HTML by the server (site/edge-functions/home.js) and refreshed here from the same data as the tiles and the chart. */
+#today{padding:12px 16px}
+#today summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+#today summary::-webkit-details-marker{display:none}
+#today[open] summary{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+#today[open] .cm-tog::after{content:"Hide ▴"}
+#today h2{font-size:16px;white-space:nowrap}
+.td-badge{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.td-badge.warn{border:1px solid var(--sig-w-hi);background:color-mix(in srgb,var(--sig-w-hi) 20%,transparent);color:var(--ink)}
+.td-zones{display:flex;align-items:baseline;gap:4px 18px;white-space:nowrap}
+.td-z{display:inline-flex;align-items:baseline;gap:6px}
+.td-z::before{content:"";align-self:center;width:10px;height:10px;border-radius:3px;box-sizing:border-box;border:2px solid var(--sq-off)}
+.td-z.lo::before{background:var(--sig-lo);border-color:var(--sig-lo)}
+.td-z.hi::before{background:var(--sig-hi);border-color:var(--sig-hi)}
+.td-z b{font:700 20px/1 var(--display)}
+.td-z span,.td-of{font-size:13px;color:var(--ink2)}
+.td-z i,.td-z em{font-style:normal}
+.td-bar{flex:1 1 180px;min-width:90px;display:flex;gap:2px;height:10px}
+.td-bar i{display:block;flex-basis:0;min-width:4px;border-radius:2px}
+.td-bar i:first-child{border-top-left-radius:4px;border-bottom-left-radius:4px}
+.td-bar i:last-child{border-top-right-radius:4px;border-bottom-right-radius:4px}
+.td-bar .lo{background:var(--sig-lo)}.td-bar .no{background:var(--sq-off)}.td-bar .hi{background:var(--sig-hi)}
+.td-when{margin:0 0 12px;color:var(--ink2);font-size:13px}
+.td-when b{color:var(--ink);font-weight:600}
+.td-when a,.td-foot a{color:var(--ink);text-underline-offset:3px}
+.td-age:not(:empty)::before{content:" · "}
+.td-warn{margin:0 0 12px;padding:10px 12px;border-radius:8px;border:1px solid var(--sig-w-hi);background:color-mix(in srgb,var(--sig-w-hi) 14%,transparent);font-size:14px;font-weight:600}
+.td-facts{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px 28px}
+.td-facts dt{color:var(--ink2);font-size:12.5px}
+.td-facts dd{margin:2px 0 0;font-size:14px}
+.td-facts dd b{font-weight:600}
+.td-facts .gap.on dd b::before{content:"\26A0\00a0";color:var(--sig-w-hi)}
+.td-note{margin:10px 0 0;font-size:12.5px;color:var(--ink2)}
+.td-foot{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
+/* phones: title and Show/Hide on the first row, counts and bar on the second; the zone names are spelled out in the open part */
+@media (max-width:599px){
+#today summary{gap:8px 12px}
+#today h2{flex:1 1 auto}
+#today .cm-tog{order:1}
+.td-zones{order:2;gap:4px 14px}
+.td-bar{order:3;flex:1 1 70px;min-width:50px}
+.td-badge{order:4}
+.td-z em,.td-of{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+</style>
+<details class="card today" id="today" data-state="wait" aria-labelledby="td-h"><!--today:start--><summary><h2 id="td-h">Today's consensus</h2><span class="cm-tog" aria-hidden="true"></span></summary><div class="td-body"><p class="td-when" style="margin:0">Loading the latest reading. The same numbers are in <a href="/today.json">/today.json</a>.</p></div><!--today:end--></details>
+
+<style>
 .detail-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
 select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:6px 10px;width:100%}
 .detail-top label{flex:0 1 420px;min-width:0}
@@ -448,6 +497,7 @@ tr.unlock td{background:color-mix(in srgb,var(--ink) 5%,var(--surface));padding:
 </section>
 
 <footer class="foot" id="method">
+  <p><b>Today's consensus</b> (the row under the consensus map, and <a href="/today.json">/today.json</a>) is a count, read from the same snapshot as the rest of this page. Zone counts: how many indicators are inside their undervalued zone, inside their overheated zone, or neutral. Consensus counts: how many undervalued-zone rules and overheated-zone rules are on, out of the rules that exist on that side (not every indicator has a rule on both sides). An indicator with both rules on is shown under Undervalued zone and counted in both rule counts. The change compares with the previous day on the consensus chart. Missing: the indicator has no reading in the snapshot. Stale: the snapshot is more than 2 hours old, or it is not for today's UTC date; the row is then labelled as out of date or not today's data. No buy or sell call is made.</p>
   <p>On-chain series: <a href="https://bitview.space" rel="noopener">Bitview / Bitcoin Research Kit</a>, CC BY 4.0. Live price, where shown: Binance public market data (BTC/USDT), read by your browser about every 10 seconds; live readings apply that price to the on-chain inputs in the latest snapshot. Fear &amp; Greed reading: <a href="https://alternative.me/crypto/fear-and-greed-index/" rel="noopener">alternative.me Crypto Fear &amp; Greed Index</a>. The latest day is still in progress until 00:00 UTC, so its readings can change. History is weekly before the last two years and daily after.</p>
   <p>“Gap vs backtest data” is the median absolute difference between each series here and the series the backtest was run on, from 2013 on. A dash means the reading is computed from price or has no counterpart in the backtest data. This page reports where published indicators stand relative to their own history. It is not financial, investment or trading advice, and not a recommendation to buy or sell any asset. Indicators have failed before and can fail again.</p>
 </footer>
@@ -598,7 +648,7 @@ table.t2{min-width:0}
     <nav aria-label="Footer">
       <a href="#top">Dashboard</a><a href="#cycles">Cycles</a><a href="/backtest">Simulator</a><a href="/exchanges">Exchanges</a><a href="/risk-radar">Risk Radar</a><a href="#rules">Rules</a><a href="#method">Method and sources</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
     </nav>
-    <div class="legal">© 2026 On-chain Zones · v1.2.3 · Statistics only, not financial advice.</div>
+    <div class="legal">© 2026 On-chain Zones · v1.3.0 · Statistics only, not financial advice.</div>
   </div>
 </footer>
 
@@ -719,6 +769,23 @@ table.t2{min-width:0}
   })();
   $('#t-block').textContent = Number(M.block_height).toLocaleString('en-US');
   $('#t-block-n').textContent = 'Mined ' + blk.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+
+  // Today's consensus block. Same summary code as the server-written HTML and /today.json (today-core.js),
+  // fed with the objects this page already holds, so the block, the tiles and the consensus chart cannot disagree.
+  (async function () {
+    let TC, CL;
+    try {
+      [TC, CL] = await Promise.all([import('./today-core.js'), fetch(BASE + 'close.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)]);
+    } catch (e) { return; }
+    const el = $('#today'); if (!el) return;
+    function paint() {
+      const S = TC.summarize({ meta: M, indicators: I }, H, CL, Date.now()); if (!S) return;
+      const sig = [S.last_updated_utc, S.stale_reason, S.today_utc].join('|');
+      if (el.dataset.sig !== sig) { el.innerHTML = TC.blockHtml(S); el.dataset.sig = sig; el.dataset.state = S.is_stale ? 'stale' : 'ok'; }
+      const a = el.querySelector('[data-age]'); if (a) a.textContent = TC.ageText(S);
+    }
+    paint(); setInterval(paint, 60000);
+  })();
 
   // live price. Only a public page can reach the price source; elsewhere the page stays on the snapshot.
   const SRC = 'https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT';
