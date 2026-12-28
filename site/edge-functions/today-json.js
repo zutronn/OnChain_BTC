@@ -2,9 +2,9 @@
 import { toJson, freeKeys } from "../lib/today-core.js";
 import { summaryNow, countHit } from "../lib/today-edge.js";
 
-// Which indicators show their status here: "free" = the ones free on the site (the rest say login_required),
-// "all" = every indicator. The owner decides; see the release note.
-const STATUS_PUBLIC = "free";
+// Which indicators show their status here: "all" = every indicator; "free" = only the ones free on the site
+// (the rest say login_required). Owner's decision, 28 Dec 2026: all. Readings, lines, charts and scores stay behind the login.
+const STATUS_PUBLIC = "all";
 
 const base = {
   "content-type": "application/json; charset=utf-8",
