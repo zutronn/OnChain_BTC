@@ -23,7 +23,7 @@ h2{font-size:17px;font-weight:600}
 p{margin:0}
 a{color:var(--cool)}
 a:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:20px clamp(16px,2.4vw,28px) 48px;display:flex;flex-direction:column;gap:16px}
+.wrap{max-width:none;margin:0 auto;padding:20px clamp(12px,2vw,28px) 40px;display:flex;flex-direction:column;gap:16px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
 .sub{color:var(--ink2);font-size:13.5px;margin-top:3px;max-width:76ch}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -33,14 +33,16 @@ a:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
 
 <style>
 .site-h{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
-.site-in{max-width:1240px;margin:0 auto;padding:0 clamp(16px,2.4vw,28px);display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:56px}
+.site-in{max-width:none;margin:0 auto;padding:0 clamp(12px,2vw,28px);display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:56px}
 .brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font:700 18px/1 var(--display);letter-spacing:-.01em}
 .brand svg{width:28px;height:28px;margin-right:9px}
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tabs a{color:var(--ink2);text-decoration:none;font-weight:500;font-size:14px;padding:7px 11px;border-radius:8px}
+.tabs{display:flex;gap:4px;margin-left:8px;flex-wrap:wrap}
+.tabs a{color:var(--ink2);text-decoration:none;font-size:14px;font-weight:600;padding:6px 13px;border-radius:999px}
 .tabs a:hover{color:var(--ink)}
-.tabs a[aria-current]{color:var(--ink);background:var(--raise)}
-.pv{margin-left:auto;text-decoration:none;font-size:12px;font-weight:600;color:var(--ink2);border:1px solid var(--axis);border-radius:999px;padding:4px 10px}
+.tabs a[aria-current]{background:var(--ink);color:var(--surface)}
+.pv{margin-left:auto;text-decoration:none;font:600 14px/1 var(--body);color:var(--surface);background:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:8px 17px}
+.pv:hover{opacity:.88}
+.pv.in{background:transparent;color:var(--ink);border-color:var(--line)}
 </style>
 <header class="site-h">
   <div class="site-in">
@@ -52,8 +54,11 @@ a:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
 
 <main class="wrap" id="top">
 <style>
-h1{font-size:clamp(24px,3.2vw,34px);font-weight:700;letter-spacing:-.015em;line-height:1.15}
+h1{font-size:clamp(24px,3.1vw,32px);font-weight:700;letter-spacing:-.015em;line-height:1.15}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0 4px}
+/* the data cards: spaced like the rest of the page; on wide screens two columns instead of one long strip */
+#blocks{display:flex;flex-direction:column;gap:16px}
+@media (min-width:1400px){#blocks{display:block;columns:2;column-gap:16px}#blocks>.card{break-inside:avoid;margin:0 0 16px}}
 .tile{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:rgba(255,255,255,.02)}
 .tile .k{font-size:12.5px;color:var(--ink2)}.tile .v{font-size:26px;font-weight:700;letter-spacing:-.01em;margin-top:2px}.tile .s{font-size:12.5px;color:var(--ink2);margin-top:2px}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}#flags{min-width:620px}
@@ -181,7 +186,7 @@ window.bootScanner=function(payloads){
   try{has=!!localStorage.getItem('sb-hpmsfedygdbuihzhjrbk-auth-token')}catch(e){}
   window.OZP={has,sb:null};
   try{window.OZP.sb=window.supabase.createClient('https://hpmsfedygdbuihzhjrbk.supabase.co','sb_publishable_kD3ept03_El7QiGlHsxjTw_IS-9dGWB',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){}
-  const a=$('acct');if(has&&a){a.textContent='Account';a.href='/'}
+  const a=$('acct');if(has&&a){a.textContent='Account';a.href='/';a.classList.add('in')}
   const l=$('lock');if(l)l.hidden=has;
 })();
 </script>
