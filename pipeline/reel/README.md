@@ -12,7 +12,19 @@ python3 pipeline/reel/publish.py /tmp/reels/mvrv_z 2026-12-17-mvrv_z            
 
 - Scenes: hook (track record), what it measures, odds vs a random day, weekly vs zone-only buying since 2018,
   the catch (deepest further fall after a first signal), right now, end card (follow + every 4 days). Scenes without data drop out.
-- Look = "chart story" template, copied 20 Dec 2026 from an MDJ Daily reel (instagram.com/reel/Dg5ay0ghUOa):
+- Look = "flow story" (`flow.py`, default since 30 Dec 2026, `--look flow`), after a The Investor Perspective reel
+  (instagram.com/reel/Dhf4fZGAi88): every scene is a small moving diagram that explains the point, not a chart alone.
+  Satoshi (a hooded figure, our own drawing) is the host and Bitcoin coins are what flows. Per scene:
+  hook = his signal days flow to "higher" / "lower" a year later, then a question card that dims the diagram;
+  crowd = three characters guessing in speech bubbles, each stamped GUESS (two extra spoken lines);
+  what = the mechanism as nodes (`MECH` in flow.py: what is compared with what, one line per indicator) and a meter
+  with the buy zone and today's reading; odds = ten coins per row + bar; buying = two growing bars;
+  catch = the real weekly-candle chart with the further fall; now = reading on its own history, Satoshi gives the
+  verdict in a bubble; end = brand ring + Follow. Chrome: tag top left ("BITCOIN · NAME"), headline with one slanted
+  orange word, spoken caption word by word at the bottom, progress bar. Fonts: Inter Tight, Bebas Neue (numbers),
+  Space Mono (labels). Charts-only render is about 2.5 min. A new indicator needs a line in `MECH` as well as
+  `indicators_plain.py`. The presenter only exists in the chart look (`--presenter photo` switches to it).
+- Older look = "chart story" (`--look chart`), copied 20 Dec 2026 from an MDJ Daily reel (instagram.com/reel/Dg5ay0ghUOa):
   big glowing number on screen from frame 1 (counts up); top caption word by word (said = white, next = grey,
   `*starred*` key word on an orange box, else the first number); colour-coded chapter pill under it
   (blue what / yellow odds / green buying / white catch / orange now); one bottom takeaway pill per scene;

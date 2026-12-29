@@ -8,7 +8,10 @@ the numbers, never typed by hand.
 
 usage:
   python3 pipeline/reel/engine.py --data DATA_DIR --indicator mvrv_z --out OUT_DIR
-         [--presenter none|photo] [--voice am_puck] [--speed 1.38] [--stills]
+         [--look flow|chart] [--presenter none|photo] [--voice am_puck] [--speed 1.38] [--stills]
+
+--look flow (default, 30 Dec 2026): moving diagrams that explain each point (flow.py). --look chart: the older
+chart-per-scene look below. The presenter only exists in the chart look.
 
 DATA_DIR = checkout of the repo's `data` branch (indicators.json, history.json).
 Daily BTC close comes from the Coin Metrics community API (cached in OUT_DIR/../price_cache.csv).
@@ -22,6 +25,7 @@ from num2words import num2words
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from indicators_plain import PLAIN
+import flow
 
 W, H, FPS = 1080, 1920, 30
 NAVY, SURF, LINE = (11, 18, 32), (17, 26, 44), (31, 42, 64)
@@ -238,7 +242,7 @@ def script(st):
     return S
 
 def captions(st, S, ai=False):
-    hook = plain(" ".join(S[0]["cap"])); d = st["dca"]
+    hook = plain(" ".join(S[0]["cap"][:2])); d = st["dca"]
     now = plain(next(s for s in S if s["kind"] == "now")["cap"][0])
     lines = [hook, ""]
     lines.append(f"📊 Any day since {st['start_year']}: higher a year later {pct(st['base'], False)} of the time. In the {st['short']} buy zone: {pct(st['hit'], False)} (median {pct(st['med'])}, worst {pct(st['worst'])}).")
@@ -618,9 +622,9 @@ def paste_panel(ctx, panel_bgr):
     rrect(ctx, x0, y0, pw, H - y0 + 40, 36); ctx.set_source_rgba(*c01(LINE), 1); ctx.set_line_width(3); ctx.stroke()
 
 # ============================ render ============================
-def render(st, S, p, mask, out, presenter="none", photo_dir=None, stills=False, hist=None):
+def render(st, S, p, mask, out, presenter="none", photo_dir=None, stills=False, hist=None, look="chart"):
     mark = cairo.ImageSurface.create_from_png(os.path.join(HERE, "..", "fonts", "mark.png"))
-    SC = Scenes(st, S, p, mask, mark, hist)
+    SC = Scenes(st, S, p, mask, mark, hist) if look == "chart" else None
     total = sum(s["dur"] for s in S); offs = np.cumsum([0] + [s["dur"] for s in S])
     photo = None
     if presenter == "photo":
@@ -651,6 +655,8 @@ def render(st, S, p, mask, out, presenter="none", photo_dir=None, stills=False, 
         ctx.set_source_rgb(*c01(LINE)); ctx.rectangle(0, 0, W, 8); ctx.fill()
         ctx.set_source_rgb(*c01(ORANGE)); ctx.rectangle(0, 0, W * tg / total, 8); ctx.fill()
         return surf
+    cover_t = None
+    if look == "flow": frame, cover_t = flow.make_frame(sys.modules[__name__], st, S, p, mask, mark, hist)
     if stills:
         for i, s in enumerate(S): frame(i, s["dur"] * 0.85).write_to_png(f"{out}/still{i + 1}.png")
         return
@@ -671,7 +677,7 @@ def render(st, S, p, mask, out, presenter="none", photo_dir=None, stills=False, 
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{out}/video.mp4", "-i", f"{out}/vo.m4a", "-map", "0:v", "-map", "1:a",
                     "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart", f"{out}/reel.tmp.mp4"], check=True)
     os.replace(f"{out}/reel.tmp.mp4", f"{out}/reel.mp4")
-    cov = S[0]["dur"] * 0.8
+    cov = cover_t if cover_t is not None else S[0]["dur"] * 0.8
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{cov:.2f}", "-i", f"{out}/reel.mp4", "-frames:v", "1", "-q:v", "3", f"{out}/cover.jpg"], check=True)
     return cov
 
@@ -680,11 +686,13 @@ def main():
     ap.add_argument("--data", required=True); ap.add_argument("--indicator", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--presenter", default="none", choices=["none", "photo"]); ap.add_argument("--voice", default="am_puck")
     ap.add_argument("--speed", type=float, default=1.38); ap.add_argument("--stills", action="store_true")
-    ap.add_argument("--script-only", action="store_true")
+    ap.add_argument("--script-only", action="store_true"); ap.add_argument("--look", default="flow", choices=["flow", "chart"])
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+    if a.presenter != "none": a.look = "chart"
     if a.indicator not in PLAIN: raise SystemExit(f"no plain-English copy for {a.indicator}; add it to indicators_plain.py")
     I, meta, p, lo_total, zones = load(a.data, os.path.join(os.path.dirname(os.path.abspath(a.out)), "price_cache.csv"))
     st = stats(a.indicator, I, meta, p, zones, data_start(a.data, a.indicator)); S = script(st)
+    if a.look == "flow": S = flow.restyle(st, S, nice_date)
     json.dump(st, open(f"{a.out}/stats.json", "w"), indent=1, default=str)
     if a.script_only:
         print(json.dumps({"verdict": st["verdict"], "scenes": [s["say"] for s in S]}, indent=1)); return
@@ -696,11 +704,11 @@ def main():
         photo_dir = f"{a.out}/presenter_frames"
         subprocess.run([sys.executable, os.path.join(HERE, "presenter_photo.py"), f"{a.out}/vo_all.wav", photo_dir, str(FPS)], check=True)
     json.dump([{k: v for k, v in s.items() if k not in ("stat_col", "ep", "tag_col", "take_col")} for s in S], open(f"{a.out}/script.json", "w"), indent=1, default=str)
-    cov = render(st, S, p, zones[a.indicator], a.out, a.presenter, photo_dir, a.stills, ind_history(a.data, a.indicator, st['start_year']))
+    cov = render(st, S, p, zones[a.indicator], a.out, a.presenter, photo_dir, a.stills, ind_history(a.data, a.indicator, st['start_year']), a.look)
     if a.stills: return
     man = dict(id=f"reel-{a.indicator}-{st['asof']}", day=st["asof"], kind="reel", indicator=a.indicator, verdict=st["verdict"],
-               headline=plain(" ".join(S[0]["cap"])), files=dict(video="reel.mp4", cover="cover.jpg"), thumb_offset_ms=int(cov * 1000),
-               seconds=round(sum(s["dur"] for s in S), 1), presenter=a.presenter,
+               headline=plain(" ".join(S[0]["cap"][:2])), files=dict(video="reel.mp4", cover="cover.jpg"), thumb_offset_ms=int(cov * 1000),
+               seconds=round(sum(s["dur"] for s in S), 1), presenter=a.presenter, look=a.look,
                ai_label=a.presenter == "photo", captions=captions(st, S, a.presenter == "photo"),
                data="Bitview (CC BY 4.0) indicator history; Coin Metrics daily close")
     json.dump(man, open(f"{a.out}/manifest.json", "w"), indent=1, ensure_ascii=False)
