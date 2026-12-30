@@ -24,6 +24,8 @@ python3 pipeline/reel/publish.py /tmp/reels/mvrv_z 2026-12-17-mvrv_z            
   orange word, spoken caption word by word at the bottom, progress bar. Fonts: Inter Tight, Bebas Neue (numbers),
   Space Mono (labels). Charts-only render is about 2.5 min. A new indicator needs a line in `MECH` as well as
   `indicators_plain.py`. The presenter only exists in the chart look (`--presenter photo` switches to it).
+- Rule (Matt approved this look 30 Dec 2026 and wants it kept): motion keeps viewers watching, data alone bores them.
+  Every scene needs something moving that explains its point; never ship a scene that is only a number or a still chart.
 - Older look = "chart story" (`--look chart`), copied 20 Dec 2026 from an MDJ Daily reel (instagram.com/reel/Dg5ay0ghUOa):
   big glowing number on screen from frame 1 (counts up); top caption word by word (said = white, next = grey,
   `*starred*` key word on an orange box, else the first number); colour-coded chapter pill under it
