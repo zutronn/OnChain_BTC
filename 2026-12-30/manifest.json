@@ -1,0 +1,58 @@
+{
+ "day": "2026-12-30",
+ "kind": "bold",
+ "stories": [
+  {
+   "slot": 1,
+   "kind": "post:bottom-zone",
+   "link": null,
+   "time_hkt": "21:45",
+   "file": "story-1.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 2,
+   "kind": "reading+telegram",
+   "link": "https://t.me/onchainzones",
+   "sticker": "Free BTC zone alerts",
+   "time_hkt": "23:30",
+   "file": "story-2.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 3,
+   "kind": "chart",
+   "link": null,
+   "sticker": null,
+   "time_hkt": "01:30",
+   "file": "story-3.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  }
+ ],
+ "price": 48444.13,
+ "undervalued_on": 15,
+ "id": "bottom-zone",
+ "headline": "Bitcoin is in the bottom zone.",
+ "captions": {
+  "x": "Bitcoin is in the bottom zone.\n\n15 of 28 on-chain rules say undervalued.\nEvery time 15+ agreed, BTC was higher 12 months later.\n5 times. 0 exceptions.",
+  "threads": "Bitcoin is in the bottom zone.\n\n15 of 28 on-chain rules say undervalued.\nEvery time 15+ agreed, BTC was higher 12 months later.\n5 times. 0 exceptions.\n\nLive data: onchainzones.com",
+  "facebook": "Bitcoin is in the bottom zone.\n\n15 of 28 on-chain rules say undervalued.\nEvery time 15+ agreed, BTC was higher 12 months later.\n5 times. 0 exceptions.\n\nLive data: onchainzones.com",
+  "instagram": "Bitcoin is in the bottom zone.\n\n15 of 28 on-chain rules say undervalued.\nEvery time 15+ agreed, BTC was higher 12 months later.\n5 times. 0 exceptions.\n\nLive data: onchainzones.com\n\n#Bitcoin #BTC #OnChain",
+  "tiktok": "15 of 28 on-chain rules say Bitcoin is undervalued. Bitcoin is in the bottom zone. #Bitcoin #BTC #OnChain",
+  "youtube_title": "Bitcoin is in the bottom zone.",
+  "youtube_description": "Bitcoin is in the bottom zone.\n\n15 of 28 on-chain rules say undervalued.\nEvery time 15+ agreed, BTC was higher 12 months later.\n5 times. 0 exceptions.\n\nLive data: onchainzones.com"
+ },
+ "files": {
+  "feed": "post-1080x1350.jpg",
+  "tall": "post-1080x1920.png"
+ }
+}
