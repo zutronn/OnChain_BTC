@@ -104,7 +104,7 @@ def stats(key, I, meta, p, zones, start_year=2012):
     first_day = z[z].index.min()
     st = dict(start_year=start_year, key=key, name=ind["indicator"], short=PLAIN[key]["short"], say=PLAIN[key]["say"],
               what=PLAIN[key]["what"], rule=ind["undervalued_rule"], family=ind["family"],
-              score=ind.get("backtest_score"), N=N, K=K, hit=K / N if N else None,
+              score=ind.get("backtest_score"), N=N, K=K, hit=(K / N if K in (0, N) else min(.99, max(.01, K / N))) if N else None,  # never say 100% when some days lost
               med=float(f1[m].median()) if N else None, worst=float(f1[m].min()) if N else None,
               base=float((f1[have] > 0).mean()), base_med=float(f1[have].median()),
               first=str(first_day.date()) if first_day is not pd.NaT else None,

@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from indicators_plain import PLAIN
 
 EVERY_DAYS = 4
-SKIP = {"sil"}
+SKIP = {"sil", "nupl"}  # same signal days as another indicator: sil = sip, nupl = mvrv (NUPL is 1 - 1/MVRV)
 
 def queue(path):
     try: return json.load(open(path))["reels"]
