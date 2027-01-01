@@ -4,6 +4,7 @@
 
 DATA_DIR  the data branch files (indicators.json, history.json, cycles.json)
 --pick    id of today's bold statement (statements.json "pick" from bold.py); story 1 reposts it
+--live-only  story 3 only uses frames drawn from today's data (week, site), no pre-written statements
 --day     override the weekday used for story 3 (testing)
 
 Writes story-1.png, story-2.png, story-3.png and stories.json:
@@ -284,6 +285,7 @@ def main():
     out = a[1]
     os.makedirs(out, exist_ok=True)
     pick = a[a.index("--pick") + 1] if "--pick" in a else None
+    live_only = "--live-only" in a          # Matt, 1 Jan 2027: nothing pre-written; story 3 only from today's data
     wd = date.fromisoformat(a[a.index("--day") + 1]).weekday() if "--day" in a else D.today.weekday()
     plan = []
 
@@ -304,7 +306,7 @@ def main():
     # 3: rotation (a big move overrides)
     ch = day_change(D)
     used = {pick}
-    myths = [f for f in (bold.s_rate_hikes, bold.s_midterm, bold.s_no_bell) if (bold.safe(f, D) or {}).get("id") not in used]
+    myths = [] if live_only else [f for f in (bold.s_rate_hikes, bold.s_midterm, bold.s_no_bell) if (bold.safe(f, D) or {}).get("id") not in used]
     s3 = None
     if ch is not None and abs(ch) >= BIG_MOVE:
         s3 = (move(D, ch), "big-move", TELEGRAM, "Zone alerts")
@@ -319,7 +321,10 @@ def main():
             6: lambda: (week(D), "week"),
         }
         links = {"site": (WEBSITE, "onchainzones.com"), "week": (TELEGRAM, "Free BTC zone alerts")}
-        r = rota[wd]() or (chart(D), "chart")          # condition not met today: fall back to the chart
+        if live_only:
+            r = [lambda: (week(D), "week"), lambda: (site(D), "site")][wd % 2]()
+        else:
+            r = rota[wd]() or (chart(D), "chart")      # condition not met today: fall back to the chart
         lk = links.get(r[1], (None, None))
         s3 = (r[0], r[1], lk[0], lk[1])
     s3[0].save(os.path.join(out, "story-3.png"))

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
   push:                       # re-render right after the renderer changes
     branches: [main]
-    paths: ["pipeline/daily_cards.py", "pipeline/bold.py", "pipeline/posts.py", "pipeline/story.py", ".github/workflows/cards.yml"]
+    paths: ["pipeline/daily_cards.py", "pipeline/fresh.py", "pipeline/bold.py", "pipeline/posts.py", "pipeline/story.py", ".github/workflows/cards.yml"]
 permissions:
   contents: write
 concurrency:
@@ -41,8 +41,16 @@ jobs:
         run: |
           DAY=$(python3 -c "import json;print(str(json.load(open('snap/indicators.json'))['meta']['as_of_day'])[:10])")
           echo "DAY=$DAY" >> $GITHUB_ENV
+          if [ "${{ github.event_name }}" = "push" ]; then
+            # the renderer changed: render a preview only. The day's real folder (what was posted) and the
+            # post history stay as they are; the poster never reads _preview.
+            rm -rf cardsbr/_preview
+            python3 pipeline/daily_cards.py snap cardsbr/_preview --state cardsbr/fresh-state.json --dry
+            exit 0
+          fi
           if [ -f "cardsbr/$DAY/manifest.json" ] && [ "${{ github.event_name }}" = "schedule" ]; then echo "already rendered"; exit 0; fi
-          python3 pipeline/daily_cards.py snap "cardsbr/$DAY" --state cardsbr/bold-state.json
+          # Rule (Matt, 1 Jan 2027): a post is built from the last 72 hours of data (pipeline/fresh.py). No event, no post.
+          python3 pipeline/daily_cards.py snap "cardsbr/$DAY" --state cardsbr/fresh-state.json
       - name: Publish (keep 21 days)
         run: |
           cd cardsbr
