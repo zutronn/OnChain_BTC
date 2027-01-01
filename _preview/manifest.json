@@ -1,0 +1,88 @@
+{
+ "day": "2027-01-01",
+ "kind": "bold",
+ "stories": [
+  {
+   "slot": 1,
+   "kind": "post:zone-flicker",
+   "link": null,
+   "time_hkt": "21:45",
+   "file": "story-1.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 2,
+   "kind": "reading+telegram",
+   "link": "https://t.me/onchainzones",
+   "sticker": "Free BTC zone alerts",
+   "time_hkt": "23:30",
+   "file": "story-2.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 3,
+   "kind": "also:pivot-price",
+   "link": null,
+   "sticker": null,
+   "time_hkt": "01:30",
+   "file": "story-3.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  }
+ ],
+ "price": 49458.73,
+ "undervalued_on": 10,
+ "engine": "fresh-v1",
+ "rule": "Every post is built from the last 72 hours of data. No event in that window: no post. (Matt, 1 Jan 2027)",
+ "eligible": [
+  {
+   "id": "zone-flicker",
+   "priority": 95,
+   "event_day": "2027-01-01",
+   "headline": "Bitcoin's bottom zone flipped 4 times in 10 days."
+  },
+  {
+   "id": "pivot-price",
+   "priority": 90,
+   "event_day": "2027-01-01",
+   "headline": "One price decides 4 on-chain indicators: $49,300."
+  },
+  {
+   "id": "zone-flips",
+   "priority": 85,
+   "event_day": "2027-01-01",
+   "headline": "5 on-chain indicators left the undervalued zone today."
+  },
+  {
+   "id": "month-close",
+   "priority": 60,
+   "event_day": "2027-01-01",
+   "headline": "Bitcoin closed December -17%. 3 red months in a row."
+  }
+ ],
+ "blocked": [],
+ "id": "zone-flicker",
+ "headline": "Bitcoin's bottom zone flipped 4 times in 10 days.",
+ "captions": {
+  "x": "Bitcoin's bottom zone flipped 4 times in 10 days.\n\nRules saying undervalued, last 4 days: 14, 11, 15, 10 of 28.\nThe buy-zone line is 15. Now: 10.\n4 indicators switch at one price: about $49,300. BTC is $49,459.",
+  "threads": "Bitcoin's bottom zone flipped 4 times in 10 days.\n\nRules saying undervalued, last 4 days: 14, 11, 15, 10 of 28.\nThe buy-zone line is 15. Now: 10.\n4 indicators switch at one price: about $49,300. BTC is $49,459.\n\nLive data: onchainzones.com",
+  "facebook": "Bitcoin's bottom zone flipped 4 times in 10 days.\n\nRules saying undervalued, last 4 days: 14, 11, 15, 10 of 28.\nThe buy-zone line is 15. Now: 10.\n4 indicators switch at one price: about $49,300. BTC is $49,459.\n\nLive data: onchainzones.com",
+  "instagram": "Bitcoin's bottom zone flipped 4 times in 10 days.\n\nRules saying undervalued, last 4 days: 14, 11, 15, 10 of 28.\nThe buy-zone line is 15. Now: 10.\n4 indicators switch at one price: about $49,300. BTC is $49,459.\n\nLive data: onchainzones.com\n\n#Bitcoin #BTC #OnChain",
+  "tiktok": "In, out, in, out. Bitcoin's bottom zone flipped 4 times in 10 days. #Bitcoin #BTC #OnChain",
+  "youtube_title": "Bitcoin's bottom zone flipped 4 times in 10 days.",
+  "youtube_description": "Bitcoin's bottom zone flipped 4 times in 10 days.\n\nRules saying undervalued, last 4 days: 14, 11, 15, 10 of 28.\nThe buy-zone line is 15. Now: 10.\n4 indicators switch at one price: about $49,300. BTC is $49,459.\n\nLive data: onchainzones.com"
+ },
+ "event_day": "2027-01-01",
+ "files": {
+  "feed": "post-1080x1350.jpg",
+  "tall": "post-1080x1920.png"
+ }
+}
