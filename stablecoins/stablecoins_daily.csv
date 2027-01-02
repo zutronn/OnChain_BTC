@@ -19,3 +19,5 @@ day,symbol,supply_usd,source,generated_at
 2026-12-31,USDC,69000382943.19,https://api.circle.com/v1/stablecoins,2026-12-31T06:12:44Z
 2027-01-01,USDT,169273923889.20,https://app.tether.to/transparency.json,2027-01-01T01:23:02Z
 2027-01-01,USDC,68892122259.94,https://api.circle.com/v1/stablecoins,2027-01-01T01:23:02Z
+2027-01-02,USDT,169253823887.25,https://app.tether.to/transparency.json,2027-01-02T06:02:23Z
+2027-01-02,USDC,68779490824.66,https://api.circle.com/v1/stablecoins,2027-01-02T06:02:23Z
