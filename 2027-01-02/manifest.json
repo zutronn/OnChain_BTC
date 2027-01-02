@@ -1,0 +1,82 @@
+{
+ "day": "2027-01-02",
+ "kind": "bold",
+ "stories": [
+  {
+   "slot": 1,
+   "kind": "post:zone-cross",
+   "link": null,
+   "time_hkt": "21:45",
+   "file": "story-1.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 2,
+   "kind": "reading+telegram",
+   "link": "https://t.me/onchainzones",
+   "sticker": "Free BTC zone alerts",
+   "time_hkt": "23:30",
+   "file": "story-2.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  },
+  {
+   "slot": 3,
+   "kind": "also:zone-flips",
+   "link": null,
+   "sticker": null,
+   "time_hkt": "01:30",
+   "file": "story-3.jpg",
+   "platforms": [
+    "instagram",
+    "facebook"
+   ]
+  }
+ ],
+ "price": 46883.88,
+ "undervalued_on": 17,
+ "engine": "fresh-v1",
+ "rule": "Every post is built from the last 72 hours of data. No event in that window: no post. (Matt, 1 Jan 2027)",
+ "eligible": [
+  {
+   "id": "zone-cross",
+   "priority": 92,
+   "event_day": "2026-12-31",
+   "headline": "Bitcoin just entered the bottom zone."
+  },
+  {
+   "id": "zone-flips",
+   "priority": 81,
+   "event_day": "2027-01-02",
+   "headline": "ROI 1 Year just entered the undervalued zone."
+  },
+  {
+   "id": "month-close",
+   "priority": 60,
+   "event_day": "2027-01-01",
+   "headline": "Bitcoin closed December -17%. 3 red months in a row."
+  }
+ ],
+ "blocked": [],
+ "id": "zone-cross",
+ "headline": "Bitcoin just entered the bottom zone.",
+ "captions": {
+  "x": "Bitcoin just entered the bottom zone.\n\n17 of 28 on-chain rules say undervalued. Before the move: 11.\nThe line is 15. The count had been below it for 7 days.",
+  "threads": "Bitcoin just entered the bottom zone.\n\n17 of 28 on-chain rules say undervalued. Before the move: 11.\nThe line is 15. The count had been below it for 7 days.\n\nLive data: onchainzones.com",
+  "facebook": "Bitcoin just entered the bottom zone.\n\n17 of 28 on-chain rules say undervalued. Before the move: 11.\nThe line is 15. The count had been below it for 7 days.\n\nLive data: onchainzones.com",
+  "instagram": "Bitcoin just entered the bottom zone.\n\n17 of 28 on-chain rules say undervalued. Before the move: 11.\nThe line is 15. The count had been below it for 7 days.\n\nLive data: onchainzones.com\n\n#Bitcoin #BTC #OnChain",
+  "tiktok": "Bitcoin just entered the bottom zone. Bitcoin just entered the bottom zone. #Bitcoin #BTC #OnChain",
+  "youtube_title": "Bitcoin just entered the bottom zone.",
+  "youtube_description": "Bitcoin just entered the bottom zone.\n\n17 of 28 on-chain rules say undervalued. Before the move: 11.\nThe line is 15. The count had been below it for 7 days.\n\nLive data: onchainzones.com"
+ },
+ "event_day": "2026-12-31",
+ "files": {
+  "feed": "post-1080x1350.jpg",
+  "tall": "post-1080x1920.png"
+ }
+}
