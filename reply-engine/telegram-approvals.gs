@@ -19,6 +19,9 @@
  *  5. Claude's next run reads  ?action=status  and logs results to the Control Room.
  *
  * Safety: refuses to post unless the authorised YouTube channel is YT_CHANNEL. stop() halts everything.
+ * One comment per post (Matt, 2 Jan 2027: 撳兩次都唔好 post 兩次): a post (YouTube video id, else platform +
+ * post URL) is claimed by the first approved draft (PK_ property). A second draft on the same post, an edited
+ * copy, or a second tap is refused at approval, and checked again right before posting.
  *
  * Setup: Services (+) > YouTube Data API v3 > Add. Script properties: BOT_TOKEN, WEBAPP_URL.
  * Run setup() once (authorise), redeploy the web app as a new version, press Start in the bot.
@@ -58,6 +61,45 @@ function videoIdOf(it) {
 
 function isAuto(it) { return it && it.platform === 'youtube'; }
 function isPc(it) { return it && !!PC_PLATFORMS[it.platform]; }
+
+/** The post a draft comments on: YouTube video id, else platform + post URL without query. */
+function postKey(it) {
+  if (!it || !it.platform) return null;
+  if (it.platform === 'youtube') { const v = videoIdOf(it); return v ? 'youtube:' + v : null; }
+  const u = String(it.postUrl || '').trim().toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/^https?:\/\/(www\.|m\.)?/, '');
+  return u ? it.platform + ':' + u : null;
+}
+function pkProp(key) {
+  return 'PK_' + Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, key).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+/** Another draft id that already holds this post (queued, waiting for the PC or posted), or null. */
+function heldBy(it, id) {
+  const key = postKey(it);
+  if (!key) return null;
+  const all = P.getProperties();
+  const live = function (o) {
+    if (!o || o === id) return false;
+    if (all['Q_' + o] || all['PQ_' + o] || all['F_' + o]) return true;
+    try { const r = JSON.parse(all['R_' + o] || 'null'); return !!(r && (r.status === 'posted' || r.status === 'posted_manual')); } catch (err) { return false; }
+  };
+  try { const pk = JSON.parse(all[pkProp(key)] || 'null'); if (pk && pk.id !== id && (pk.status === 'posted' || live(pk.id))) return pk.id; } catch (err) {}
+  const vid = it.platform === 'youtube' ? videoIdOf(it) : null;
+  for (const k in all) {
+    let o = null;
+    if (k.indexOf('Q_') === 0) o = k.slice(2);
+    else if (k.indexOf('PQ_') === 0) o = k.slice(3);
+    else if (k.indexOf('F_') === 0) o = k.slice(2);
+    if (o && o !== id) { try { if (postKey(JSON.parse(all[k]).item) === key) return o; } catch (err) {} }
+    if (vid && k.indexOf('R_') === 0 && k.slice(2) !== id) {
+      try { const r = JSON.parse(all[k]); if (r.status === 'posted' && r.videoId === vid) return k.slice(2); } catch (err) {}
+    }
+  }
+  return null;
+}
+function claimPost(it, id, status) {
+  const key = postKey(it);
+  if (key) putJson(pkProp(key), { id: id, key: key, status: status, at: new Date().toISOString() });
+}
 function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
 /** Link that opens the platform ready to reply. X and Threads intents pre-fill the text. */
@@ -265,6 +307,7 @@ function handle(u) {
       const f = getJson('F_' + parts[1]);
       P.deleteProperty('F_' + parts[1]);
       if (!getJson('R_' + parts[1])) putJson('R_' + parts[1], { status: 'posted_manual', platform: f && f.item ? f.item.platform : null, at: new Date().toISOString() });
+      if (f && f.item) claimPost(f.item, parts[1], 'posted');
       tg('answerCallbackQuery', { callback_query_id: q.id, text: '✅ 已記低' });
       tg('editMessageText', { chat_id: chat, message_id: msg.message_id, text: (msg.text || '') + '\n\n✅ 已發（你手動）· ' + hk(), disable_web_page_preview: true, reply_markup: { inline_keyboard: [] } });
       return;
@@ -291,14 +334,22 @@ function decide(id, decision, chat, messageId, callbackId, quiet) {
   let label;
   if (decision === 'edit') label = '✏️ 回覆呢條訊息，直接打你想發嘅留言';
   else if (decision === 'reject') label = '❌ 唔要';
-  else if (isAuto(item) && videoIdOf(item)) {
+  else if (heldBy(item, id)) {
+    const dup = heldBy(item, id);
+    putJson('R_' + id, { status: 'skipped', reason: 'duplicate_of ' + dup, platform: item.platform, videoId: isAuto(item) ? videoIdOf(item) : undefined, at: new Date().toISOString() });
+    label = '⛔ 唔發：同一個 post 已經有 ' + dup + '（一個 post 只留一次言）';
+    decision = 'duplicate';
+  } else if (isAuto(item) && videoIdOf(item)) {
     putJson('Q_' + id, { at: new Date().toISOString(), item: item, msg: messageId });
+    claimPost(item, id, 'queued');
     label = '✅ 已批，排隊自動發（每條相隔最少 ' + GAP_MIN + ' 分鐘）';
   } else if (isPc(item)) {
     putJson('PQ_' + id, { at: new Date().toISOString(), item: item, msg: messageId });
+    claimPost(item, id, 'queued');
     label = '✅ 已批，電腦開住時自動發（發完會話你；' + FALLBACK_MIN / 60 + ' 個鐘內未發就轉返你手動）';
   } else {
     putJson('R_' + id, { status: 'posted_manual', platform: item.platform, at: new Date().toISOString() });
+    claimPost(item, id, 'posted');
     label = '✅ 已發（你手動）';
   }
   setDecision(id, { decision: decision });
@@ -428,12 +479,19 @@ function postQueue() {
   const ready = keys.filter(function (k) { const nb = JSON.parse(all[k]).item.notBefore; return !nb || Date.parse(nb) <= Date.now(); });
   if (!ready.length) return;
   const key = ready[0], q = JSON.parse(all[key]), id = key.slice(2), it = q.item;
-  P.deleteProperty(key);
-  P.setProperty('LASTPOST', String(Date.now()));
   const chat = P.getProperty('APPROVER');
+  P.deleteProperty(key);
+  const dup = heldBy(it, id);
+  if (dup) {
+    putJson('R_' + id, { status: 'skipped', reason: 'duplicate_of ' + dup, videoId: videoIdOf(it), platform: 'youtube', at: new Date().toISOString() });
+    tg('sendMessage', { chat_id: chat, reply_to_message_id: q.msg, text: '⛔ 冇發：呢條片已經有 ' + dup + '（一條片只留一次言）', disable_web_page_preview: true });
+    return;
+  }
+  P.setProperty('LASTPOST', String(Date.now()));
   try {
     const res = ytPost(it);
     putJson('R_' + id, Object.assign({ status: 'posted', at: new Date().toISOString() }, res));
+    claimPost(it, id, 'posted');
     tg('sendMessage', { chat_id: chat, reply_to_message_id: q.msg, text: (res.moderation === 'heldForReview' || res.moderation === 'likelySpam' ? '已發，但對方頻道要審核 ⏳（批咗先公開，暫時只有 OCZ 帳戶見到）' : '已發 ✅（用 On-chain Zones 頻道，公開）') + '\n' + res.commentUrl + (res.liked ? '\n👍 已 like' : '') + (res.subscribed ? '\n🔔 已訂閱' : ''), disable_web_page_preview: true });
   } catch (err) {
     putJson('R_' + id, { status: 'failed', at: new Date().toISOString(), error: String(err).slice(0, 300) });
@@ -455,6 +513,7 @@ function pcResults() {
     if (d) {
       P.deleteProperty(k);
       putJson('R_' + id, Object.assign({ platform: q.item.platform }, d, { at: d.at || new Date().toISOString() }));
+      if (d.status === 'posted') claimPost(q.item, id, 'posted');
       const extra = [d.liked ? '👍 已 like' : '', d.followed ? '➕ 已 follow' : '', d.reposted ? '🔁 已 repost' : ''].filter(String).join(' · ');
       tg('sendMessage', { chat_id: chat, reply_to_message_id: q.msg, disable_web_page_preview: true,
         text: d.status === 'posted' ? '已發 ✅ ' + (d.url || '') + (extra ? '\n' + extra : '') : '電腦發唔到 ⚠️ ' + (d.error || '') + '\n下面轉返你手動。' });
@@ -520,7 +579,12 @@ function candidates(hours) {
   const out = [], errors = [];
   const done = {};
   const all = P.getProperties();
-  Object.keys(all).forEach(function (k) { if (k.indexOf('R_') === 0) { const v = JSON.parse(all[k]); if (v.videoId) done[v.videoId] = true; } });
+  Object.keys(all).forEach(function (k) {
+    try {
+      if (k.indexOf('R_') === 0) { const v = JSON.parse(all[k]); if (v.videoId && v.status === 'posted') done[v.videoId] = true; }
+      if (k.indexOf('Q_') === 0) { const v = videoIdOf(JSON.parse(all[k]).item || {}); if (v) done[v] = true; } // approved, waiting to post
+    } catch (err) {}
+  });
   targets.forEach(function (t) {
     try {
       const ch = channelInfo(t);
@@ -565,6 +629,7 @@ function doGet(e) {
         const rec = { status: p.status === 'failed' ? 'failed' : 'posted', url: p.url || '', liked: p.liked === '1', followed: p.followed === '1', reposted: p.reposted === '1', error: p.error || '', platform: (q || f).item.platform, at: new Date().toISOString(), via: 'pc' };
         P.deleteProperty('PQ_' + p.id); P.deleteProperty('F_' + p.id);
         putJson('R_' + p.id, rec);
+        if (rec.status === 'posted') claimPost((q || f).item, p.id, 'posted');
         const extra = [rec.liked ? '👍 已 like' : '', rec.followed ? '➕ 已 follow' : '', rec.reposted ? '🔁 已 repost' : ''].filter(String).join(' · ');
         tg('sendMessage', { chat_id: P.getProperty('APPROVER'), reply_to_message_id: (q || {}).msg, disable_web_page_preview: true,
           text: rec.status === 'posted' ? '已發 ✅ ' + (PLATFORM[rec.platform] || '') + '（電腦用 On-chain Zones 帳戶）\n' + rec.url + (extra ? '\n' + extra : '') : '電腦發唔到 ⚠️ ' + (PLATFORM[rec.platform] || '') + ' ' + rec.error });
@@ -606,7 +671,8 @@ function doGet(e) {
 function prune() {
   const all = P.getProperties(), cutoff = Date.now() - 14 * 864e5;
   Object.keys(all).forEach(function (k) {
-    if (!/^(D|S|R|M|SH|F|DC)_/.test(k)) return;
-    try { const v = JSON.parse(all[k]); if (v.at && Date.parse(v.at) < cutoff) P.deleteProperty(k); } catch (err) {}
+    if (!/^(D|S|R|M|SH|F|DC|PK)_/.test(k)) return;
+    const limit = k.indexOf('PK_') === 0 ? Date.now() - 60 * 864e5 : cutoff; // one-comment-per-post claims last 60 days
+    try { const v = JSON.parse(all[k]); if (v.at && Date.parse(v.at) < limit) P.deleteProperty(k); } catch (err) {}
   });
 }
